@@ -1,0 +1,68 @@
+{
+  "schema": "codebook-relay-commitment/1",
+  "version": "0.1.0",
+  "test_count": 60,
+  "dev_count": 20,
+  "test_sha256": "88d36e063bfd2fccb78bfab7562ee3677b2c1625bec9a21ed007775d937337fe",
+  "dev_sha256": "c5c5fb6e179244206c6b37b9004f059ab2cc2ef1c5147609585fe7efb2103e4c",
+  "mean_english_bytes": 144.23,
+  "strata_counts": {
+    "core": 40,
+    "hidden_agri": 4,
+    "hidden_energy": 4,
+    "hidden_lab": 4,
+    "hidden_logistics": 4,
+    "hidden_policy": 4
+  },
+  "prior_balance": {
+    "negated": {
+      "true": 30,
+      "false": 30
+    },
+    "tense": {
+      "future": 20,
+      "past": 20,
+      "present": 20
+    },
+    "modality": {
+      "factual": 40,
+      "might": 7,
+      "must": 7,
+      "planned": 6
+    }
+  },
+  "decoder_panel": [
+    {
+      "family": "qwen",
+      "model_id": "qwen/qwen3.5-9b",
+      "hf_repo": "Qwen/Qwen3.5-9B",
+      "base_url": "https://openrouter.ai/api/v1/chat/completions",
+      "extra_body": {
+        "reasoning": {
+          "effort": "none"
+        }
+      },
+      "max_tokens": 512
+    },
+    {
+      "family": "google",
+      "model_id": "google/gemma-4-26b-a4b-it",
+      "hf_repo": "google/gemma-4-26b-a4b-it",
+      "base_url": "https://openrouter.ai/api/v1/chat/completions",
+      "extra_body": {
+        "reasoning": {
+          "effort": "none"
+        }
+      },
+      "max_tokens": 512
+    },
+    {
+      "family": "mistral",
+      "model_id": "mistralai/ministral-8b-2512",
+      "hf_repo": "mistralai/Ministral-3-8B-Instruct-2512",
+      "base_url": "https://openrouter.ai/api/v1/chat/completions",
+      "extra_body": {},
+      "max_tokens": 512
+    }
+  ]
+}

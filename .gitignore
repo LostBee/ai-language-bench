@@ -1,0 +1,20 @@
+# Secrets & local environment
+.env
+.env.*
+
+# Python & caches
+**/.cache/
+**/__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+
+# Private benchmark data & seeds (never commit active-version items)
+data/private/
+*.seed
+
+# Release archives
+exports/*.tar.gz

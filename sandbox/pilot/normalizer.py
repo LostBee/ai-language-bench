@@ -1,0 +1,416 @@
+"""Pure-Python deterministic value normalizer for the universal JSON checklist."""
+
+from __future__ import annotations
+
+import re
+from typing import Any
+
+from .schema import ENUM_VALUES
+
+HEDGING_PATTERNS = (
+    re.compile(r"\bor\b", re.IGNORECASE),
+    re.compile(r"\beither\b", re.IGNORECASE),
+    re.compile(r"\bmaybe\b", re.IGNORECASE),
+    re.compile(r"\bperhaps\b", re.IGNORECASE),
+    re.compile(r"\bpossibly\b", re.IGNORECASE),
+    re.compile(r"\bunsure\b", re.IGNORECASE),
+    re.compile(r"\bunknown\b", re.IGNORECASE),
+    re.compile(r"\s*/\s*"),
+)
+
+HONORIFICS = re.compile(
+    r"^(?:dr|prof|professor|mr|mrs|ms|mx|capt|captain|eng|inspector|chief)\.?\s+",
+    re.IGNORECASE,
+)
+
+LEADING_ARTICLES = re.compile(r"^(?:the|a|an)\s+", re.IGNORECASE)
+
+# Word-to-number conversion for common benchmark numbers (0..999,999).
+SMALL_NUMS: dict[str, int] = {
+    "zero": 0, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5,
+    "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10, "eleven": 11,
+    "twelve": 12, "thirteen": 13, "fourteen": 14, "fifteen": 15, "sixteen": 16,
+    "seventeen": 17, "eighteen": 18, "nineteen": 19,
+}
+TENS_NUMS: dict[str, int] = {
+    "twenty": 20, "thirty": 30, "forty": 40, "fifty": 50,
+    "sixty": 60, "seventy": 70, "eighty": 80, "ninety": 90,
+}
+
+# Curated verb & relation lemmatizer/synonym map (published, auditable).
+VERB_CANON: dict[str, str] = {
+    "sold": "sell", "selling": "sell", "sells": "sell", "vended": "sell",
+    "bought": "buy", "buying": "buy", "buys": "buy", "purchased": "buy", "purchase": "buy",
+    "shipped": "ship", "shipping": "ship", "ships": "ship", "dispatched": "ship", "dispatch": "ship", "sent": "ship", "send": "ship",
+    "inspected": "inspect", "inspecting": "inspect", "inspects": "inspect", "checked": "inspect", "check": "inspect", "checking": "inspect", "checks": "inspect", "examined": "inspect", "examine": "inspect",
+    "approved": "approve", "approving": "approve", "approves": "approve", "authorized": "approve", "authorize": "approve",
+    "canceled": "cancel", "cancelled": "cancel", "canceling": "cancel", "cancelling": "cancel", "cancels": "cancel",
+    "repaired": "repair", "repairing": "repair", "repairs": "repair", "fixed": "repair", "fix": "repair",
+    "recorded": "record", "recording": "record", "records": "record", "logged": "record", "log": "record", "measured": "record", "measure": "record",
+    "transferred": "transfer", "transferring": "transfer", "transfers": "transfer", "moved": "transfer", "move": "transfer",
+    "calibrated": "calibrate", "calibrating": "calibrate", "calibrates": "calibrate",
+    "replaced": "replace", "replacing": "replace", "replaces": "replace", "swapped": "replace", "swap": "replace",
+    "revoked": "revoke", "revoking": "revoke", "revokes": "revoke",
+    "signed": "sign", "signing": "sign", "signs": "sign",
+    "rented": "rent", "renting": "rent", "rents": "rent", "leased": "rent", "lease": "rent",
+    "delivered": "deliver", "delivering": "deliver", "delivers": "deliver",
+    "archived": "archive", "archiving": "archive", "archives": "archive", "stored": "archive", "store": "archive", "storing": "archive", "stores": "archive",
+    "doubled": "double", "doubling": "double", "doubles": "double", "2x": "double", "twice": "double",
+    "tripled": "triple", "tripling": "triple", "triples": "triple", "3x": "triple",
+    "halved": "halve", "halving": "halve", "halves": "halve",
+    "exceeded": "exceed", "exceeding": "exceed", "exceeds": "exceed", "surpassed": "exceed", "surpass": "exceed", "rose above": "exceed", "went above": "exceed", "above": "exceed",
+    "dropped": "drop", "dropping": "drop", "drops": "drop", "fell": "drop", "fall": "drop", "decreased": "drop", "decrease": "drop",
+    "drop below": "drop", "drops below": "drop", "dropped below": "drop", "dropping below": "drop", "fell below": "drop", "fall below": "drop",
+    "start": "start", "starts": "start", "started": "start", "starting": "start", "begin": "start", "begins": "start", "began": "start", "beginning": "start",
+    "pump": "pump", "pumps": "pump", "pumped": "pump", "pumping": "pump",
+    "cleared": "pass", "clear": "pass", "clears": "pass",
+    "spike above": "spike", "spikes above": "spike", "spiked above": "spike",
+    "exceeds above": "exceed", "went over": "exceed", "goes above": "exceed", "go above": "exceed",
+    "failed": "fail", "failing": "fail", "fails": "fail", "broke": "fail", "break": "fail", "malfunctioned": "fail",
+    "delayed": "delay", "delaying": "delay", "delays": "delay", "postponed": "delay", "postpone": "delay",
+    "arrived": "arrive", "arriving": "arrive", "arrives": "arrive", "reached": "arrive", "reach": "arrive",
+    "expired": "expire", "expiring": "expire", "expires": "expire", "lapsed": "expire", "lapse": "expire",
+    "flooded": "flood", "flooding": "flood", "floods": "flood",
+    "froze": "freeze", "frozen": "freeze", "freezing": "freeze", "freezes": "freeze",
+    "jammed": "jam", "jamming": "jam", "jams": "jam", "blocked": "jam", "stuck": "jam",
+    "missed": "miss", "missing": "miss", "misses": "miss",
+    "passed": "pass", "passing": "pass", "passes": "pass",
+    "rose": "rise", "rising": "rise", "rises": "rise", "increased": "rise", "increase": "rise",
+    "spiked": "spike", "spiking": "spike", "spikes": "spike",
+    "leaked": "leak", "leaking": "leak", "leaks": "leak",
+    "shifted": "shift", "shifting": "shift", "shifts": "shift",
+}
+
+UNIT_CANON: dict[str, str] = {
+    "c": "c", "°c": "c", "deg c": "c", "degrees c": "c", "celsius": "c", "degrees celsius": "c",
+    "kpa": "kpa", "kilopascals": "kpa", "kilopascal": "kpa",
+    "km": "km", "kilometer": "km", "kilometers": "km", "kilometre": "km", "kilometres": "km",
+    "m": "m", "meter": "m", "meters": "m", "metre": "m", "metres": "m",
+    "kg": "kg", "kilogram": "kg", "kilograms": "kg", "kilo": "kg", "kilos": "kg",
+    "g": "g", "gram": "g", "grams": "g",
+    "l": "l", "liter": "l", "liters": "l", "litre": "l", "litres": "l",
+    "ml": "ml", "milliliter": "ml", "milliliters": "ml", "millilitre": "ml", "millilitres": "ml",
+    "hr": "hr", "hrs": "hr", "hour": "hr", "hours": "hr", "h": "hr",
+    "min": "min", "mins": "min", "minute": "min", "minutes": "min",
+    "pct": "pct", "%": "pct", "percent": "pct", "percentage": "pct",
+    "usd": "usd", "$": "usd", "dollar": "usd", "dollars": "usd",
+    "eur": "eur", "€": "eur", "euro": "eur", "euros": "eur",
+    "mw": "mw", "megawatt": "mw", "megawatts": "mw",
+    "bar": "bar", "bars": "bar",
+    "mm": "mm", "millimeter": "mm", "millimeters": "mm", "millimetre": "mm", "millimetres": "mm",
+    "tons": "ton", "ton": "ton", "tonnes": "ton", "tonne": "ton", "metric tons": "ton", "metric ton": "ton",
+}
+
+TIME_REL_CANON: dict[str, str] = {
+    "last": "last", "previous": "last", "past": "last", "prior": "last",
+    "this": "this", "current": "this",
+    "next": "next", "following": "next", "upcoming": "next",
+    "ago": "ago", "earlier": "ago", "before": "ago",
+    "in": "in", "within": "in", "after": "in",
+    "exact": "exact", "on": "exact", "at": "exact",
+}
+
+MODALITY_CANON: dict[str, str] = {
+    "factual": "factual", "certain": "factual", "indicative": "factual", "confirmed": "factual", "none": "factual",
+    "must": "must", "required": "must", "obligated": "must", "has to": "must", "have to": "must", "need to": "must", "needs to": "must",
+    "might": "might", "may": "might", "could": "might", "possible": "might", "possibly": "might",
+    "planned": "planned", "plan": "planned", "plans": "planned", "scheduled": "planned", "intended": "planned", "intends": "planned",
+}
+
+RELATION_CANON: dict[str, str] = {
+    "because": "because", "since": "because", "due to": "because", "as": "because", "cause": "because",
+    "if": "if", "provided": "if", "when": "if", "unless": "if", "condition": "if",
+    "although": "although", "though": "although", "even though": "although", "despite": "although", "while": "although",
+    "before": "before", "prior to": "before",
+    "after": "after", "following": "after", "once": "after",
+    "compared_to": "compared_to", "compared to": "compared_to", "than": "compared_to", "versus": "compared_to", "vs": "compared_to",
+}
+
+WEEKDAY_CANON: dict[str, str] = {
+    "mon": "monday", "monday": "monday",
+    "tue": "tuesday", "tues": "tuesday", "tuesday": "tuesday",
+    "wed": "wednesday", "weds": "wednesday", "wednesday": "wednesday",
+    "thu": "thursday", "thur": "thursday", "thurs": "thursday", "thursday": "thursday",
+    "fri": "friday", "friday": "friday",
+    "sat": "saturday", "saturday": "saturday",
+    "sun": "sunday", "sunday": "sunday",
+}
+
+MONTH_CANON: dict[str, str] = {
+    "jan": "january", "january": "january",
+    "feb": "february", "february": "february",
+    "mar": "march", "march": "march",
+    "apr": "april", "april": "april",
+    "may": "may",
+    "jun": "june", "june": "june",
+    "jul": "july", "july": "july",
+    "aug": "august", "august": "august",
+    "sep": "september", "sept": "september", "september": "september",
+    "oct": "october", "october": "october",
+    "nov": "november", "november": "november",
+    "dec": "december", "december": "december",
+}
+
+IRREGULAR_PLURALS: dict[str, str] = {
+    "batteries": "battery",
+    "valves": "valve",
+    "crates": "crate",
+    "lanterns": "lantern",
+    "turbines": "turbine",
+    "permits": "permit",
+    "filters": "filter",
+    "sensors": "sensor",
+    "samples": "sample",
+    "vials": "vial",
+    "invoices": "invoice",
+    "licenses": "license",
+    "pipes": "pipe",
+    "cells": "cell",
+    "containers": "container",
+    "pumps": "pump",
+    "cables": "cable",
+    "beacons": "beacon",
+    "days": "day",
+    "weeks": "week",
+    "months": "month",
+    "hours": "hour",
+    "minutes": "minute",
+}
+
+
+def is_hedged(text: str) -> bool:
+    """Return True if a string hedges between multiple alternatives."""
+    if not text:
+        return False
+    for pat in HEDGING_PATTERNS:
+        if pat.search(text):
+            return True
+    return False
+
+
+def _clean_text(text: str) -> str:
+    s = text.strip().lower()
+    s = re.sub(r"[\u2018\u2019]", "'", s)
+    s = re.sub(r"[\u2013\u2014]", "-", s)
+    s = re.sub(r"\s+", " ", s)
+    s = s.strip(" .,;:!?\"'")
+    return s
+
+
+def parse_number(val: Any) -> float | None:
+    """Parse numeric literals or English number words into a float."""
+    if val is None or isinstance(val, bool):
+        return None
+    if isinstance(val, (int, float)):
+        return float(val)
+    s = _clean_text(str(val))
+    if not s or is_hedged(s):
+        return None
+    # Strip thousands commas and optional leading currency/plus signs
+    s_num = s.replace(",", "").lstrip("$€+")
+    try:
+        return float(s_num)
+    except ValueError:
+        pass
+    # Extract leading number when a unit is accidentally attached (e.g. "42 c")
+    m = re.match(r"^(-?\d+(?:\.\d+)?)\b", s_num)
+    if m and len(s_num.split()) <= 2:
+        # Only accept if remaining part looks like a unit, not another number
+        rest = s_num[m.end():].strip()
+        if not rest or rest in UNIT_CANON or not re.search(r"\d", rest):
+            return float(m.group(1))
+    # Parse English number words (e.g. "thirty-seven", "two hundred and fifty")
+    tokens = re.sub(r"[-]", " ", s).split()
+    tokens = [t for t in tokens if t != "and"]
+    if not tokens:
+        return None
+    total = 0
+    current = 0
+    matched = False
+    for tok in tokens:
+        if tok in SMALL_NUMS:
+            current += SMALL_NUMS[tok]
+            matched = True
+        elif tok in TENS_NUMS:
+            current += TENS_NUMS[tok]
+            matched = True
+        elif tok == "hundred":
+            current = max(1, current) * 100
+            matched = True
+        elif tok == "thousand":
+            total += max(1, current) * 1000
+            current = 0
+            matched = True
+        else:
+            return None
+    return float(total + current) if matched else None
+
+
+def _singularize_word(word: str) -> str:
+    if word in IRREGULAR_PLURALS:
+        return IRREGULAR_PLURALS[word]
+    if len(word) > 4 and word.endswith("ies"):
+        return word[:-3] + "y"
+    if len(word) > 4 and word.endswith(("sses", "xes", "zes", "ches", "shes")):
+        return word[:-2]
+    if len(word) > 3 and word.endswith("s") and not word.endswith(("ss", "us", "is")):
+        return word[:-1]
+    return word
+
+
+def _normalize_phrase_nouns(s: str, *, strip_leading_qty: bool = False) -> str:
+    s = LEADING_ARTICLES.sub("", s)
+    if strip_leading_qty:
+        # Strip leading numeric or word quantity when a decoder repeats quantity inside object
+        # (e.g. "64 sealed crates" -> "sealed crates", "eighteen brass valves" -> "brass valves").
+        parts = s.split()
+        while len(parts) >= 2 and (
+            re.fullmatch(r"[\d,]+(?:\.\d+)?", parts[0])
+            or parts[0] in SMALL_NUMS
+            or parts[0] in TENS_NUMS
+            or parts[0] in ("hundred", "thousand")
+            or "-" in parts[0] and parse_number(parts[0]) is not None
+        ):
+            parts = parts[1:]
+        s = " ".join(parts)
+        s = LEADING_ARTICLES.sub("", s)
+    parts = s.split()
+    if not parts:
+        return ""
+    parts[-1] = _singularize_word(parts[-1])
+    return " ".join(parts)
+
+
+def _normalize_time_val(s: str) -> str:
+    s = LEADING_ARTICLES.sub("", s)
+    # Remove redundant relative markers if decoder repeated them inside time_val
+    s = re.sub(r"^(?:last|this|next|previous|following|on|in)\s+", "", s)
+    s = re.sub(r"\s+ago$", "", s)
+    # Normalize ordinals: "14th" -> "14"
+    s = re.sub(r"\b(\d+)(?:st|nd|rd|th)\b", r"\1", s)
+    parts = s.split()
+    out: list[str] = []
+    i = 0
+    while i < len(parts):
+        tok = parts[i].strip(",")
+        if tok in WEEKDAY_CANON:
+            out.append(WEEKDAY_CANON[tok])
+        elif tok in MONTH_CANON:
+            out.append(MONTH_CANON[tok])
+        else:
+            # Try number words (e.g. "three days" -> "3 day")
+            num = parse_number(tok)
+            if num is not None and num.is_integer():
+                out.append(str(int(num)))
+            else:
+                out.append(_singularize_word(tok))
+        i += 1
+    return " ".join(out)
+
+
+def _normalize_sub_value(s: str) -> str:
+    s = LEADING_ARTICLES.sub("", s)
+    s = re.sub(r"^(?:above|below|over|under|at least|at most|more than|less than|greater than)\s+", "", s)
+    # Handle number + unit combos cleanly (e.g. "42 °C" -> "42 c", "12%" -> "12 pct")
+    m = re.match(r"^([a-z0-9,.\-$€]+)\s*([%°a-z]+)?$", s)
+    if m:
+        num = parse_number(m.group(1))
+        unit_raw = (m.group(2) or "").strip()
+        if num is not None:
+            num_str = str(int(num)) if num.is_integer() else f"{num:g}"
+            if unit_raw and unit_raw in UNIT_CANON:
+                return f"{num_str} {UNIT_CANON[unit_raw]}"
+            if not unit_raw:
+                return num_str
+    # Handle "42 degrees celsius" etc.
+    parts = s.split()
+    if len(parts) >= 2:
+        num = parse_number(parts[0])
+        rest = " ".join(parts[1:])
+        if num is not None and rest in UNIT_CANON:
+            num_str = str(int(num)) if num.is_integer() else f"{num:g}"
+            return f"{num_str} {UNIT_CANON[rest]}"
+    return _normalize_phrase_nouns(s)
+
+
+def normalize_slot(slot: str, val: Any) -> Any:
+    """Normalize a single checklist slot into canonical form, or None if missing/hedged."""
+    if val is None:
+        return None
+    if isinstance(val, str):
+        raw = val.strip()
+        if not raw or raw.lower() in ("null", "none", "n/a", "na", ""):
+            return None
+        if is_hedged(raw):
+            return "__HEDGED__"
+
+    if slot == "negated":
+        if isinstance(val, bool):
+            return val
+        s = _clean_text(str(val))
+        if s in ("true", "yes", "1", "negated", "negative"):
+            return True
+        if s in ("false", "no", "0", "affirmative", "positive"):
+            return False
+        return None
+
+    if slot == "quantity":
+        num = parse_number(val)
+        if num is None:
+            return None
+        return int(num) if num.is_integer() else round(num, 4)
+
+    s = _clean_text(str(val))
+    if not s:
+        return None
+
+    if slot == "tense":
+        if s in ENUM_VALUES["tense"]:
+            return s
+        return None
+
+    if slot == "modality":
+        return MODALITY_CANON.get(s, s if s in ENUM_VALUES["modality"] else None)
+
+    if slot == "time_rel":
+        return TIME_REL_CANON.get(s, s if s in ENUM_VALUES["time_rel"] else None)
+
+    if slot == "relation":
+        return RELATION_CANON.get(s, s if s in ENUM_VALUES["relation"] else None)
+
+    if slot == "unit":
+        return UNIT_CANON.get(s, s)
+
+    if slot in ("actor", "recipient", "location"):
+        s = HONORIFICS.sub("", s)
+        s = LEADING_ARTICLES.sub("", s)
+        s = re.sub(r"\s*-\s*", "-", s)
+        return s.strip()
+
+    if slot in ("action", "sub_action"):
+        return VERB_CANON.get(s, s)
+
+    if slot == "object":
+        return _normalize_phrase_nouns(s, strip_leading_qty=True)
+
+    if slot in ("attribute", "sub_subject"):
+        return _normalize_phrase_nouns(s)
+
+    if slot == "time_val":
+        return _normalize_time_val(s)
+
+    if slot == "sub_value":
+        return _normalize_sub_value(s)
+
+    return s
+
+
+def slot_matches(slot: str, gold_val: Any, pred_val: Any) -> bool:
+    """Deterministic exact comparison after canonical normalization."""
+    g = normalize_slot(slot, gold_val)
+    p = normalize_slot(slot, pred_val)
+    if g is None or p is None or p == "__HEDGED__":
+        return False
+    if slot == "quantity":
+        return abs(float(g) - float(p)) <= 1e-6
+    return g == p

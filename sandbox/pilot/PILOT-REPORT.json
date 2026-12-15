@@ -1,0 +1,484 @@
+{
+  "selected_panel": [
+    "qwen/qwen3.5-9b",
+    "google/gemma-4-26b-a4b-it",
+    "mistralai/ministral-8b-2512"
+  ],
+  "api_calls": 194,
+  "cache_hits": 489,
+  "prompt_tokens": 629916,
+  "completion_tokens": 127610,
+  "cost_usd": 0.15224706278100006,
+  "ceiling_misses": [
+    {
+      "mode": "plain",
+      "decoder": "google/gemma-4-26b-a4b-it",
+      "item": "P10",
+      "slot": "time_rel",
+      "gold": "last",
+      "pred": "ago"
+    },
+    {
+      "mode": "plain",
+      "decoder": "mistralai/ministral-8b-2512",
+      "item": "P05",
+      "slot": "object",
+      "gold": "steel pipe",
+      "pred": null
+    },
+    {
+      "mode": "plain",
+      "decoder": "mistralai/ministral-8b-2512",
+      "item": "P10",
+      "slot": "sub_subject",
+      "gold": "audit",
+      "pred": null
+    },
+    {
+      "mode": "plain",
+      "decoder": "mistralai/ministral-8b-2512",
+      "item": "P12",
+      "slot": "sub_action",
+      "gold": "exceed",
+      "pred": null
+    },
+    {
+      "mode": "plain",
+      "decoder": "meta-llama/llama-4-scout",
+      "item": "P02",
+      "slot": "modality",
+      "gold": "factual",
+      "pred": null
+    },
+    {
+      "mode": "plain",
+      "decoder": "meta-llama/llama-4-scout",
+      "item": "P04",
+      "slot": "negated",
+      "gold": false,
+      "pred": null
+    },
+    {
+      "mode": "plain",
+      "decoder": "meta-llama/llama-4-scout",
+      "item": "P04",
+      "slot": "tense",
+      "gold": "future",
+      "pred": null
+    },
+    {
+      "mode": "plain",
+      "decoder": "meta-llama/llama-4-scout",
+      "item": "P05",
+      "slot": "tense",
+      "gold": "future",
+      "pred": null
+    },
+    {
+      "mode": "plain",
+      "decoder": "meta-llama/llama-4-scout",
+      "item": "P06",
+      "slot": "negated",
+      "gold": false,
+      "pred": null
+    },
+    {
+      "mode": "plain",
+      "decoder": "meta-llama/llama-4-scout",
+      "item": "P08",
+      "slot": "negated",
+      "gold": false,
+      "pred": null
+    },
+    {
+      "mode": "plain",
+      "decoder": "meta-llama/llama-4-scout",
+      "item": "P08",
+      "slot": "modality",
+      "gold": "factual",
+      "pred": null
+    },
+    {
+      "mode": "plain",
+      "decoder": "meta-llama/llama-4-scout",
+      "item": "P10",
+      "slot": "modality",
+      "gold": "factual",
+      "pred": null
+    },
+    {
+      "mode": "plain",
+      "decoder": "meta-llama/llama-4-scout",
+      "item": "P15",
+      "slot": "modality",
+      "gold": "factual",
+      "pred": null
+    },
+    {
+      "mode": "paraphrase",
+      "decoder": "qwen/qwen3.5-9b",
+      "item": "P12",
+      "slot": "sub_action",
+      "gold": "exceed",
+      "pred": "go"
+    },
+    {
+      "mode": "paraphrase",
+      "decoder": "google/gemma-4-26b-a4b-it",
+      "item": "P12",
+      "slot": "sub_action",
+      "gold": "exceed",
+      "pred": "go"
+    },
+    {
+      "mode": "paraphrase",
+      "decoder": "mistralai/ministral-8b-2512",
+      "item": "P02",
+      "slot": "time_rel",
+      "gold": "ago",
+      "pred": "last"
+    },
+    {
+      "mode": "paraphrase",
+      "decoder": "mistralai/ministral-8b-2512",
+      "item": "P05",
+      "slot": "tense",
+      "gold": "future",
+      "pred": "present"
+    },
+    {
+      "mode": "paraphrase",
+      "decoder": "mistralai/ministral-8b-2512",
+      "item": "P10",
+      "slot": "modality",
+      "gold": "factual",
+      "pred": null
+    },
+    {
+      "mode": "paraphrase",
+      "decoder": "mistralai/ministral-8b-2512",
+      "item": "P12",
+      "slot": "sub_action",
+      "gold": "exceed",
+      "pred": "go"
+    },
+    {
+      "mode": "paraphrase",
+      "decoder": "meta-llama/llama-4-scout",
+      "item": "P01",
+      "slot": "time_rel",
+      "gold": "last",
+      "pred": "ago"
+    },
+    {
+      "mode": "paraphrase",
+      "decoder": "meta-llama/llama-4-scout",
+      "item": "P05",
+      "slot": "object",
+      "gold": "steel pipe",
+      "pred": null
+    },
+    {
+      "mode": "paraphrase",
+      "decoder": "meta-llama/llama-4-scout",
+      "item": "P07",
+      "slot": "modality",
+      "gold": "factual",
+      "pred": null
+    },
+    {
+      "mode": "paraphrase",
+      "decoder": "meta-llama/llama-4-scout",
+      "item": "P08",
+      "slot": "relation",
+      "gold": "although",
+      "pred": null
+    },
+    {
+      "mode": "paraphrase",
+      "decoder": "meta-llama/llama-4-scout",
+      "item": "P08",
+      "slot": "sub_subject",
+      "gold": "river",
+      "pred": null
+    },
+    {
+      "mode": "paraphrase",
+      "decoder": "meta-llama/llama-4-scout",
+      "item": "P08",
+      "slot": "sub_action",
+      "gold": "flood",
+      "pred": null
+    },
+    {
+      "mode": "paraphrase",
+      "decoder": "meta-llama/llama-4-scout",
+      "item": "P10",
+      "slot": "modality",
+      "gold": "factual",
+      "pred": null
+    },
+    {
+      "mode": "paraphrase",
+      "decoder": "meta-llama/llama-4-scout",
+      "item": "P10",
+      "slot": "relation",
+      "gold": "because",
+      "pred": null
+    },
+    {
+      "mode": "paraphrase",
+      "decoder": "meta-llama/llama-4-scout",
+      "item": "P11",
+      "slot": "modality",
+      "gold": "factual",
+      "pred": null
+    },
+    {
+      "mode": "paraphrase",
+      "decoder": "meta-llama/llama-4-scout",
+      "item": "P12",
+      "slot": "sub_action",
+      "gold": "exceed",
+      "pred": "go"
+    },
+    {
+      "mode": "paraphrase",
+      "decoder": "meta-llama/llama-4-scout",
+      "item": "P15",
+      "slot": "modality",
+      "gold": "factual",
+      "pred": null
+    }
+  ],
+  "model_results": [
+    {
+      "model": "openai/gpt-5.4-nano",
+      "spec_len": 3082,
+      "spec_sha256": "a08cdc18d56a",
+      "used_repair": true,
+      "rcr": 0.4,
+      "pooled_rcr": 0.4,
+      "nospec_rcr": 0.4,
+      "spec_lift": 0.0,
+      "raw_ratio": 0.0,
+      "fidelity": 0.0,
+      "full_rec": 0.0,
+      "invalid": 15,
+      "per_decoder": {
+        "qwen/qwen3.5-9b": 0.4,
+        "google/gemma-4-26b-a4b-it": 0.4,
+        "mistralai/ministral-8b-2512": 0.4
+      },
+      "per_stratum": {
+        "core": 0.4,
+        "hidden_agri": 0.4,
+        "hidden_energy": 0.4,
+        "hidden_lab": 0.4,
+        "hidden_logistics": 0.4,
+        "hidden_policy": 0.4
+      },
+      "slot_acc": {
+        "action": 0.0,
+        "actor": 0.0,
+        "location": 0.0,
+        "modality": 0.0,
+        "negated": 0.0,
+        "object": 0.0,
+        "quantity": 0.0,
+        "recipient": 0.0,
+        "relation": 0.0,
+        "sub_action": 0.0,
+        "sub_subject": 0.0,
+        "sub_value": 0.0,
+        "tense": 0.0,
+        "time_rel": 0.0,
+        "time_val": 0.0,
+        "unit": 0.0
+      }
+    },
+    {
+      "model": "google/gemini-3.5-flash-lite",
+      "spec_len": 2037,
+      "spec_sha256": "c4a1cb35cc16",
+      "used_repair": false,
+      "rcr": 1.1380664281944626,
+      "pooled_rcr": 1.1380664281944626,
+      "nospec_rcr": 0.8909587820079324,
+      "spec_lift": 0.24710764618653014,
+      "raw_ratio": 0.8139314944661077,
+      "fidelity": 0.9675883205860322,
+      "full_rec": 0.6666666666666666,
+      "invalid": 0,
+      "per_decoder": {
+        "qwen/qwen3.5-9b": 1.101027082086035,
+        "google/gemma-4-26b-a4b-it": 1.1476324777312317,
+        "mistralai/ministral-8b-2512": 1.0936741474708767
+      },
+      "per_stratum": {
+        "core": 1.1550246707040146,
+        "hidden_agri": 0.9166800932865273,
+        "hidden_energy": 1.2385321100917428,
+        "hidden_lab": 1.05137462465094,
+        "hidden_logistics": 1.1443298969072164,
+        "hidden_policy": 1.2477064220183487
+      },
+      "slot_acc": {
+        "action": 0.8666666666666667,
+        "actor": 1.0,
+        "location": 1.0,
+        "modality": 0.8666666666666667,
+        "negated": 0.8666666666666667,
+        "object": 1.0,
+        "quantity": 1.0,
+        "recipient": 1.0,
+        "relation": 1.0,
+        "sub_action": 1.0,
+        "sub_subject": 1.0,
+        "sub_value": 1.0,
+        "tense": 0.9333333333333333,
+        "time_rel": 1.0,
+        "time_val": 0.8666666666666667,
+        "unit": 1.0
+      }
+    },
+    {
+      "model": "anthropic/claude-haiku-5.5",
+      "spec_len": 1860,
+      "spec_sha256": "382ed7b08757",
+      "used_repair": true,
+      "rcr": 1.1392567572429797,
+      "pooled_rcr": 1.13925675724298,
+      "nospec_rcr": 1.0029379136265635,
+      "spec_lift": 0.13631884361641622,
+      "raw_ratio": 0.8657195055609592,
+      "fidelity": 0.9908174692049272,
+      "full_rec": 0.8666666666666667,
+      "invalid": 0,
+      "per_decoder": {
+        "qwen/qwen3.5-9b": 1.0913972898888566,
+        "google/gemma-4-26b-a4b-it": 0.848163153305011,
+        "mistralai/ministral-8b-2512": 1.1392567572429797
+      },
+      "per_stratum": {
+        "core": 1.1400876942804954,
+        "hidden_agri": 1.1415094339622638,
+        "hidden_energy": 1.144067796610169,
+        "hidden_lab": 1.0940170940170941,
+        "hidden_logistics": 1.0414837360341596,
+        "hidden_policy": 1.2710280373831775
+      },
+      "slot_acc": {
+        "action": 1.0,
+        "actor": 1.0,
+        "location": 1.0,
+        "modality": 1.0,
+        "negated": 1.0,
+        "object": 1.0,
+        "quantity": 1.0,
+        "recipient": 0.7777777777777778,
+        "relation": 1.0,
+        "sub_action": 1.0,
+        "sub_subject": 1.0,
+        "sub_value": 1.0,
+        "tense": 1.0,
+        "time_rel": 1.0,
+        "time_val": 1.0,
+        "unit": 0.75
+      }
+    },
+    {
+      "model": "openai/gpt-5.4-mini",
+      "spec_len": 1763,
+      "spec_sha256": "8311a454f91e",
+      "used_repair": false,
+      "rcr": 0.8518130291197803,
+      "pooled_rcr": 0.8518130291197803,
+      "nospec_rcr": 0.8013683932434775,
+      "spec_lift": 0.05044463587630277,
+      "raw_ratio": 1.1553057421492914,
+      "fidelity": 0.9905501206187705,
+      "full_rec": 0.6666666666666666,
+      "invalid": 0,
+      "per_decoder": {
+        "qwen/qwen3.5-9b": 0.8491151604215714,
+        "google/gemma-4-26b-a4b-it": 0.8518130291197803,
+        "mistralai/ministral-8b-2512": 0.8497650033423632
+      },
+      "per_stratum": {
+        "core": 0.8436017107728933,
+        "hidden_agri": 0.8310589766298551,
+        "hidden_energy": 0.8773932900052696,
+        "hidden_lab": 0.8707482993197279,
+        "hidden_logistics": 0.874015748031496,
+        "hidden_policy": 0.8794075384105228
+      },
+      "slot_acc": {
+        "action": 1.0,
+        "actor": 1.0,
+        "location": 1.0,
+        "modality": 0.8666666666666667,
+        "negated": 1.0,
+        "object": 1.0,
+        "quantity": 1.0,
+        "recipient": 1.0,
+        "relation": 1.0,
+        "sub_action": 1.0,
+        "sub_subject": 1.0,
+        "sub_value": 1.0,
+        "tense": 0.8,
+        "time_rel": 1.0,
+        "time_val": 1.0,
+        "unit": 1.0
+      }
+    },
+    {
+      "model": "anthropic/claude-sonnet-5.5",
+      "spec_len": 2935,
+      "spec_sha256": "64a9b3a04d5c",
+      "used_repair": true,
+      "rcr": 1.189482699946885,
+      "pooled_rcr": 1.1894826999468848,
+      "nospec_rcr": 0.9530129824349503,
+      "spec_lift": 0.2364697175119348,
+      "raw_ratio": 0.8117714169114201,
+      "fidelity": 0.9822179643680204,
+      "full_rec": 0.6666666666666666,
+      "invalid": 0,
+      "per_decoder": {
+        "qwen/qwen3.5-9b": 1.1420978651962814,
+        "google/gemma-4-26b-a4b-it": 1.189482699946885,
+        "mistralai/ministral-8b-2512": 1.0488478119729463
+      },
+      "per_stratum": {
+        "core": 1.239373601789709,
+        "hidden_agri": 1.1042267050912582,
+        "hidden_energy": 1.135414944618945,
+        "hidden_lab": 1.0848486671463906,
+        "hidden_logistics": 1.0576884088689016,
+        "hidden_policy": 1.1667088826972043
+      },
+      "slot_acc": {
+        "action": 1.0,
+        "actor": 1.0,
+        "location": 1.0,
+        "modality": 1.0,
+        "negated": 1.0,
+        "object": 1.0,
+        "quantity": 1.0,
+        "recipient": 1.0,
+        "relation": 1.0,
+        "sub_action": 1.0,
+        "sub_subject": 1.0,
+        "sub_value": 0.0,
+        "tense": 1.0,
+        "time_rel": 1.0,
+        "time_val": 1.0,
+        "unit": 1.0
+      }
+    }
+  ],
+  "shorthand_rcr": 1.1566403190077863,
+  "shorthand_nospec_rcr": 0.8959881213870347,
+  "batched_5_rcr": 1.189482699946885
+}

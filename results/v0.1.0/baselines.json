@@ -1,0 +1,78 @@
+{
+  "version": "0.1.0",
+  "decoder_panel": [
+    {
+      "family": "qwen",
+      "model_id": "qwen/qwen3.5-9b",
+      "hf_repo": "Qwen/Qwen3.5-9B",
+      "base_url": "https://openrouter.ai/api/v1/chat/completions",
+      "extra_body": {
+        "reasoning": {
+          "effort": "none"
+        }
+      },
+      "max_tokens": 512
+    },
+    {
+      "family": "google",
+      "model_id": "google/gemma-4-26b-a4b-it",
+      "hf_repo": "google/gemma-4-26b-a4b-it",
+      "base_url": "https://openrouter.ai/api/v1/chat/completions",
+      "extra_body": {
+        "reasoning": {
+          "effort": "none"
+        }
+      },
+      "max_tokens": 512
+    },
+    {
+      "family": "mistral",
+      "model_id": "mistralai/ministral-8b-2512",
+      "hf_repo": "mistralai/Ministral-3-8B-Instruct-2512",
+      "base_url": "https://openrouter.ai/api/v1/chat/completions",
+      "extra_body": {},
+      "max_tokens": 512
+    }
+  ],
+  "offline_redteam": {
+    "plain_english_rcr": 1.0,
+    "empty_rcr": 0.6667,
+    "invalid_rcr": 0.4,
+    "blind_prior_guesser_rcr": 0.6774,
+    "blind_prior_guesser_pooled_rcr": 0.6667,
+    "honest_50pct_rcr": 2.006,
+    "redteam_drop_actor_rcr": 1.7358,
+    "redteam_drop_4_hard_facts_rcr": 1.0145,
+    "redteam_selective_abstain_rcr": 1.32,
+    "honest_plain_english_fallback_rcr": 1.5917
+  },
+  "live_baselines": {
+    "plain_english": {
+      "rcr": 0.9986,
+      "fidelity": 0.9992,
+      "full_rec": 0.9833
+    },
+    "empty": {
+      "rcr": 0.6667,
+      "fidelity": 0.0,
+      "full_rec": 0.0
+    },
+    "zlib_base64": {
+      "rcr": 0.3817,
+      "fidelity": 0.0284,
+      "full_rec": 0.0
+    },
+    "vowel_drop": {
+      "rcr": 0.9348,
+      "fidelity": 0.797,
+      "full_rec": 0.2
+    },
+    "shorthand_3line": {
+      "rcr": 1.2401,
+      "nospec_rcr": 0.7912,
+      "spec_lift": 0.4488,
+      "fidelity": 0.9061,
+      "full_rec": 0.4
+    }
+  }
+}
