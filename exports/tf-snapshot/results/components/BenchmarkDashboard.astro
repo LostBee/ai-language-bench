@@ -1,0 +1,49 @@
+---
+import Figure from '../../../../components/house/Figure.astro';
+import ShowData from '../../../../components/house/ShowData.astro';
+import summaryData from '../data/summary.json';
+import CodebookDashboard from './CodebookDashboard';
+
+interface Props {
+  caption?: string;
+  direction?: 'lower' | 'higher';
+  figureNumber?: number | string;
+  layout?: 'default' | 'wide' | 'full';
+  showData?: boolean;
+}
+
+const {
+  caption = 'Interactive Codebook Relay v0.1.0 dashboard across 6 frontier models (5 independent runs x 60 held-out items each, uniform medium reasoning effort).',
+  direction = 'higher',
+  figureNumber,
+  layout = 'full',
+  showData = true,
+} = Astro.props;
+
+const fallbackCols = [
+  { key: 'model', label: 'Model', align: 'left' as const },
+  { key: 'rcr', label: 'RCR (95% CI)', align: 'right' as const },
+  { key: 'worst', label: 'Worst Run', align: 'right' as const },
+  { key: 'pass5', label: 'pass^5', align: 'right' as const },
+  { key: 'fullRec', label: 'Full-Rec', align: 'right' as const },
+  { key: 'lift', label: 'Spec Lift', align: 'right' as const },
+  { key: 'ratio', label: 'L/O', align: 'right' as const },
+  { key: 'cost', label: 'Cost (USD)', align: 'right' as const },
+];
+
+const fallbackRows = summaryData.models.map((m) => ({
+  model: m.display_name,
+  rcr: `${m.metrics.rcr_mean.toFixed(3)} [${m.metrics.rcr_ci95_low.toFixed(3)}, ${m.metrics.rcr_ci95_high.toFixed(3)}]`,
+  worst: m.metrics.rcr_worst_run.toFixed(3),
+  pass5: `${(m.metrics.pass_at_k * 100).toFixed(1)}%`,
+  fullRec: `${(m.metrics.full_recovery_rate * 100).toFixed(1)}%`,
+  lift: typeof m.metrics.spec_lift === 'number' ? `${m.metrics.spec_lift >= 0 ? '+' : ''}${m.metrics.spec_lift.toFixed(3)}` : '—',
+  ratio: m.metrics.mean_raw_ratio.toFixed(2),
+  cost: `$${m.model_usage.cost_usd.toFixed(2)}`,
+}));
+---
+
+<Figure caption={caption} direction={direction} figureNumber={figureNumber} layout={layout}>
+  <CodebookDashboard client:visible />
+  {showData && <ShowData columns={fallbackCols} rows={fallbackRows} />}
+</Figure>

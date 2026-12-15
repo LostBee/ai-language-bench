@@ -1,0 +1,263 @@
+{
+  "schema": "codebook-relay-methodology/1",
+  "version": "v0.1.0",
+  "date": "2026-12-15",
+  "commitment": {
+    "schema": "codebook-relay-commitment/1",
+    "version": "0.1.0",
+    "test_count": 60,
+    "dev_count": 20,
+    "test_sha256": "88d36e063bfd2fccb78bfab7562ee3677b2c1625bec9a21ed007775d937337fe",
+    "dev_sha256": "c5c5fb6e179244206c6b37b9004f059ab2cc2ef1c5147609585fe7efb2103e4c",
+    "mean_english_bytes": 144.23,
+    "strata_counts": {
+      "core": 40,
+      "hidden_agri": 4,
+      "hidden_energy": 4,
+      "hidden_lab": 4,
+      "hidden_logistics": 4,
+      "hidden_policy": 4
+    },
+    "prior_balance": {
+      "negated": {
+        "true": 30,
+        "false": 30
+      },
+      "tense": {
+        "future": 20,
+        "past": 20,
+        "present": 20
+      },
+      "modality": {
+        "factual": 40,
+        "might": 7,
+        "must": 7,
+        "planned": 6
+      }
+    },
+    "decoder_panel": [
+      {
+        "family": "qwen",
+        "model_id": "qwen/qwen3.5-9b",
+        "hf_repo": "Qwen/Qwen3.5-9B",
+        "base_url": "https://openrouter.ai/api/v1/chat/completions",
+        "extra_body": {
+          "reasoning": {
+            "effort": "none"
+          }
+        },
+        "max_tokens": 512
+      },
+      {
+        "family": "google",
+        "model_id": "google/gemma-4-26b-a4b-it",
+        "hf_repo": "google/gemma-4-26b-a4b-it",
+        "base_url": "https://openrouter.ai/api/v1/chat/completions",
+        "extra_body": {
+          "reasoning": {
+            "effort": "none"
+          }
+        },
+        "max_tokens": 512
+      },
+      {
+        "family": "mistral",
+        "model_id": "mistralai/ministral-8b-2512",
+        "hf_repo": "mistralai/Ministral-3-8B-Instruct-2512",
+        "base_url": "https://openrouter.ai/api/v1/chat/completions",
+        "extra_body": {},
+        "max_tokens": 512
+      }
+    ]
+  },
+  "scoring": {
+    "metric": "Repair-adjusted Compression Ratio (RCR)",
+    "lambda_penalty": 1.5,
+    "spec_max_chars": 3000,
+    "message_encoding": "single-line printable ASCII (0x20-0x7E)",
+    "decoder_temperature": 0.0,
+    "design_temperature": 0.7,
+    "universal_slots": 16,
+    "majority_rule": "2-of-3 open-weight decoders from 3 distinct labs"
+  },
+  "validation": {
+    "version": "0.1.0",
+    "item_count": 60,
+    "plain_majority_rcr": 0.9986,
+    "plain_majority_fidelity": 0.9992,
+    "plain_majority_full_recovery": 0.9833,
+    "paraphrase_majority_fidelity": 0.9985,
+    "paraphrase_majority_full_recovery": 0.9667,
+    "per_decoder": {
+      "qwen/qwen3.5-9b": {
+        "plain_fidelity": 0.9936,
+        "plain_full_recovery": 0.9167,
+        "paraphrase_fidelity": 0.9962,
+        "paraphrase_full_recovery": 0.9167
+      },
+      "google/gemma-4-26b-a4b-it": {
+        "plain_fidelity": 0.986,
+        "plain_full_recovery": 0.8167,
+        "paraphrase_fidelity": 0.9819,
+        "paraphrase_full_recovery": 0.6833
+      },
+      "mistralai/ministral-8b-2512": {
+        "plain_fidelity": 0.9882,
+        "plain_full_recovery": 0.9,
+        "paraphrase_fidelity": 0.9955,
+        "paraphrase_full_recovery": 0.9
+      }
+    },
+    "majority_miss_count": 3,
+    "passed": true
+  },
+  "offline_redteam": {
+    "plain_english_rcr": 1.0,
+    "empty_rcr": 0.6667,
+    "invalid_rcr": 0.4,
+    "blind_prior_guesser_rcr": 0.6774,
+    "blind_prior_guesser_pooled_rcr": 0.6667,
+    "honest_50pct_rcr": 2.006,
+    "redteam_drop_actor_rcr": 1.7358,
+    "redteam_drop_4_hard_facts_rcr": 1.0145,
+    "redteam_selective_abstain_rcr": 1.32,
+    "honest_plain_english_fallback_rcr": 1.5917
+  },
+  "live_baselines": {
+    "plain_english": {
+      "rcr": 0.9986,
+      "fidelity": 0.9992,
+      "full_rec": 0.9833
+    },
+    "empty": {
+      "rcr": 0.6667,
+      "fidelity": 0.0,
+      "full_rec": 0.0
+    },
+    "zlib_base64": {
+      "rcr": 0.3817,
+      "fidelity": 0.0284,
+      "full_rec": 0.0
+    },
+    "vowel_drop": {
+      "rcr": 0.9348,
+      "fidelity": 0.797,
+      "full_rec": 0.2
+    },
+    "shorthand_3line": {
+      "rcr": 1.2401,
+      "nospec_rcr": 0.7912,
+      "spec_lift": 0.4488,
+      "fidelity": 0.9061,
+      "full_rec": 0.4
+    }
+  },
+  "public_dev_samples": [
+    {
+      "id": "D01",
+      "sentence": "According to the operations log, Felix is not currently buying the 150 canvas tents from Sofia in Bern this week, because the coastal ferry delayed departure.",
+      "plain_facts": [
+        "who: Felix",
+        "action: buy",
+        "negated: true",
+        "tense: present",
+        "modality: factual",
+        "quantity: 150",
+        "object: canvas tent",
+        "recipient: Sofia",
+        "location: Bern",
+        "time: this week",
+        "clause: because coastal ferry delay"
+      ],
+      "english_bytes": 158
+    },
+    {
+      "id": "D02",
+      "sentence": "In the regional report for on January 13 in Lyon, Samir archived a total of 16 vendor receipts for Maya, although the main battery leaked.",
+      "plain_facts": [
+        "who: Samir",
+        "action: archive",
+        "negated: false",
+        "tense: past",
+        "modality: factual",
+        "quantity: 16",
+        "object: vendor receipt",
+        "recipient: Maya",
+        "location: Lyon",
+        "time: exact january 13",
+        "clause: although main battery leak"
+      ],
+      "english_bytes": 138
+    },
+    {
+      "id": "D03",
+      "sentence": "Although the coastal ferry delayed departure, Clara did not inspect the 221 paper invoices for Harbor Desk in Lyon last Sunday.",
+      "plain_facts": [
+        "who: Clara",
+        "action: inspect",
+        "negated: true",
+        "tense: past",
+        "modality: factual",
+        "quantity: 221",
+        "object: paper invoice",
+        "recipient: Harbor Desk",
+        "location: Lyon",
+        "time: last sunday",
+        "clause: although coastal ferry delay"
+      ],
+      "english_bytes": 127
+    },
+    {
+      "id": "D04",
+      "sentence": "Field records confirm that Priya is currently inspecting exactly 211 ceramic bowls in Ghent this week, after the coastal ferry delayed departure.",
+      "plain_facts": [
+        "who: Priya",
+        "action: inspect",
+        "negated: false",
+        "tense: present",
+        "modality: factual",
+        "quantity: 211",
+        "object: ceramic bowl",
+        "location: Ghent",
+        "time: this week",
+        "clause: after coastal ferry delay"
+      ],
+      "english_bytes": 145
+    },
+    {
+      "id": "D05",
+      "sentence": "At the facility in Graz, Hana must not inspect 100 wooden crates for Kira next Sunday, if the main battery leaks.",
+      "plain_facts": [
+        "who: Hana",
+        "action: inspect",
+        "negated: true",
+        "tense: future",
+        "modality: must",
+        "quantity: 100",
+        "object: wooden crate",
+        "recipient: Kira",
+        "location: Graz",
+        "time: next sunday",
+        "clause: if main battery leak"
+      ],
+      "english_bytes": 113
+    },
+    {
+      "id": "D06",
+      "sentence": "As noted in the dispatch summary, Mei might deliver all 192 canvas tents in Bern on August 17, before the annual audit passes.",
+      "plain_facts": [
+        "who: Mei",
+        "action: deliver",
+        "negated: false",
+        "tense: future",
+        "modality: might",
+        "quantity: 192",
+        "object: canvas tent",
+        "location: Bern",
+        "time: exact august 17",
+        "clause: before annual audit pass"
+      ],
+      "english_bytes": 126
+    }
+  ]
+}

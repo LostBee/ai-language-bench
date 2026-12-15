@@ -1,0 +1,81 @@
+{
+  "schema": "tf-results/1",
+  "metric": "Repair-adjusted Compression Ratio (RCR)",
+  "unit": "x",
+  "direction": "higher",
+  "rows": [
+    {
+      "model": "Gemini 4 Neon (Medium)",
+      "value": 1.738,
+      "ci": [
+        1.681,
+        1.796
+      ],
+      "n": 60,
+      "note": "5 runs x 60 items; worst 1.717; full-rec 88.7%; pass^5 60.0%; lift +0.845; L/O 0.56; cost $2.38"
+    },
+    {
+      "model": "Claude Opus 5.5 (Medium)",
+      "value": 1.611,
+      "ci": [
+        1.527,
+        1.703
+      ],
+      "n": 60,
+      "note": "5 runs x 60 items; worst 1.540; full-rec 80.0%; pass^5 48.3%; lift +0.748; L/O 0.59; cost $1.50"
+    },
+    {
+      "model": "Gemini 4 Carbon (Medium)",
+      "value": 1.57,
+      "ci": [
+        1.502,
+        1.632
+      ],
+      "n": 60,
+      "note": "5 runs x 60 items; worst 1.474; full-rec 72.7%; pass^5 8.3%; lift +0.591; L/O 0.59; cost $5.04"
+    },
+    {
+      "model": "Claude Fable 5.2 (Medium)",
+      "value": 1.486,
+      "ci": [
+        1.442,
+        1.531
+      ],
+      "n": 60,
+      "note": "5 runs x 60 items; worst 1.463; full-rec 93.3%; pass^5 80.0%; lift +0.385; L/O 0.67; cost $2.61"
+    },
+    {
+      "model": "GPT-6.3 Astra (Medium)",
+      "value": 1.198,
+      "ci": [
+        1.143,
+        1.251
+      ],
+      "n": 60,
+      "note": "5 runs x 60 items; worst 1.130; full-rec 27.0%; pass^5 3.3%; lift +0.510; L/O 0.69; cost $0.88"
+    },
+    {
+      "model": "GPT-6.2 Sol (Medium)",
+      "value": 1.056,
+      "ci": [
+        0.977,
+        1.133
+      ],
+      "n": 60,
+      "note": "5 runs x 60 items; worst 0.935; full-rec 48.0%; pass^5 6.7%; lift +0.053; L/O 0.81; cost $0.35"
+    }
+  ],
+  "extra": {
+    "version": "v0.1.0",
+    "date": "2026-12-15",
+    "test_count": 60,
+    "runs_per_model": 5,
+    "lambda_penalty": 1.5,
+    "commitment_sha256": "88d36e063bfd2fccb78bfab7562ee3677b2c1625bec9a21ed007775d937337fe",
+    "baselines": {
+      "plain_english": 0.9986,
+      "empty": 0.6667,
+      "shorthand_3line": 1.2401
+    }
+  }
+}

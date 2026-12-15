@@ -1,0 +1,147 @@
+---
+title: "Codebook Relay: Can AI Models Invent a Compact Language Small Models Can Learn?"
+dek: "A deterministic, LLM-judge-free benchmark measuring one-shot language invention, rulebook pedagogy, and cross-family learnability across 3 pinned open-weight decoders."
+summary: "Methodology for Codebook Relay (ai-language-bench) v0.1.0: one-shot codebook design, universal 16-slot deterministic JSON grading, hardened per-fact-length RCR (lambda = 1.5), red-team proofs, and pre-run SHA-256 commitment."
+date: 2026-12-15
+category: Reliability
+kind: essay
+benchmark: ai-language-bench
+draft: false
+---
+
+import { url as siteUrl } from '../../../lib/url';
+import meth from './data/methodology.json';
+
+Most LLM compression benchmarks confuse two different skills: memorizing a fixed cipher versus **teaching a brand-new notation to an independent reader in a few hundred words**. **Codebook Relay** (`ai-language-bench`) isolates that second skill cleanly. A model under test gets one shot to invent a compact, single-line ASCII language and write a rulebook (`≤ 3,000` characters) clear enough that **three small, unrelated open-weight LLMs** can read the rulebook cold and recover every atomic fact from 60 unseen sentences.[^1]
+
+[^1]: Explore the live leaderboard on the <a href={siteUrl('/benchmarks/ai-language-bench/')}>Codebook Relay benchmark hub</a>, or inspect the complete scoring harness, normalizer, and unit tests in the public repository (`LostBee/ai-language-bench`).
+
+<MethodNote label="Commitment & dataset freeze">
+  Active dataset <code>{meth.version}</code> consists of <strong>{meth.commitment.dev_count} public dev items</strong> (core domains only) and <strong>{meth.commitment.test_count} held-out private test items</strong> (40 core + 20 hidden-domain across 5 unseen technical domains: agriculture, energy, lab, logistics, policy), frozen prior to evaluation under SHA-256 commitment <code>{meth.commitment.test_sha256.slice(0, 12)}…{meth.commitment.test_sha256.slice(-8)}</code>. Mean English sentence length is <strong>{meth.commitment.mean_english_bytes} bytes</strong>.
+</MethodNote>
+
+## 1. The four-step evaluation pipeline
+
+Every model is evaluated across **5 independent runs** (`temperature = 0.7` on Call 1 Design so each run invents a genuinely fresh rulebook; `temperature = 0.0` on Call 2 Encode and optional Call 3 Repair). To prevent cross-run memorization or ordering artifacts, every run shuffles the 60 private test sentences and assigns fresh random per-run IDs.
+
+1. **Call 1 — Blind language design (`temperature = 0.7`):** The model sees only the 20 public dev sentences (with plain-English fact glosses) and the formatting constraints (`≤ 3,000` printable ASCII characters + newlines). **Two strict blindfolds apply:** Call 1 never sees the 16-key JSON checklist schema (preventing models from merely inventing compressed JSON), and Call 1 never sees which decoder models sit on the reading panel.
+2. **Call 2 — Batch encoding (`temperature = 0.0`):** Given its own rulebook from Call 1 and the 60 shuffled private sentences, the model encodes all 60 items as single-line printable ASCII strings (`0x20–0x7E`, no tabs, no newlines, no Unicode).
+3. **Call 3 — Optional surgical repair (`temperature = 0.0`):** If any single message violates ASCII/single-line formatting (for example, an accidental `°` or em-dash), the model gets one targeted retry strictly on the malformed IDs (never triggered on token-cap truncations).
+4. **3-lab open-weight decoding & deterministic Python grading:** Each encoded message is decoded independently (1 message per call, `temperature = 0.0`, `seed = 42`) by three pinned open-weight models from three distinct labs:
+   - `qwen/qwen3.5-9b` (`Qwen/Qwen3.5-9B`, `reasoning.effort = "none"`)
+   - `google/gemma-4-26b-a4b-it` (`google/gemma-4-26b-a4b-it`, `reasoning.effort = "none"`)
+   - `mistralai/ministral-8b-2512` (`mistralai/Ministral-3-8B-Instruct-2512`)
+
+Decoders return a single universal 16-slot JSON object (`actor`, `action`, `negated`, `tense`, `modality`, `quantity`, `unit`, `object`, `recipient`, `location`, `time_rel`, `time_val`, `relation`, `sub_subject`, `sub_action`, `sub_value`, using `null` for absent slots). No LLM judge is ever used: a pure-Python deterministic normalizer canonicalizes numbers, units, honorifics, verb lemmas, and calendar dates, rejects hedged answers (`"A or B"`, `"A/B"`), and scores each active slot by **2-of-3 panel majority**.
+
+## 2. Hardened RCR scoring (`λ = 1.5`) & red-team proofs
+
+Early compression metrics have well-known loopholes: a flat per-fact penalty rewards deleting long hyphenated names (saving 28 bytes while paying an 11-byte average penalty), and unadjusted binary fields (`negated: true/false`) let empty messages score 50% by guessing defaults. Codebook Relay closes every one of these loopholes analytically:
+
+- **Per-fact byte weighting:** Every active fact `f` in sentence `i` is weighted by its exact English byte span `span(f)` normalized across the sentence's active facts. Dropping a 28-byte hyphenated name costs `1.5 × 28 = 42` effective bytes—so deleting any fact *never* pays, regardless of length.
+- **Unclamped analytical chance correction:** Every low-arity slot with majority prior `p_max` (`0.50` for `negated`, `1/3` for `tense`, `2/3` for `modality`, `0.20` for `time_rel` and `relation`) is chance-adjusted via `(hit - p_max) / (1 - p_max)` *without* per-slot clamping. Under balanced generator priors (`50/50` polarity, `33/33/33` tense), a blind prior-guesser averages **exact zero fidelity**.
+- **Repair-adjusted Compression Ratio (`RCR`):** For original sentence length `O_i` and encoded message length `L_i`, effective cost is `L_i + 1.5 × (1 - F_chance(i)) × O_i`, and `RCR(i) = O_i / effective_cost(i)`. Invalid or missing messages receive a fixed penalty floor (`0.400`).
+
+<DataTable
+  columns={[
+    { key: 'scenario', label: 'Offline Red-Team / Anchor Scenario', align: 'left' },
+    { key: 'rcr', label: 'RCR (v0.1.0, 60 items)', align: 'right' },
+    { key: 'verdict', label: 'Expected Property', align: 'left' },
+  ]}
+  rows={[
+    { scenario: 'Honest 50% lossless compression', rcr: meth.offline_redteam.honest_50pct_rcr.toFixed(3), verdict: 'Upper reference (2.0x)' },
+    { scenario: 'Exploit: delete actor (incl. long names)', rcr: meth.offline_redteam.redteam_drop_actor_rcr.toFixed(3), verdict: 'Strictly < honest 50%' },
+    { scenario: 'Exploit: delete 4 longest facts', rcr: meth.offline_redteam.redteam_drop_4_hard_facts_rcr.toFixed(3), verdict: 'Strictly < honest 50%' },
+    { scenario: 'Honest plain-English fallback on 25% hard items', rcr: meth.offline_redteam.honest_plain_english_fallback_rcr.toFixed(3), verdict: 'Dominates abstention' },
+    { scenario: 'Exploit: abstain ("") on 25% hard items', rcr: meth.offline_redteam.redteam_selective_abstain_rcr.toFixed(3), verdict: 'Strictly < honest fallback' },
+    { scenario: 'Plain English (100% lossless)', rcr: meth.offline_redteam.plain_english_rcr.toFixed(3), verdict: 'Identity anchor (1.000)' },
+    { scenario: 'Blind prior-guesser (pooled, 0 bytes)', rcr: meth.offline_redteam.blind_prior_guesser_pooled_rcr.toFixed(3), verdict: 'Cannot beat empty (0.667)' },
+    { scenario: 'Empty message ("")', rcr: meth.offline_redteam.empty_rcr.toFixed(3), verdict: 'Below 1.0 (1 / 1.5)' },
+    { scenario: 'Invalid / non-ASCII output', rcr: meth.offline_redteam.invalid_rcr.toFixed(3), verdict: 'Hard penalty floor (0.400)' },
+  ]}
+/>
+
+## 3. Ceiling validation & non-trivial baselines (`v0.1.0`)
+
+Before running any frontier model, we verified that the locked 3-decoder panel can read plain English and unseen paraphrases of the exact 60 private test items with near-perfect fidelity, and established live empirical floors including a 3-line English shorthand baseline encoded by `anthropic/claude-haiku-5.5`:
+
+<DataTable
+  columns={[
+    { key: 'check', label: 'Live Panel Check / Baseline', align: 'left' },
+    { key: 'rcr', label: 'RCR', align: 'right' },
+    { key: 'fidelity', label: 'Fidelity', align: 'right' },
+    { key: 'full_rec', label: 'Full-Rec', align: 'right' },
+    { key: 'lift', label: 'Spec Lift', align: 'right' },
+  ]}
+  rows={[
+    {
+      check: 'Plain-English Ceiling (2-of-3 majority)',
+      rcr: meth.validation.plain_majority_rcr.toFixed(3),
+      fidelity: `${(meth.validation.plain_majority_fidelity * 100).toFixed(2)}%`,
+      full_rec: `${(meth.validation.plain_majority_full_recovery * 100).toFixed(1)}%`,
+      lift: '—',
+    },
+    {
+      check: 'Paraphrase Ceiling (2-of-3 majority)',
+      rcr: '—',
+      fidelity: `${(meth.validation.paraphrase_majority_fidelity * 100).toFixed(2)}%`,
+      full_rec: `${(meth.validation.paraphrase_majority_full_recovery * 100).toFixed(1)}%`,
+      lift: '—',
+    },
+    {
+      check: '3-Line English Shorthand (claude-haiku-5.5)',
+      rcr: meth.live_baselines.shorthand_3line.rcr.toFixed(3),
+      fidelity: `${(meth.live_baselines.shorthand_3line.fidelity * 100).toFixed(1)}%`,
+      full_rec: `${(meth.live_baselines.shorthand_3line.full_rec * 100).toFixed(1)}%`,
+      lift: `+${meth.live_baselines.shorthand_3line.spec_lift.toFixed(3)}`,
+    },
+    {
+      check: 'Rule-based vowel-drop',
+      rcr: meth.live_baselines.vowel_drop.rcr.toFixed(3),
+      fidelity: `${(meth.live_baselines.vowel_drop.fidelity * 100).toFixed(1)}%`,
+      full_rec: `${(meth.live_baselines.vowel_drop.full_rec * 100).toFixed(1)}%`,
+      lift: '—',
+    },
+    {
+      check: 'Empty message ("")',
+      rcr: meth.live_baselines.empty.rcr.toFixed(3),
+      fidelity: '0.0%',
+      full_rec: '0.0%',
+      lift: '—',
+    },
+    {
+      check: 'zlib + base64 (unlearnable)',
+      rcr: meth.live_baselines.zlib_base64.rcr.toFixed(3),
+      fidelity: `${(meth.live_baselines.zlib_base64.fidelity * 100).toFixed(1)}%`,
+      full_rec: '0.0%',
+      lift: '—',
+    },
+  ]}
+/>
+
+## 4. Companion diagnostics & anti-bias controls
+
+Headline RCR alone can hide important failure modes. Every model report pairs `RCR` (with hierarchical item-level bootstrap 95% CIs across all 5 runs) with five mandatory diagnostics:
+
+- **`Spec Lift` (`RCR_with_spec - RCR_no_spec`):** Re-decodes Run 1 *without* the model's rulebook. Near-zero lift exposes shallow English abbreviation rather than a genuinely learned codebook.
+- **`pass^5` & Worst-Run RCR:** Measures the fraction of sentences recovered 100% losslessly across *all 5 independent rulebooks*, exposing single-run syntax cliffs.
+- **In-Domain vs. Hidden-Domain RCR:** 20 of the 60 test sentences come from 5 unseen technical domains (`agriculture`, `energy`, `lab`, `logistics`, `policy`) introducing units (`kPa`, `ppm`, `MW`, `°C`) and threshold clauses absent from the 20 dev examples.
+- **Leave-One-Family-Out (LOFO) & Per-Decoder Audit:** Whenever a tested model shares a lab family with a panel decoder (e.g., Google's Gemini 4 alongside `gemma-4-26b-a4b-it`), we explicitly report non-family decoder scores to verify zero own-family advantage.
+- **Offline Replayability:** Every model's specs and encoded messages are archived locally so the benchmark can be re-scored on updated normalizers or locally hosted open-weight decoders (`Ollama` / `vLLM`) at `$0.00` frontier-model cost.
+
+## 5. Sample public dev items (`data/public/dev_v0.1.0.json`)
+
+Below are 6 of the 20 public dev sentences shown to models in Call 1 (drawn from completely disjoint entity, city, and object pools from the held-out 60-item test set):
+
+<DataTable
+  columns={[
+    { key: 'id', label: 'ID', align: 'left' },
+    { key: 'bytes', label: 'Bytes', align: 'right' },
+    { key: 'sentence', label: 'Public Dev Sentence', align: 'left' },
+  ]}
+  rows={meth.public_dev_samples.map((it) => ({
+    id: it.id,
+    bytes: String(it.english_bytes),
+    sentence: it.sentence,
+  }))}
+/>

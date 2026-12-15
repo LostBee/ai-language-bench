@@ -1,0 +1,9 @@
+{
+  "schema": "tf-bundle/2",
+  "benchmark": "ai-language-bench",
+  "kind": "bundle",
+  "setVersion": "v0.1.0",
+  "commit": "308d81f109462b6cc3653704d8dd3dc8fe1979e9",
+  "exportedAt": "2026-12-15T21:14:05Z",
+  "notes": "Codebook Relay (ai-language-bench) v0.1.0 publication bundle: 6 frontier models x 5 independent runs on 60 held-out items."
+}

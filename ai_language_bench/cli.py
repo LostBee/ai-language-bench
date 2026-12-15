@@ -20,6 +20,7 @@ from .config import (
     DecoderSpec,
     WorkspacePaths,
 )
+from .exporter import export_tf_bundle_data
 from .runner import (
     MockLLMClient,
     build_leaderboard_markdown,
@@ -110,6 +111,11 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     sub.add_parser("report", help="Build LEADERBOARD.md from sanitized aggregate result summaries.")
 
+    p_exp = sub.add_parser("export", help="Export sanitized tf-bundle/2 data files to exports/tf-snapshot/.")
+    p_exp.add_argument("--out", type=Path, default=None, help="Output bundle directory (defaults to exports/tf-snapshot).")
+    p_exp.add_argument("--commit", default=None, help="Override 40-char git commit SHA in bundle-manifest.json.")
+    p_exp.add_argument("--date", default="2026-12-15", help="Release date (YYYY-MM-DD).")
+
     args = parser.parse_args(argv)
     paths = WorkspacePaths(root=args.root, version=args.version)
 
@@ -191,6 +197,16 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.cmd == "report":
         md = build_leaderboard_markdown(paths)
         print(md)
+        return 0
+
+    if args.cmd == "export":
+        info = export_tf_bundle_data(
+            paths,
+            out_dir=args.out,
+            commit=args.commit,
+            release_date=args.date,
+        )
+        print(json.dumps(info, indent=2))
         return 0
 
     return 1

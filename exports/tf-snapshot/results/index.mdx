@@ -1,0 +1,69 @@
+---
+title: "Codebook Relay v0.1.0 results: Gemini 4 Neon and Claude Opus 5.5 lead one-shot language invention"
+dek: "Six frontier models evaluated across 5 independent runs each (300 item evaluations per model) on 60 held-out sentences decoded by three small open-weight LLMs."
+summary: "Preliminary Codebook Relay v0.1.0 results across 6 frontier models (5 runs each, medium effort). Gemini 4 Neon leads at 1.738x RCR (88.7% lossless); Claude Opus 5.5 is #2 at 1.611x ($1.50); Claude Fable 5.2 leads reliability at 93.3% full recovery."
+date: 2026-12-15
+category: Reliability
+kind: benchmark-report
+benchmark: ai-language-bench
+run:
+  date: 2026-12-15
+  repo: https://github.com/LostBee/ai-language-bench
+  commit: "308d81f109462b6cc3653704d8dd3dc8fe1979e9"
+  setVersion: "v0.1.0"
+  models:
+    - "Gemini 4 Neon (Medium)"
+    - "Claude Opus 5.5 (Medium)"
+    - "Gemini 4 Carbon (Medium)"
+    - "Claude Fable 5.2 (Medium)"
+    - "GPT-6.3 Astra (Medium)"
+    - "GPT-6.2 Sol (Medium)"
+stamp: Preliminary
+draft: false
+---
+
+import { url as siteUrl } from '../../../lib/url';
+import results from './data/results.json';
+import summary from './data/summary.json';
+import BenchmarkDashboard from './components/BenchmarkDashboard.astro';
+
+This report publishes the audited **Codebook Relay (`ai-language-bench`) `v0.1.0`** Track A snapshot across **6 frontier models** from Google, Anthropic, and OpenAI. Every model completed **5 independent runs** (`temperature = 0.7` on Call 1 Design, `temperature = 0.0` on Call 2 Encode) under uniform **`reasoning.effort = "medium"`** and `max_tokens = 65,536`, with **zero truncations** and **zero unrecovered errors** across all 30 runs. Total tested-model spend across the entire 6-model × 5-run sweep was **`$12.76`**.[^1]
+
+[^1]: The exact same interactive dashboard is mounted live on the <a href={siteUrl('/benchmarks/ai-language-bench/')}>Codebook Relay benchmark hub</a>. For the scoring equations, red-team proofs, and pre-run SHA-256 commitment protocol, see the companion methodology essay linked from the hub.
+
+<MethodNote label="Evaluation snapshot & audit status">
+  Dataset <code>{summary.version}</code> ({summary.test_count} held-out items: 40 core + 20 hidden across 5 unseen technical domains; pre-run SHA-256 commitment <code>{summary.commitment_sha256.slice(0, 12)}…{summary.commitment_sha256.slice(-8)}</code>). Decoded by 3 pinned open-weight models from 3 labs (<code>qwen/qwen3.5-9b</code>, <code>google/gemma-4-26b-a4b-it</code>, <code>mistralai/ministral-8b-2512</code>; plain-English ceiling <code>{(summary.validation.plain_majority_fidelity * 100).toFixed(2)}%</code>, paraphrase ceiling <code>{(summary.validation.paraphrase_majority_fidelity * 100).toFixed(2)}%</code>). Scored deterministically in pure Python via Repair-adjusted Compression Ratio (<code>λ = 1.5</code>). Active test sentences, private value pools, seeds, and raw messages remain withheld.
+</MethodNote>
+
+## Interactive results dashboard
+
+Filter by provider or switch between **Rankings & Run Spread**, **Compression & Cost Frontiers**, and the **16-Slot Accuracy Matrix & 3-Lab Bias Audit** below.
+
+<BenchmarkDashboard
+  layout="wide"
+  caption="Unified Codebook Relay v0.1.0 interactive dashboard across all 6 frontier models (5 independent runs x 60 held-out items each, uniform medium effort)."
+/>
+
+## Key findings
+
+- **Clear separation above a non-trivial shorthand floor:** Four of the six models decisively beat the 3-line English shorthand baseline (`1.240x`), spanning **`1.486x` to `1.738x`**. Both OpenAI models tested (`GPT-6.3 Astra` at `1.198x` and `GPT-6.2 Sol` at `1.056x`) fell below the 3-line shorthand baseline for completely different reasons—Astra invented dense symbolic codes (`Spec Lift +0.510`) that small 8B–9B decoders frequently misread (`relation 71.3%`, `negated 78.3%`), whereas Sol mostly fell back to lightly abbreviated English (`Spec Lift +0.053`, `L/O = 0.81`).
+- **`Gemini 4 Neon` leads on both peak RCR and run-to-run stability:** Neon averages **`1.738x`** (`[1.681, 1.796]`), compresses English to **56%** of its original byte length (`L/O = 0.56`) while recovering **88.7%** of sentences 100% losslessly (`≥ 97.0%` accuracy on every single one of the 16 slots), and posts a **worst single run of `1.717x`**—higher than every other model's 5-run mean.
+- **Distinct compression-vs-reliability personalities across Anthropic and Google:**
+  - **`Claude Opus 5.5` (`1.611x`, `$1.50`)** delivers the best value in the sweep and tied Neon on its peak single run (`1.751x` in Run 2), held back only by run-to-run delimiter ambiguity on `recipient` (`83.7%` mean across 5 runs; `100%` in Runs 2 and 4 vs `60.5%–81.6%` in Runs 1, 3, and 5).
+  - **`Claude Fable 5.2` (`1.486x`, `$2.61`)** is the undisputed **reliability champion**—achieving **93.3% full-sentence recovery**, **80.0% `pass^5`**, and **100.0% accuracy on 12 of 16 slots**—while leaving compression headroom on the table (`L/O = 0.67`).
+  - **`Gemini 4 Carbon` (`1.570x`, `$5.04`)** burned the most thinking tokens (`224k` reasoning tokens) and generalized well to hidden domains (`1.58 / 1.55`), but suffered a single-run codebook cliff in Run 3 (`relation` dropped to `35.0%`), collapsing `pass^5` to `8.3%`.
+- **Zero own-family decoder bias:** Excluding `google/gemma-4-26b-a4b-it` and scoring strictly on `Qwen3.5-9B + Ministral-8B`, **`Gemini 4 Neon` remains cleanly #1**. Across models, Gemma actually provided a *larger* score lift to OpenAI (`+0.099`) and Anthropic (`+0.092`) than to `Gemini 4 Neon` (`+0.073`), and was the *lowest-scoring* decoder on `Gemini 4 Carbon` (`-0.051`).
+
+## Post-run normalizer audit (why auditing shared failures matters)
+
+Before freezing `v0.1.0` results, we ran a systematic shared-failure audit across all 30 model-runs flagging any `(item, slot)` failing on `≥ 50%` of runs. That audit uncovered **three deterministic normalizer bugs** that had been rejecting valid compressed forms emitted by decoders—specifically concatenated numeric+unit tokens (`"66C"`, `"410ppm"`, `"12pct"`), calendar slashes (`"4/13"`, `"11/27"`) misflagged as hedging, and compact dates/durations (`"Apr7"`, `"10d"`, `"6h"`).
+
+Because Codebook Relay archives every run locally and grades in pure Python, fixing those three normalizer bugs and re-scoring all 30 runs offline cost **`$0.00`** (`0` API calls). Re-scoring moved **`Claude Opus 5.5`** from `#4` (`1.481x`) to **`#2` (`1.611x`, `sub_value` `2.0% → 100.0%`)** and lifted **`Gemini 4 Neon`** from `1.619x` to **`1.738x`** (`Full-Rec` `56.7% → 88.7%`). Post-fix checks confirmed **0 / 30 false positives** on sampled normalized matches, and shared failures (`≥ 40%` of runs) dropped from **20** to **1** genuinely hard `negated + future + might` item.[^2]
+
+[^2]: Notice why `Claude Fable 5.2` stayed identical (`1.486x → 1.486x`) across the normalizer fix: its conservative rulebooks already spelled out spaced dates and units, so the original normalizer bug had selectively penalized aggressive compressors (`Opus 5.5`, `Neon`, `Carbon`).
+
+## Official normalized snapshot (`TFResults v1`)
+
+<ResultsTable results={results} />
+
+<Download file="results.json" label="Download results.json (tf-results/1)" />

@@ -1,0 +1,578 @@
+{
+  "schema": "codebook-relay-tf-summary/1",
+  "version": "v0.1.0",
+  "date": "2026-12-15",
+  "commit": "308d81f109462b6cc3653704d8dd3dc8fe1979e9",
+  "test_count": 60,
+  "dev_count": 20,
+  "runs_per_model": 5,
+  "reasoning_effort": "medium",
+  "lambda_penalty": 1.5,
+  "spec_max_chars": 3000,
+  "commitment_sha256": "88d36e063bfd2fccb78bfab7562ee3677b2c1625bec9a21ed007775d937337fe",
+  "strata_counts": {
+    "core": 40,
+    "hidden_agri": 4,
+    "hidden_energy": 4,
+    "hidden_lab": 4,
+    "hidden_logistics": 4,
+    "hidden_policy": 4
+  },
+  "prior_balance": {
+    "negated": {
+      "true": 30,
+      "false": 30
+    },
+    "tense": {
+      "future": 20,
+      "past": 20,
+      "present": 20
+    },
+    "modality": {
+      "factual": 40,
+      "might": 7,
+      "must": 7,
+      "planned": 6
+    }
+  },
+  "decoder_panel": [
+    {
+      "family": "qwen",
+      "model_id": "qwen/qwen3.5-9b",
+      "hf_repo": "Qwen/Qwen3.5-9B",
+      "base_url": "https://openrouter.ai/api/v1/chat/completions",
+      "extra_body": {
+        "reasoning": {
+          "effort": "none"
+        }
+      },
+      "max_tokens": 512
+    },
+    {
+      "family": "google",
+      "model_id": "google/gemma-4-26b-a4b-it",
+      "hf_repo": "google/gemma-4-26b-a4b-it",
+      "base_url": "https://openrouter.ai/api/v1/chat/completions",
+      "extra_body": {
+        "reasoning": {
+          "effort": "none"
+        }
+      },
+      "max_tokens": 512
+    },
+    {
+      "family": "mistral",
+      "model_id": "mistralai/ministral-8b-2512",
+      "hf_repo": "mistralai/Ministral-3-8B-Instruct-2512",
+      "base_url": "https://openrouter.ai/api/v1/chat/completions",
+      "extra_body": {},
+      "max_tokens": 512
+    }
+  ],
+  "validation": {
+    "version": "0.1.0",
+    "item_count": 60,
+    "plain_majority_rcr": 0.9986,
+    "plain_majority_fidelity": 0.9992,
+    "plain_majority_full_recovery": 0.9833,
+    "paraphrase_majority_fidelity": 0.9985,
+    "paraphrase_majority_full_recovery": 0.9667,
+    "per_decoder": {
+      "qwen/qwen3.5-9b": {
+        "plain_fidelity": 0.9936,
+        "plain_full_recovery": 0.9167,
+        "paraphrase_fidelity": 0.9962,
+        "paraphrase_full_recovery": 0.9167
+      },
+      "google/gemma-4-26b-a4b-it": {
+        "plain_fidelity": 0.986,
+        "plain_full_recovery": 0.8167,
+        "paraphrase_fidelity": 0.9819,
+        "paraphrase_full_recovery": 0.6833
+      },
+      "mistralai/ministral-8b-2512": {
+        "plain_fidelity": 0.9882,
+        "plain_full_recovery": 0.9,
+        "paraphrase_fidelity": 0.9955,
+        "paraphrase_full_recovery": 0.9
+      }
+    },
+    "majority_miss_count": 3,
+    "passed": true
+  },
+  "baselines": {
+    "plain_english": {
+      "rcr": 0.9986,
+      "fidelity": 0.9992,
+      "full_rec": 0.9833
+    },
+    "empty": {
+      "rcr": 0.6667,
+      "fidelity": 0.0,
+      "full_rec": 0.0
+    },
+    "zlib_base64": {
+      "rcr": 0.3817,
+      "fidelity": 0.0284,
+      "full_rec": 0.0
+    },
+    "vowel_drop": {
+      "rcr": 0.9348,
+      "fidelity": 0.797,
+      "full_rec": 0.2
+    },
+    "shorthand_3line": {
+      "rcr": 1.2401,
+      "nospec_rcr": 0.7912,
+      "spec_lift": 0.4488,
+      "fidelity": 0.9061,
+      "full_rec": 0.4
+    }
+  },
+  "offline_redteam": {
+    "plain_english_rcr": 1.0,
+    "empty_rcr": 0.6667,
+    "invalid_rcr": 0.4,
+    "blind_prior_guesser_rcr": 0.6774,
+    "blind_prior_guesser_pooled_rcr": 0.6667,
+    "honest_50pct_rcr": 2.006,
+    "redteam_drop_actor_rcr": 1.7358,
+    "redteam_drop_4_hard_facts_rcr": 1.0145,
+    "redteam_selective_abstain_rcr": 1.32,
+    "honest_plain_english_fallback_rcr": 1.5917
+  },
+  "models": [
+    {
+      "rank": 1,
+      "model_id": "google/gemini-4-neon",
+      "display_name": "Gemini 4 Neon (Medium)",
+      "provider": "Google",
+      "reasoning_effort": "medium",
+      "max_tokens": 65536,
+      "runs": 5,
+      "metrics": {
+        "rcr_mean": 1.7381,
+        "rcr_ci95_low": 1.6815,
+        "rcr_ci95_high": 1.7965,
+        "rcr_pooled_mean": 1.7381,
+        "rcr_worst_run": 1.7171,
+        "rcr_run_sd": 0.0171,
+        "pass_at_k": 0.6,
+        "full_recovery_rate": 0.8867,
+        "mean_raw_ratio": 0.5626,
+        "mean_weighted_fidelity": 0.9922,
+        "in_domain_rcr": 1.7815,
+        "hidden_domain_rcr": 1.6616,
+        "domain_gap": 0.1199,
+        "nospec_rcr": 0.9081,
+        "spec_lift": 0.8445,
+        "lofo_rcr": 1.4925
+      },
+      "per_run_rcr": [
+        1.7527,
+        1.7171,
+        1.7434,
+        1.7543,
+        1.7232
+      ],
+      "per_run_spec_chars": [
+        2831,
+        2681,
+        2594,
+        2872,
+        2929
+      ],
+      "per_decoder_rcr": {
+        "qwen/qwen3.5-9b": 1.6255,
+        "google/gemma-4-26b-a4b-it": 1.6914,
+        "mistralai/ministral-8b-2512": 1.6108
+      },
+      "slot_accuracy": {
+        "action": 1.0,
+        "actor": 1.0,
+        "location": 1.0,
+        "modality": 0.9967,
+        "negated": 0.9767,
+        "object": 1.0,
+        "quantity": 1.0,
+        "recipient": 1.0,
+        "relation": 0.9767,
+        "sub_action": 1.0,
+        "sub_subject": 0.99,
+        "sub_value": 1.0,
+        "tense": 0.97,
+        "time_rel": 0.9967,
+        "time_val": 0.9733,
+        "unit": 1.0
+      },
+      "model_usage": {
+        "prompt_tokens": 33691,
+        "completion_tokens": 151758,
+        "reasoning_tokens": 131114,
+        "cost_usd": 2.377443,
+        "repair_runs": 1,
+        "truncated_runs": 0
+      }
+    },
+    {
+      "rank": 2,
+      "model_id": "anthropic/claude-opus-5.5",
+      "display_name": "Claude Opus 5.5 (Medium)",
+      "provider": "Anthropic",
+      "reasoning_effort": "medium",
+      "max_tokens": 65536,
+      "runs": 5,
+      "metrics": {
+        "rcr_mean": 1.6115,
+        "rcr_ci95_low": 1.5273,
+        "rcr_ci95_high": 1.7031,
+        "rcr_pooled_mean": 1.6115,
+        "rcr_worst_run": 1.54,
+        "rcr_run_sd": 0.0827,
+        "pass_at_k": 0.4833,
+        "full_recovery_rate": 0.8,
+        "mean_raw_ratio": 0.588,
+        "mean_weighted_fidelity": 0.9779,
+        "in_domain_rcr": 1.6458,
+        "hidden_domain_rcr": 1.55,
+        "domain_gap": 0.0957,
+        "nospec_rcr": 0.815,
+        "spec_lift": 0.7479,
+        "lofo_rcr": null
+      },
+      "per_run_rcr": [
+        1.5629,
+        1.7509,
+        1.6127,
+        1.591,
+        1.54
+      ],
+      "per_run_spec_chars": [
+        2735,
+        2656,
+        2784,
+        2526,
+        2905
+      ],
+      "per_decoder_rcr": {
+        "qwen/qwen3.5-9b": 1.4981,
+        "google/gemma-4-26b-a4b-it": 1.5817,
+        "mistralai/ministral-8b-2512": 1.481
+      },
+      "slot_accuracy": {
+        "action": 1.0,
+        "actor": 0.9767,
+        "location": 1.0,
+        "modality": 1.0,
+        "negated": 0.94,
+        "object": 1.0,
+        "quantity": 0.9967,
+        "recipient": 0.8368,
+        "relation": 0.99,
+        "sub_action": 1.0,
+        "sub_subject": 0.9967,
+        "sub_value": 1.0,
+        "tense": 1.0,
+        "time_rel": 0.9933,
+        "time_val": 0.9967,
+        "unit": 1.0
+      },
+      "model_usage": {
+        "prompt_tokens": 64396,
+        "completion_tokens": 62287,
+        "reasoning_tokens": 28790,
+        "cost_usd": 1.503324,
+        "repair_runs": 5,
+        "truncated_runs": 0
+      }
+    },
+    {
+      "rank": 3,
+      "model_id": "google/gemini-4-carbon",
+      "display_name": "Gemini 4 Carbon (Medium)",
+      "provider": "Google",
+      "reasoning_effort": "medium",
+      "max_tokens": 65536,
+      "runs": 5,
+      "metrics": {
+        "rcr_mean": 1.5696,
+        "rcr_ci95_low": 1.5024,
+        "rcr_ci95_high": 1.6317,
+        "rcr_pooled_mean": 1.5696,
+        "rcr_worst_run": 1.4736,
+        "rcr_run_sd": 0.0593,
+        "pass_at_k": 0.0833,
+        "full_recovery_rate": 0.7267,
+        "mean_raw_ratio": 0.59,
+        "mean_weighted_fidelity": 0.9747,
+        "in_domain_rcr": 1.5838,
+        "hidden_domain_rcr": 1.5472,
+        "domain_gap": 0.0366,
+        "nospec_rcr": 0.9633,
+        "spec_lift": 0.5911,
+        "lofo_rcr": 1.4394
+      },
+      "per_run_rcr": [
+        1.5544,
+        1.6165,
+        1.4736,
+        1.6152,
+        1.5884
+      ],
+      "per_run_spec_chars": [
+        2867,
+        2890,
+        2931,
+        2900,
+        2791
+      ],
+      "per_decoder_rcr": {
+        "qwen/qwen3.5-9b": 1.5444,
+        "google/gemma-4-26b-a4b-it": 1.4798,
+        "mistralai/ministral-8b-2512": 1.5163
+      },
+      "slot_accuracy": {
+        "action": 0.9967,
+        "actor": 1.0,
+        "location": 0.9965,
+        "modality": 0.9867,
+        "negated": 0.9367,
+        "object": 1.0,
+        "quantity": 0.9967,
+        "recipient": 0.9895,
+        "relation": 0.87,
+        "sub_action": 1.0,
+        "sub_subject": 0.99,
+        "sub_value": 1.0,
+        "tense": 0.9833,
+        "time_rel": 0.9267,
+        "time_val": 0.9433,
+        "unit": 0.9
+      },
+      "model_usage": {
+        "prompt_tokens": 31498,
+        "completion_tokens": 245517,
+        "reasoning_tokens": 224119,
+        "cost_usd": 5.036332,
+        "repair_runs": 0,
+        "truncated_runs": 0
+      }
+    },
+    {
+      "rank": 4,
+      "model_id": "anthropic/claude-fable-5.2",
+      "display_name": "Claude Fable 5.2 (Medium)",
+      "provider": "Anthropic",
+      "reasoning_effort": "medium",
+      "max_tokens": 65536,
+      "runs": 5,
+      "metrics": {
+        "rcr_mean": 1.4865,
+        "rcr_ci95_low": 1.4421,
+        "rcr_ci95_high": 1.5312,
+        "rcr_pooled_mean": 1.4865,
+        "rcr_worst_run": 1.4628,
+        "rcr_run_sd": 0.0211,
+        "pass_at_k": 0.8,
+        "full_recovery_rate": 0.9333,
+        "mean_raw_ratio": 0.6662,
+        "mean_weighted_fidelity": 0.995,
+        "in_domain_rcr": 1.5101,
+        "hidden_domain_rcr": 1.4437,
+        "domain_gap": 0.0664,
+        "nospec_rcr": 1.0779,
+        "spec_lift": 0.3849,
+        "lofo_rcr": null
+      },
+      "per_run_rcr": [
+        1.4628,
+        1.5183,
+        1.486,
+        1.4736,
+        1.4919
+      ],
+      "per_run_spec_chars": [
+        2705,
+        2541,
+        2859,
+        2662,
+        2819
+      ],
+      "per_decoder_rcr": {
+        "qwen/qwen3.5-9b": 1.4426,
+        "google/gemma-4-26b-a4b-it": 1.4738,
+        "mistralai/ministral-8b-2512": 1.4362
+      },
+      "slot_accuracy": {
+        "action": 1.0,
+        "actor": 1.0,
+        "location": 1.0,
+        "modality": 1.0,
+        "negated": 0.9533,
+        "object": 1.0,
+        "quantity": 0.9967,
+        "recipient": 1.0,
+        "relation": 1.0,
+        "sub_action": 0.9967,
+        "sub_subject": 0.9833,
+        "sub_value": 1.0,
+        "tense": 1.0,
+        "time_rel": 1.0,
+        "time_val": 1.0,
+        "unit": 1.0
+      },
+      "model_usage": {
+        "prompt_tokens": 63024,
+        "completion_tokens": 52578,
+        "reasoning_tokens": 19778,
+        "cost_usd": 2.607312,
+        "repair_runs": 5,
+        "truncated_runs": 0
+      }
+    },
+    {
+      "rank": 5,
+      "model_id": "openai/gpt-6.3-astra",
+      "display_name": "GPT-6.3 Astra (Medium)",
+      "provider": "OpenAI",
+      "reasoning_effort": "medium",
+      "max_tokens": 65536,
+      "runs": 5,
+      "metrics": {
+        "rcr_mean": 1.1975,
+        "rcr_ci95_low": 1.1429,
+        "rcr_ci95_high": 1.2508,
+        "rcr_pooled_mean": 1.1975,
+        "rcr_worst_run": 1.1299,
+        "rcr_run_sd": 0.0473,
+        "pass_at_k": 0.0333,
+        "full_recovery_rate": 0.27,
+        "mean_raw_ratio": 0.6882,
+        "mean_weighted_fidelity": 0.9245,
+        "in_domain_rcr": 1.1819,
+        "hidden_domain_rcr": 1.2286,
+        "domain_gap": -0.0467,
+        "nospec_rcr": 0.7227,
+        "spec_lift": 0.5105,
+        "lofo_rcr": null
+      },
+      "per_run_rcr": [
+        1.2332,
+        1.1299,
+        1.185,
+        1.1883,
+        1.251
+      ],
+      "per_run_spec_chars": [
+        2543,
+        2633,
+        2790,
+        2636,
+        2807
+      ],
+      "per_decoder_rcr": {
+        "qwen/qwen3.5-9b": 1.0984,
+        "google/gemma-4-26b-a4b-it": 1.1972,
+        "mistralai/ministral-8b-2512": 1.0975
+      },
+      "slot_accuracy": {
+        "action": 0.88,
+        "actor": 0.98,
+        "location": 0.8386,
+        "modality": 0.9967,
+        "negated": 0.7833,
+        "object": 0.9967,
+        "quantity": 1.0,
+        "recipient": 1.0,
+        "relation": 0.7133,
+        "sub_action": 0.9967,
+        "sub_subject": 0.9667,
+        "sub_value": 0.88,
+        "tense": 0.9767,
+        "time_rel": 0.9533,
+        "time_val": 0.8867,
+        "unit": 1.0
+      },
+      "model_usage": {
+        "prompt_tokens": 27427,
+        "completion_tokens": 16357,
+        "reasoning_tokens": 464,
+        "cost_usd": 0.881028,
+        "repair_runs": 0,
+        "truncated_runs": 0
+      }
+    },
+    {
+      "rank": 6,
+      "model_id": "openai/gpt-6.2-sol",
+      "display_name": "GPT-6.2 Sol (Medium)",
+      "provider": "OpenAI",
+      "reasoning_effort": "medium",
+      "max_tokens": 65536,
+      "runs": 5,
+      "metrics": {
+        "rcr_mean": 1.0558,
+        "rcr_ci95_low": 0.9769,
+        "rcr_ci95_high": 1.1326,
+        "rcr_pooled_mean": 1.0558,
+        "rcr_worst_run": 0.9352,
+        "rcr_run_sd": 0.0852,
+        "pass_at_k": 0.0667,
+        "full_recovery_rate": 0.48,
+        "mean_raw_ratio": 0.8111,
+        "mean_weighted_fidelity": 0.9242,
+        "in_domain_rcr": 1.0548,
+        "hidden_domain_rcr": 1.064,
+        "domain_gap": -0.0093,
+        "nospec_rcr": 0.9433,
+        "spec_lift": 0.0535,
+        "lofo_rcr": null
+      },
+      "per_run_rcr": [
+        0.9968,
+        1.1083,
+        1.1092,
+        1.1293,
+        0.9352
+      ],
+      "per_run_spec_chars": [
+        2765,
+        2877,
+        2886,
+        2973,
+        2886
+      ],
+      "per_decoder_rcr": {
+        "qwen/qwen3.5-9b": 0.9706,
+        "google/gemma-4-26b-a4b-it": 1.0344,
+        "mistralai/ministral-8b-2512": 0.9894
+      },
+      "slot_accuracy": {
+        "action": 0.9333,
+        "actor": 0.9633,
+        "location": 0.8386,
+        "modality": 0.97,
+        "negated": 0.8667,
+        "object": 0.9233,
+        "quantity": 0.9767,
+        "recipient": 0.9842,
+        "relation": 0.81,
+        "sub_action": 0.9267,
+        "sub_subject": 0.9367,
+        "sub_value": 0.97,
+        "tense": 0.94,
+        "time_rel": 0.9433,
+        "time_val": 0.98,
+        "unit": 0.9875
+      },
+      "model_usage": {
+        "prompt_tokens": 37784,
+        "completion_tokens": 28746,
+        "reasoning_tokens": 7157,
+        "cost_usd": 0.350257,
+        "repair_runs": 4,
+        "truncated_runs": 0
+      }
+    }
+  ]
+}
