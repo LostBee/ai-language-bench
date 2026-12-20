@@ -6,76 +6,168 @@
   "rows": [
     {
       "model": "Gemini 4 Neon (Medium)",
-      "value": 1.738,
+      "value": 1.481,
       "ci": [
-        1.681,
-        1.796
+        1.411,
+        1.551
       ],
-      "n": 60,
-      "note": "5 runs x 60 items; worst 1.717; full-rec 88.7%; pass^5 60.0%; lift +0.845; L/O 0.56; cost $2.38"
+      "n": 100,
+      "note": "5 runs x 100 items; worst 1.386; full-rec 60.4%; pass^5 8.0%; lift +0.675; L/O 0.62; cost $3.04"
     },
     {
-      "model": "Claude Opus 5.5 (Medium)",
-      "value": 1.611,
+      "model": "Qwen4-Max (Medium)",
+      "value": 1.333,
       "ci": [
-        1.527,
-        1.703
+        1.271,
+        1.389
       ],
-      "n": 60,
-      "note": "5 runs x 60 items; worst 1.540; full-rec 80.0%; pass^5 48.3%; lift +0.748; L/O 0.59; cost $1.50"
+      "n": 100,
+      "note": "5 runs x 100 items; worst 1.234; full-rec 55.2%; pass^5 7.0%; lift +0.459; L/O 0.69; cost $0.55"
     },
     {
-      "model": "Gemini 4 Carbon (Medium)",
-      "value": 1.57,
+      "model": "Claude Haiku 5.5 (Medium)",
+      "value": 1.309,
       "ci": [
-        1.502,
-        1.632
+        1.238,
+        1.372
       ],
-      "n": 60,
-      "note": "5 runs x 60 items; worst 1.474; full-rec 72.7%; pass^5 8.3%; lift +0.591; L/O 0.59; cost $5.04"
-    },
-    {
-      "model": "Claude Fable 5.2 (Medium)",
-      "value": 1.486,
-      "ci": [
-        1.442,
-        1.531
-      ],
-      "n": 60,
-      "note": "5 runs x 60 items; worst 1.463; full-rec 93.3%; pass^5 80.0%; lift +0.385; L/O 0.67; cost $2.61"
+      "n": 100,
+      "note": "5 runs x 100 items; worst 1.186; full-rec 68.6%; pass^5 16.0%; lift +0.417; L/O 0.72; cost $0.09"
     },
     {
       "model": "GPT-6.3 Astra (Medium)",
-      "value": 1.198,
+      "value": 1.249,
       "ci": [
-        1.143,
-        1.251
+        1.185,
+        1.307
       ],
-      "n": 60,
-      "note": "5 runs x 60 items; worst 1.130; full-rec 27.0%; pass^5 3.3%; lift +0.510; L/O 0.69; cost $0.88"
+      "n": 100,
+      "note": "5 runs x 100 items; worst 1.175; full-rec 40.0%; pass^5 6.0%; lift +0.618; L/O 0.68; cost $1.32"
+    },
+    {
+      "model": "Gemma 4 31B IT (Medium)",
+      "value": 1.246,
+      "ci": [
+        1.128,
+        1.366
+      ],
+      "n": 100,
+      "note": "5 runs x 100 items; worst 1.091; full-rec 40.2%; pass^5 3.0%; lift +0.400; L/O 0.71; cost $0.08"
+    },
+    {
+      "model": "Claude Sonnet 5.5 (Medium)",
+      "value": 1.219,
+      "ci": [
+        1.033,
+        1.347
+      ],
+      "n": 100,
+      "note": "5 runs x 100 items; worst 0.849; full-rec 35.4%; pass^5 0.0%; lift +0.354; L/O 0.67; cost $0.62"
+    },
+    {
+      "model": "Claude Opus 5.5 (Medium)",
+      "value": 1.195,
+      "ci": [
+        1.145,
+        1.249
+      ],
+      "n": 100,
+      "note": "5 runs x 100 items; worst 1.153; full-rec 36.8%; pass^5 11.0%; lift +0.459; L/O 0.67; cost $2.19"
     },
     {
       "model": "GPT-6.2 Sol (Medium)",
-      "value": 1.056,
+      "value": 1.102,
       "ci": [
-        0.977,
-        1.133
+        1.035,
+        1.182
       ],
-      "n": 60,
-      "note": "5 runs x 60 items; worst 0.935; full-rec 48.0%; pass^5 6.7%; lift +0.053; L/O 0.81; cost $0.35"
+      "n": 100,
+      "note": "5 runs x 100 items; worst 1.015; full-rec 41.6%; pass^5 1.0%; lift +0.296; L/O 0.82; cost $0.46"
+    },
+    {
+      "model": "Mistral Large 4 (Medium)",
+      "value": 0.971,
+      "ci": [
+        0.61,
+        1.343
+      ],
+      "n": 100,
+      "note": "5 runs x 100 items; worst 0.400; full-rec 23.6%; pass^5 0.0%; lift +0.286; L/O 0.50; cost $0.75"
+    },
+    {
+      "model": "GPT-6 Luna (Medium)",
+      "value": 0.937,
+      "ci": [
+        0.732,
+        1.12
+      ],
+      "n": 100,
+      "note": "5 runs x 100 items; worst 0.576; full-rec 28.8%; pass^5 0.0%; lift +0.011; L/O 0.84; cost $0.03"
+    },
+    {
+      "model": "Grok 4.7 (Medium)",
+      "value": 0.913,
+      "ci": [
+        0.555,
+        1.27
+      ],
+      "n": 100,
+      "note": "5 runs x 100 items; worst 0.400; full-rec 46.2%; pass^5 0.0%; lift +0.214; L/O 0.46; cost $1.65"
+    },
+    {
+      "model": "Llama 4 Maverick (Medium)",
+      "value": 0.884,
+      "ci": [
+        0.708,
+        1.069
+      ],
+      "n": 100,
+      "note": "5 runs x 100 items; worst 0.626; full-rec 21.8%; pass^5 0.0%; lift +0.069; L/O 0.54; cost $0.04"
+    },
+    {
+      "model": "GLM-5.4 (Medium)",
+      "value": 0.845,
+      "ci": [
+        0.696,
+        1.107
+      ],
+      "n": 100,
+      "note": "5 runs x 100 items; worst 0.688; full-rec 16.2%; pass^5 0.0%; lift +0.192; L/O 0.76; cost $0.39"
+    },
+    {
+      "model": "Gemini 3.8 Flash (Medium)",
+      "value": 0.716,
+      "ci": [
+        0.4,
+        1.068
+      ],
+      "n": 100,
+      "note": "5 runs x 100 items; worst 0.400; full-rec 33.4%; pass^5 0.0%; lift +0.080; L/O 0.33; cost $0.36"
+    },
+    {
+      "model": "DeepSeek V4 Pro (Medium)",
+      "value": 0.647,
+      "ci": [
+        0.4,
+        0.936
+      ],
+      "n": 100,
+      "note": "5 runs x 100 items; worst 0.400; full-rec 12.0%; pass^5 0.0%; lift +0.086; L/O 0.25; cost $0.57"
     }
   ],
   "extra": {
-    "version": "v0.1.0",
-    "date": "2026-12-15",
-    "test_count": 60,
+    "version": "v1.0.0",
+    "date": "2026-12-20",
+    "test_count": 100,
     "runs_per_model": 5,
     "lambda_penalty": 1.5,
-    "commitment_sha256": "88d36e063bfd2fccb78bfab7562ee3677b2c1625bec9a21ed007775d937337fe",
+    "commitment_sha256": "77ee57424a992891476104f5cc643edef0bb92fd595588d5a74bbfe2d39951af",
     "baselines": {
-      "plain_english": 0.9986,
+      "plain_english": 0.9961,
       "empty": 0.6667,
-      "shorthand_3line": 1.2401
+      "shorthand_3line": 1.2407,
+      "boilerplate_stripped": 1.0787,
+      "expert_reference": 1.4812
     }
   }
 }

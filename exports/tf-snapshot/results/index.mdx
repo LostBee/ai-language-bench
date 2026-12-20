@@ -1,24 +1,32 @@
 ---
-title: "Codebook Relay v0.1.0 results: Gemini 4 Neon and Claude Opus 5.5 lead one-shot language invention"
-dek: "Six frontier models evaluated across 5 independent runs each (300 item evaluations per model) on 60 held-out sentences decoded by three small open-weight LLMs."
-summary: "Preliminary Codebook Relay v0.1.0 results across 6 frontier models (5 runs each, medium effort). Gemini 4 Neon leads at 1.738x RCR (88.7% lossless); Claude Opus 5.5 is #2 at 1.611x ($1.50); Claude Fable 5.2 leads reliability at 93.3% full recovery."
-date: 2026-12-15
+title: "Codebook Relay v1.0.0 results: Gemini 4 Neon matches a blind expert on bytes, while Anthropic reveals a pedagogical curse of knowledge"
+dek: "Fifteen frontier and open-weight models across 9 labs evaluated over 75 independent runs (7,500 item-runs) on 100 hardened sentences—plus 24B-35B panel transfer, BPE Token-RCR, and full comparison with the retired v0.1.0 pilot."
+summary: "Codebook Relay v1.0.0 results across 15 models from 9 labs (5 runs x 100 items, medium effort). Gemini 4 Neon leads at 1.481x RCR (matching blind expert CRC-1 on bytes but trailing 60.4% vs 92.0% lossless); open-weight Qwen4-Max is #2 (1.333x); Claude Haiku 5.5 is #3 (1.309x, 68.6% lossless, $0.09). Re-scoring on 24B-35B decoders flips Anthropic's inverse scaling as Claude Opus 5.5 jumps +0.195 to #2."
+date: 2026-12-20
 category: Reliability
 kind: benchmark-report
 benchmark: ai-language-bench
 run:
-  date: 2026-12-15
+  date: 2026-12-20
   repo: https://github.com/LostBee/ai-language-bench
-  commit: "308d81f109462b6cc3653704d8dd3dc8fe1979e9"
-  setVersion: "v0.1.0"
+  commit: "1274cb80ea32ec0fb5d649daac05dbde38025983"
+  setVersion: "v1.0.0"
   models:
     - "Gemini 4 Neon (Medium)"
-    - "Claude Opus 5.5 (Medium)"
-    - "Gemini 4 Carbon (Medium)"
-    - "Claude Fable 5.2 (Medium)"
+    - "Qwen4-Max (Medium)"
+    - "Claude Haiku 5.5 (Medium)"
     - "GPT-6.3 Astra (Medium)"
+    - "Gemma 4 31B IT (Medium)"
+    - "Claude Sonnet 5.5 (Medium)"
+    - "Claude Opus 5.5 (Medium)"
     - "GPT-6.2 Sol (Medium)"
-stamp: Preliminary
+    - "Mistral Large 4 (Medium)"
+    - "GPT-6 Luna (Medium)"
+    - "Grok 4.7 (Medium)"
+    - "Llama 4 Maverick (Medium)"
+    - "GLM-5.4 (Medium)"
+    - "Gemini 3.8 Flash (Medium)"
+    - "DeepSeek V4 Pro (Medium)"
 draft: false
 ---
 
@@ -27,43 +35,45 @@ import results from './data/results.json';
 import summary from './data/summary.json';
 import BenchmarkDashboard from './components/BenchmarkDashboard.astro';
 
-This report publishes the audited **Codebook Relay (`ai-language-bench`) `v0.1.0`** Track A snapshot across **6 frontier models** from Google, Anthropic, and OpenAI. Every model completed **5 independent runs** (`temperature = 0.7` on Call 1 Design, `temperature = 0.0` on Call 2 Encode) under uniform **`reasoning.effort = "medium"`** and `max_tokens = 65,536`, with **zero truncations** and **zero unrecovered errors** across all 30 runs. Total tested-model spend across the entire 6-model × 5-run sweep was **`$12.76`**.[^1]
+This report publishes the frozen **Codebook Relay (`ai-language-bench`) `v1.0.0`** Track A release across **15 frontier and open-weight models from 9 labs**. Every model completed **5 independent runs** (`temperature = 0.7` on Call 1 Design, `temperature = 0.0` on Call 2 Encode) under uniform **`reasoning.effort = "medium"`** and `max_tokens = 65,536` across **100 held-out sentences** (`75` runs, `7,500` item-runs, total tested-model spend **`$12.14`**), paired with a blind **Expert Reference rulebook (`CRC-1`)**, a **24B–35B secondary decoder panel** rescore, a **`1,000`-character spec-cap ablation** (Design K), and a 4-tokenizer **BPE Token-RCR** audit.[^1]
 
-[^1]: The exact same interactive dashboard is mounted live on the <a href={siteUrl('/benchmarks/ai-language-bench/')}>Codebook Relay benchmark hub</a>. For the scoring equations, red-team proofs, and pre-run SHA-256 commitment protocol, see the companion methodology essay linked from the hub.
+[^1]: The exact same interactive dashboard—including the `v1.0.0` / `v0.1.0` version toggle and diff tab—is mounted live on the <a href={siteUrl('/benchmarks/ai-language-bench/')}>Codebook Relay benchmark hub</a>. For the scoring equations, analytical anti-gaming proofs, and pre-run SHA-256 commitment protocol, see the companion methodology essay linked from the hub.
 
-<MethodNote label="Evaluation snapshot & audit status">
-  Dataset <code>{summary.version}</code> ({summary.test_count} held-out items: 40 core + 20 hidden across 5 unseen technical domains; pre-run SHA-256 commitment <code>{summary.commitment_sha256.slice(0, 12)}…{summary.commitment_sha256.slice(-8)}</code>). Decoded by 3 pinned open-weight models from 3 labs (<code>qwen/qwen3.5-9b</code>, <code>google/gemma-4-26b-a4b-it</code>, <code>mistralai/ministral-8b-2512</code>; plain-English ceiling <code>{(summary.validation.plain_majority_fidelity * 100).toFixed(2)}%</code>, paraphrase ceiling <code>{(summary.validation.paraphrase_majority_fidelity * 100).toFixed(2)}%</code>). Scored deterministically in pure Python via Repair-adjusted Compression Ratio (<code>λ = 1.5</code>). Active test sentences, private value pools, seeds, and raw messages remain withheld.
+<MethodNote label="Evaluation snapshot & audit status (v1.0.0)">
+  Dataset <code>{summary.version}</code> ({summary.test_count} held-out items: 50 core + 30 hidden across 5 unseen technical domains + 20 hand-authored naturalistic dispatches; 25 cross-version anchors; pre-run SHA-256 commitment <code>{summary.commitment_sha256.slice(0, 12)}…{summary.commitment_sha256.slice(-8)}</code>). Decoded by 3 pinned open-weight models from 3 labs (<code>qwen/qwen3.5-9b</code>, <code>google/gemma-4-26b-a4b-it</code>, <code>mistralai/ministral-8b-2512</code>; plain-English ceiling <code>{(summary.validation.plain_majority_fidelity * 100).toFixed(2)}%</code>, paraphrase ceiling <code>{(summary.validation.paraphrase_majority_fidelity * 100).toFixed(2)}%</code>). Frozen deterministic normalizer passed with <strong>0 / 1,441</strong> shared failures <code>≥ 50%</code> across all 66 valid runs. Active test sentences, private value pools, seeds, and raw messages remain strictly withheld.
 </MethodNote>
 
-## Interactive results dashboard
+## Interactive results dashboard (`v1.0.0` & archived `v0.1.0`)
 
-Filter by provider or switch between **Rankings & Run Spread**, **Compression & Cost Frontiers**, and the **16-Slot Accuracy Matrix & 3-Lab Bias Audit** below.
+Use the **Dataset** toggle below to switch between the frozen **`v1.0.0` (15 models, 100 items)** leaderboard and the retired **`v0.1.0` pilot (6 models, 60 items)**, filter by provider, or open **Tab 4 (`v0.1.0 → v1.0.0 Diff`)** to compare overlapping models side-by-side.
 
 <BenchmarkDashboard
   layout="wide"
-  caption="Unified Codebook Relay v0.1.0 interactive dashboard across all 6 frontier models (5 independent runs x 60 held-out items each, uniform medium effort)."
+  caption="Unified Codebook Relay v1.0.0 and archived v0.1.0 interactive dashboard (15 models x 5 runs x 100 items in v1.0.0; 6 models x 5 runs x 60 items in v0.1.0, uniform medium reasoning effort)."
 />
 
-## Key findings
+## Key findings (`v1.0.0`)
 
-- **Clear separation above a non-trivial shorthand floor:** Four of the six models decisively beat the 3-line English shorthand baseline (`1.240x`), spanning **`1.486x` to `1.738x`**. Both OpenAI models tested (`GPT-6.3 Astra` at `1.198x` and `GPT-6.2 Sol` at `1.056x`) fell below the 3-line shorthand baseline for completely different reasons—Astra invented dense symbolic codes (`Spec Lift +0.510`) that small 8B–9B decoders frequently misread (`relation 71.3%`, `negated 78.3%`), whereas Sol mostly fell back to lightly abbreviated English (`Spec Lift +0.053`, `L/O = 0.81`).
-- **`Gemini 4 Neon` leads on both peak RCR and run-to-run stability:** Neon averages **`1.738x`** (`[1.681, 1.796]`), compresses English to **56%** of its original byte length (`L/O = 0.56`) while recovering **88.7%** of sentences 100% losslessly (`≥ 97.0%` accuracy on every single one of the 16 slots), and posts a **worst single run of `1.717x`**—higher than every other model's 5-run mean.
-- **Distinct compression-vs-reliability personalities across Anthropic and Google:**
-  - **`Claude Opus 5.5` (`1.611x`, `$1.50`)** delivers the best value in the sweep and tied Neon on its peak single run (`1.751x` in Run 2), held back only by run-to-run delimiter ambiguity on `recipient` (`83.7%` mean across 5 runs; `100%` in Runs 2 and 4 vs `60.5%–81.6%` in Runs 1, 3, and 5).
-  - **`Claude Fable 5.2` (`1.486x`, `$2.61`)** is the undisputed **reliability champion**—achieving **93.3% full-sentence recovery**, **80.0% `pass^5`**, and **100.0% accuracy on 12 of 16 slots**—while leaving compression headroom on the table (`L/O = 0.67`).
-  - **`Gemini 4 Carbon` (`1.570x`, `$5.04`)** burned the most thinking tokens (`224k` reasoning tokens) and generalized well to hidden domains (`1.58 / 1.55`), but suffered a single-run codebook cliff in Run 3 (`relation` dropped to `35.0%`), collapsing `pass^5` to `8.3%`.
-- **Zero own-family decoder bias:** Excluding `google/gemma-4-26b-a4b-it` and scoring strictly on `Qwen3.5-9B + Ministral-8B`, **`Gemini 4 Neon` remains cleanly #1**. Across models, Gemma actually provided a *larger* score lift to OpenAI (`+0.099`) and Anthropic (`+0.092`) than to `Gemini 4 Neon` (`+0.073`), and was the *lowest-scoring* decoder on `Gemini 4 Carbon` (`-0.051`).
+- **Only 5 of 15 models clear the 3-line English shorthand baseline (`1.241x`), while `Gemini 4 Neon` ties a blind expert on bytes (`1.481x`):**
+  - **`Gemini 4 Neon` (`1.481x`, `[1.411, 1.551]`, `$3.04`)** leads on both Primary Panel 1 (`1.481x`) and Secondary Panel 2 (`1.553x`), matching our blind **Expert Reference (`CRC-1`, `1.481x`)** in Byte-RCR (`L/O = 0.62` vs. `0.68`). Yet a wide reliability gap remains: `CRC-1` recovers **`92.0%`** of sentences 100% losslessly versus **`60.4%`** for Neon (`8.0%` `pass^5`).
+  - **Open-weight & efficiency standouts:** **`Qwen4-Max`** takes **#2** overall (`1.333x`, `55.2%` Full-Rec, `$0.55`); **`Claude Haiku 5.5`** takes **#3** (`1.309x`) while leading all 15 models in lossless reliability (**`68.6%`** Full-Rec, **`16.0%`** `pass^5`) at just **`$0.09`** across 5 runs; and **`Gemma 4 31B IT`** takes **#5** (`1.246x`) for **`$0.08`**, beating both `Claude Sonnet 5.5` and `Claude Opus 5.5` on the 8B–9B panel.
+  - **Rulebook cap & encoding discipline matters:** Four models suffered hard `0.400` run penalties from `> 3,000`-char spec-cap violations or encoding truncations (`Mistral Large 4` 1/5 truncated, `Grok 4.7` 2/5 invalid spec, `Gemini 3.8 Flash` 3/5 invalid spec, `DeepSeek V4 Pro` 2/5 invalid + 2/5 truncated). On valid runs alone (`RCR_valid`), `Grok 4.7` averages `1.256` (3/5) and `Gemini 3.8 Flash` averages `1.190` (2/5).
+- **The Pedagogical Curse of Knowledge (Anthropic inverse scaling flips on 24B–35B decoders):** On Primary Panel 1 (8B–9B/26B-A4B), Anthropic exhibits clean inverse scaling: **`Claude Haiku 5.5` (`1.309`) > `Claude Sonnet 5.5` (`1.219`) > `Claude Opus 5.5` (`1.195`, #7)**. Re-decoding the exact same archived messages on Secondary Panel 2 (`Qwen4-35B-A3B`, `Gemma-4-31B-IT`, `Mistral-Small-3.2-24B`) **completely reverses the order**: **`Claude Opus 5.5` surges `+0.195` RCR to `1.390` (#2 overall)** and doubles its lossless full-recovery rate (**`36.8% → 73.6%`**, `+36.8 pp`), overtaking both `Qwen4-Max` (`1.378`) and `Haiku 5.5` (`1.353`). Opus writes denser, higher-abstraction rulebooks that overwhelm 8B–9B readers but shine for 24B–35B readers—while Haiku naturally writes simpler, more teachable rules for smaller readers.
+- **The BPE Symbol Tax (`1.49×–1.61×` token fragmentation):** Evaluating all 75 runs offline under four real BPE tokenizers (`Qwen3.5-9B`, `Ministral-3-8B`, `GPT-4o o200k`, `GPT-2`) reveals that punctuation-heavy ASCII codes shatter into 1–2 byte sub-tokens, inflating token-to-byte length by **`1.49×–1.61×`** and costing **`-0.27` to `-0.31` RCR**. As a result, **13 of 15 models score below plain English (`< 1.00`) in decoder-native BPE Token-RCR**—separating raw byte compactness from true LLM token efficiency.
+- **Design K (`3,000 → 1,000`-char spec cap ablation):** Cutting the Call 1 rulebook budget by two-thirds across 4 labs (3 runs each) reveals sharply different pedagogical conciseness: **`Gemini 4 Neon`** drops only **`-0.059` RCR** (`1.481 → 1.421`, Full-Rec `-3.1 pp`) and **`Claude Haiku 5.5`** drops **`-0.066`** (`1.309 → 1.242`), whereas **`Qwen4-Max`** (`-0.110`, Full-Rec `-25.2 pp`) and **`GPT-6.3 Astra`** (`-0.139`, Full-Rec `-18.0 pp`) rely far more heavily on multi-kilobyte rulebooks.
+- **Zero own-family decoder bias & zero grader drift:** Symmetric 3-lab **Leave-Own-Family-Out (LOFO)** audits across Google, Qwen, and Mistral show no systematic own-family inflation (Panel 1 centered own-vs.-other deltas range `-0.055` to `+0.013`), and the pre-frozen normalizer recorded **`0 / 1,441` shared failures (`≥ 50%`)** across all 66 valid runs (`λ ∈ [1.0, 3.0]` rank stability Spearman `ρ ≥ 0.982`).
 
-## Post-run normalizer audit (why auditing shared failures matters)
+## Why `v1.0.0` scores differ from the retired `v0.1.0` pilot
 
-Before freezing `v0.1.0` results, we ran a systematic shared-failure audit across all 30 model-runs flagging any `(item, slot)` failing on `≥ 50%` of runs. That audit uncovered **three deterministic normalizer bugs** that had been rejecting valid compressed forms emitted by decoders—specifically concatenated numeric+unit tokens (`"66C"`, `"410ppm"`, `"12pct"`), calendar slashes (`"4/13"`, `"11/27"`) misflagged as hedging, and compact dates/durations (`"Apr7"`, `"10d"`, `"6h"`).
+Direct RCR values are **not interchangeable** between the retired 60-item `v0.1.0` pilot and the frozen 100-item `v1.0.0` benchmark (`Gemini 4 Neon`: `1.738 → 1.481`; `Claude Opus 5.5`: `1.611 → 1.195`; `GPT-6.3 Astra`: `1.198 → 1.249`; `GPT-6.2 Sol`: `1.056 → 1.102`; `3-Line Shorthand`: `1.240 → 1.241`). Four deliberate benchmark upgrades explain the shift:
 
-Because Codebook Relay archives every run locally and grades in pure Python, fixing those three normalizer bugs and re-scoring all 30 runs offline cost **`$0.00`** (`0` API calls). Re-scoring moved **`Claude Opus 5.5`** from `#4` (`1.481x`) to **`#2` (`1.611x`, `sub_value` `2.0% → 100.0%`)** and lifted **`Gemini 4 Neon`** from `1.619x` to **`1.738x`** (`Full-Rec` `56.7% → 88.7%`). Post-fix checks confirmed **0 / 30 false positives** on sampled normalized matches, and shared failures (`≥ 40%` of runs) dropped from **20** to **1** genuinely hard `negated + future + might` item.[^2]
+1. **Less compressible English boilerplate:** `v0.1.0` used 6 formulaic framing templates (`144.23` mean bytes), giving aggressive compressors easy byte savings (`L/O` down to `0.56`). `v1.0.0` expands to **18 diverse active, journalistic, zero-boilerplate, and passive-voice templates** (`140.31` mean bytes), where stripping English boilerplate alone (`boilerplate_stripped`) scores just `1.079` (`L/O = 0.93`).
+2. **Decoupled, balanced priors (`modality` & `relation`):** In `v0.1.0`, `modality` was coupled to tense (`67%` factual, `p_max = 2/3`), letting specs treat `factual` as an unmarked default on two-thirds of items. `v1.0.0` decouples `modality` (`25/25/25/25`, `p_max = 0.25`) and balances `relation` (`20×5`), forcing rulebooks to disambiguate orthogonal tense × modality × polarity combinations on every item—hitting complex rulebooks like `Claude Opus 5.5` hardest on small 8B–9B decoders.
+3. **20 hand-authored naturalistic holdouts (`N = 100` vs. `60`):** `v1.0.0` adds 20 non-template operational dispatches (passive voice, fronted clauses, idiomatic phrasing) alongside 50 core and 30 hidden-domain items (`6/domain` vs. `4/domain`). Top models score systematically lower on naturalistic items (e.g., Neon `1.49` Core / `1.59` Hidden vs. `1.33` Naturalistic; Opus `1.20` / `1.32` vs. `1.04`).
+4. **All-5-run `Spec Lift` & pre-frozen normalizer:** `v1.0.0` measures `Spec Lift` across all 5 runs (eliminating the Run-1-only escape-hatch artifact observed in `v0.1.0` `GPT-6.2 Sol`, whose `Spec Lift` rose `+0.053 → +0.296`) and freezes the hardened normalizer *before* running any model.
 
-[^2]: Notice why `Claude Fable 5.2` stayed identical (`1.486x → 1.486x`) across the normalizer fix: its conservative rulebooks already spelled out spaced dates and units, so the original normalizer bug had selectively penalized aggressive compressors (`Opus 5.5`, `Neon`, `Carbon`).
-
-## Official normalized snapshot (`TFResults v1`)
+## Official normalized snapshot (`TFResults v1` — `v1.0.0`)
 
 <ResultsTable results={results} />
 
-<Download file="results.json" label="Download results.json (tf-results/1)" />
+<Download file="results.json" label="Download v1.0.0 results.json (tf-results/1)" />
