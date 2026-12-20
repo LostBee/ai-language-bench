@@ -1,0 +1,33 @@
+\section{Limitations, Scope Boundaries, and Ethics}
+\label{sec:limitations}
+
+We explicitly scope what Codebook Relay measures---and what it does not---to support transparent interpretation by readers and practitioners.
+
+\subsection{Limitations and Honest Scope Boundaries}
+\begin{enumerate}
+  \item \textbf{Schema-grounded micro-language vs.\ unconstrained natural language.}
+  Codebook Relay evaluates compact factual-record language design over 16 structured propositional slots (actors, actions, polarity, tense, modality, quantities/units, objects, recipients, locations, temporal expressions, and subordinate clauses). It does \emph{not} measure spoken phonology, morphology-rich artistic conlanging \citep{alper2026conlangcrafter,taguchi2026creating}, pragmatics, metaphor, or multi-paragraph discourse coherence. This restriction is a deliberate methodological choice: without an exact ground-truth atomic fact schema and known slot priors, deterministic judge-free grading, analytical chance correction (Proposition~\ref{prop:prior}), and fact-deletion anti-gaming proofs (Proposition~\ref{prop:delete}) would be impossible.
+  \item \textbf{English-centric source sentences and ASCII-only channel.}
+  Both source sentences and allowed rulebook/message characters are restricted to printable ASCII English (\texttt{0x20--0x7E}). While printable ASCII guarantees tokenizer-agnostic byte measurement and prevents Unicode homoglyph exploits, extending Codebook Relay to multilingual sources or non-ASCII scripts remains open work.
+  \item \textbf{ASCII bytes vs.\ BPE tokens.}
+  Headline RCR optimizes printable ASCII bytes, which are independent of any single model's vocabulary. However, as our BPE Symbol Tax analysis demonstrates (Section~\ref{sec:bpe-tax}), aggressive punctuation-heavy notations incur a $1.49\times$--$1.61\times$ token tax that pushes 13 of 15 models below $1.000$ in BPE Token-RCR. We therefore report offline BPE Token-RCR alongside Byte-RCR and encourage future protocol-design tasks to explore joint byte-and-token objectives.
+  \item \textbf{Fixed small open-weight decoder panel (channel, not judge).}
+  Although grading is 100\% deterministic pure Python, the three frozen open-weight LLMs (\texttt{Qwen3.5-9B}, \texttt{Gemma-4-26B-A4B}, \texttt{Ministral-3-8B}) act as the noisy semantic communication channel. Their inductive biases inevitably shape which notations are easiest to learn \citep{kallini2024mission}, as demonstrated by our Panel~2 reversal (Section~\ref{sec:curse-of-knowledge}). We mitigate channel dependence via 2-of-3 cross-lab majority voting, symmetric 3-lab Leave-Own-Family-Out (LOFO) audits, near-ceiling plain-English ($99.80\%$) and paraphrase ($99.87\%$) validation, and \$0-frontier offline \texttt{rescore} verification onto a 24B--35B open-weight panel ($\rho = 0.911$).
+  \item \textbf{Synthetic core/hidden items plus a modest naturalistic holdout.}
+  While \texttt{v1.0.0} expands synthetic generation to 18 active/passive templates with decoupled priors (50 core + 30 hidden) and introduces 20 hand-authored non-template naturalistic dispatches, $80\%$ of test items remain programmatically generated to maintain exact analytical priors. Scaling naturalistic items with human-verified gold fact schemas is a natural future extension.
+  \item \textbf{Run-level variance and strict cap compliance.}
+  Nested 4D ANOVA shows that Run(Model) accounts for $36.82\%$ of total variance, driven partly by hard-floor ($0.400$) penalties on spec-cap violations (\texttt{gemini-3.8-flash}, \texttt{grok-4.7}) and reasoning-budget truncations (\texttt{deepseek-v4-pro}, \texttt{mistral-large-4-0}). We transparently report both full-panel RCR (treating spec discipline as part of the task) and conditional $\text{RCR}_{\text{valid}}$ (Table~\ref{tab:v1-leaderboard}).
+  \item \textbf{One-shot pedagogy vs.\ interactive negotiation, and human baseline deferred to v2.}
+  Call~1 freezes the specification after a single blind turn, isolating zero-shot pedagogical foresight rather than multi-turn negotiation \citep{ashery2025emergent}. In this release we benchmark a strictly blind expert-authored reference spec (\texttt{CRC-1}, $1.481$ RCR, $92.0\%$ Full-Rec) alongside 15 models, while deferring a multi-participant time-boxed human study ($n=3$--$5$ blind participants across Mode~A and Mode~B) to v2 / camera-ready. To ensure complete reproducibility, we publish the full human-evaluation protocol, blindfolding rules, verified CLI commands, and consent/anonymization checklist in \texttt{paper/HUMAN\_BASELINE\_PROTOCOL.md}.
+\end{enumerate}
+
+\subsection{Contamination Governance, Reproducibility, and Dual-Use Considerations}
+\label{sec:ethics}
+\paragraph{Contamination resistance and auditability.}
+Following community recommendations against plain-text benchmark leakage \citep{jacovi2023stop,oren2024proving,reuel2024betterbench}, our public repository releases the complete harness, deterministic normalizer, scorer, unit tests, synthetic public demo pools, 20 public dev items, pre-run SHA-256 commitment hashes, and sanitized aggregate results, while strictly withholding active-version private test sentences, private value pools, generator seeds, and raw live-version encoded messages. When a dataset version is retired (such as pilot \texttt{v0.1.0}), anonymized Call~1 spec excerpts may be analyzed qualitatively without publishing active private test items.
+
+\paragraph{Reproducibility.}
+All decoder calls use $T=0.0$ and fixed $\text{seed}=42$ over pinned open-weight HuggingFace checkpoints runnable locally via Ollama or vLLM (\texttt{--panel-base-url}), and every evaluated model's specs and encoded messages are archived locally so independent researchers can replay scoring offline at \$0 frontier-model cost (as demonstrated by our 15-model Panel~2 rescore).
+
+\paragraph{Dual-use and safety.}
+Unlike cipher-based jailbreak studies \citep{handa2024cipherbench}, Codebook Relay evaluates benign factual event records (logistics, energy, agriculture, laboratory measurements, policy dispatches) and explicitly requires a transparent, human-readable ASCII rulebook ($\le 3{,}000$ chars) decoded into structured English JSON rather than opaque steganography. We foresee minimal misuse risk and positive safety value in understanding how reliably LLMs can design auditable, human-inspectable machine communication protocols.

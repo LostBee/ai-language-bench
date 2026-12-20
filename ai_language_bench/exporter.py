@@ -11,13 +11,101 @@ from typing import Any
 from .config import WorkspacePaths
 
 MODEL_DISPLAY_META: dict[str, tuple[str, str]] = {
+    # v1.0.0 15-model sweep (9 providers)
     "google/gemini-4-neon": ("Gemini 4 Neon (Medium)", "Google"),
+    "qwen/qwen4-max": ("Qwen4-Max (Medium)", "Alibaba"),
+    "anthropic/claude-haiku-5.5": ("Claude Haiku 5.5 (Medium)", "Anthropic"),
+    "openai/gpt-6.3-astra": ("GPT-6.3 Astra (Medium)", "OpenAI"),
+    "google/gemma-4-31b-it": ("Gemma 4 31B IT (Medium)", "Google"),
+    "anthropic/claude-sonnet-5.5": ("Claude Sonnet 5.5 (Medium)", "Anthropic"),
     "anthropic/claude-opus-5.5": ("Claude Opus 5.5 (Medium)", "Anthropic"),
+    "openai/gpt-6.2-sol": ("GPT-6.2 Sol (Medium)", "OpenAI"),
+    "mistralai/mistral-large-4-0": ("Mistral Large 4 (Medium)", "Mistral"),
+    "openai/gpt-6-luna": ("GPT-6 Luna (Medium)", "OpenAI"),
+    "x-ai/grok-4.7": ("Grok 4.7 (Medium)", "xAI"),
+    "meta-llama/llama-4-maverick": ("Llama 4 Maverick (Medium)", "Meta"),
+    "z-ai/glm-5.4": ("GLM-5.4 (Medium)", "Zhipu"),
+    "google/gemini-3.8-flash": ("Gemini 3.8 Flash (Medium)", "Google"),
+    "deepseek/deepseek-v4-pro": ("DeepSeek V4 Pro (Medium)", "DeepSeek"),
+    # Retired v0.1.0 pilot-only models
     "google/gemini-4-carbon": ("Gemini 4 Carbon (Medium)", "Google"),
     "anthropic/claude-fable-5.2": ("Claude Fable 5.2 (Medium)", "Anthropic"),
-    "openai/gpt-6.3-astra": ("GPT-6.3 Astra (Medium)", "OpenAI"),
-    "openai/gpt-6.2-sol": ("GPT-6.2 Sol (Medium)", "OpenAI"),
 }
+
+
+def _is_baseline_result(path: Path, data: dict[str, Any]) -> bool:
+    model_id = str(data.get("model_id", ""))
+    return path.name.startswith("baseline__") or model_id.startswith("baseline/")
+
+
+def _load_optional_v1_ablations(root: Path, version: str) -> dict[str, Any] | None:
+    """Load compact, strictly sanitized ablation summaries for v1.0.0 if present."""
+    if not str(version).lstrip("v").startswith("1."):
+        return None
+    abl_dir = root / "paper" / "ablations"
+    out: dict[str, Any] = {}
+
+    sec_path = abl_dir / "secondary_panel_v1.json"
+    if sec_path.exists():
+        raw = json.loads(sec_path.read_text(encoding="utf-8"))
+        sec_models: dict[str, Any] = {}
+        for _, entry in raw.get("models", {}).items():
+            mid = entry.get("model_id")
+            if not mid or str(mid).startswith("baseline/"):
+                continue
+            p = entry.get("primary", {})
+            s = entry.get("secondary", {})
+            sec_models[mid] = {
+                "primary_rcr": round(float(p["rcr_mean"]), 4),
+                "secondary_rcr": round(float(s["rcr_mean"]), 4),
+                "delta_rcr": round(float(s["rcr_mean"]) - float(p["rcr_mean"]), 4),
+                "secondary_ci95_low": round(float(s["rcr_ci95_low"]), 4),
+                "secondary_ci95_high": round(float(s["rcr_ci95_high"]), 4),
+                "primary_full_rec": round(float(p["full_recovery_rate"]), 4),
+                "secondary_full_rec": round(float(s["full_recovery_rate"]), 4),
+                "delta_full_rec": round(
+                    float(s["full_recovery_rate"]) - float(p["full_recovery_rate"]), 4
+                ),
+            }
+        out["secondary_panel"] = {
+            "panel": [
+                {
+                    "family": d.get("family"),
+                    "model_id": d.get("model_id"),
+                    "hf_repo": d.get("hf_repo"),
+                }
+                for d in raw.get("secondary_panel", [])
+            ],
+            "ceiling": raw.get("ceiling", {}),
+            "models": sec_models,
+        }
+
+    cap_path = abl_dir / "spec_cap_1000_v1.json"
+    if cap_path.exists():
+        raw = json.loads(cap_path.read_text(encoding="utf-8"))
+        cap_models: dict[str, Any] = {}
+        for mid, entry in raw.get("models", {}).items():
+            c1 = entry.get("cap_1000", {})
+            c3 = entry.get("cap_3000", {})
+            chars = c1.get("spec_chars") or []
+            cap_models[mid] = {
+                "rcr_3000": round(float(c3["rcr_mean"]), 4),
+                "rcr_1000": round(float(c1["rcr_mean"]), 4),
+                "delta_rcr": round(float(c1["rcr_mean"]) - float(c3["rcr_mean"]), 4),
+                "full_rec_3000": round(float(c3["full_recovery_rate"]), 4),
+                "full_rec_1000": round(float(c1["full_recovery_rate"]), 4),
+                "delta_full_rec": round(
+                    float(c1["full_recovery_rate"]) - float(c3["full_recovery_rate"]), 4
+                ),
+                "mean_spec_chars_1000": round(sum(chars) / len(chars)) if chars else 0,
+                "runs_1000": int(c1.get("n_runs", 3)),
+            }
+        out["spec_cap_1000"] = {
+            "spec_max_chars": int(raw.get("spec_max_chars_ablation", 1000)),
+            "models": cap_models,
+        }
+
+    return out or None
 
 
 def _display_name_and_provider(model_id: str) -> tuple[str, str]:
@@ -68,10 +156,16 @@ def export_tf_bundle_data(
     baselines = json.loads((paths.results_dir / "baselines.json").read_text(encoding="utf-8"))
 
     model_summaries: list[dict[str, Any]] = []
+    expert_reference: dict[str, Any] | None = None
     for jf in sorted(paths.results_dir.glob("*.json")):
         data = json.loads(jf.read_text(encoding="utf-8"))
-        if data.get("schema") == "codebook-relay-result/1":
-            model_summaries.append(data)
+        if data.get("schema") != "codebook-relay-result/1":
+            continue
+        if _is_baseline_result(jf, data):
+            if jf.name == "baseline__expert_reference.json" or data.get("model_id") == "baseline/expert_reference":
+                expert_reference = data
+            continue
+        model_summaries.append(data)
     if not model_summaries:
         raise FileNotFoundError(f"No model summaries found in {paths.results_dir}")
     model_summaries.sort(key=lambda d: d["metrics"]["rcr_mean"], reverse=True)
@@ -90,7 +184,7 @@ def export_tf_bundle_data(
         "exportedAt": exported_at,
         "notes": (
             f"Codebook Relay (ai-language-bench) {set_version} publication bundle: "
-            f"{len(model_summaries)} frontier models x {model_summaries[0]['runs']} independent runs "
+            f"{len(model_summaries)} models x {model_summaries[0]['runs']} independent runs "
             f"on {commitment['test_count']} held-out items."
         ),
     }
@@ -137,6 +231,40 @@ def export_tf_bundle_data(
             }
         )
 
+    live_baselines_copy = dict(baselines["live_baselines"])
+    tf_extra_baselines: dict[str, Any] = {
+        "plain_english": live_baselines_copy["plain_english"]["rcr"],
+        "empty": live_baselines_copy["empty"]["rcr"],
+        "shorthand_3line": live_baselines_copy["shorthand_3line"]["rcr"],
+    }
+    if "boilerplate_stripped" in live_baselines_copy:
+        tf_extra_baselines["boilerplate_stripped"] = live_baselines_copy["boilerplate_stripped"]["rcr"]
+
+    expert_summary_obj: dict[str, Any] | None = None
+    if expert_reference is not None:
+        em = expert_reference["metrics"]
+        tf_extra_baselines["expert_reference"] = round(float(em["rcr_mean"]), 4)
+        live_baselines_copy["expert_reference"] = {
+            "rcr": round(float(em["rcr_mean"]), 4),
+            "nospec_rcr": em.get("nospec_rcr"),
+            "spec_lift": em.get("spec_lift"),
+            "mean_raw_ratio": em.get("mean_raw_ratio"),
+            "fidelity": em.get("mean_weighted_fidelity"),
+            "full_rec": em.get("full_recovery_rate"),
+        }
+        expert_summary_obj = {
+            "model_id": expert_reference["model_id"],
+            "display_name": "Blind Expert Reference (CRC-1)",
+            "provider": "Baseline",
+            "runs": expert_reference["runs"],
+            "metrics": em,
+            "per_run_rcr": expert_reference["per_run_rcr"],
+            "per_run_spec_chars": expert_reference["per_run_spec_chars"],
+            "per_decoder_rcr": expert_reference["per_decoder_rcr"],
+            "slot_accuracy": expert_reference["slot_accuracy"],
+            "model_usage": expert_reference["model_usage"],
+        }
+
     tf_results = {
         "schema": "tf-results/1",
         "metric": "Repair-adjusted Compression Ratio (RCR)",
@@ -150,17 +278,13 @@ def export_tf_bundle_data(
             "runs_per_model": model_summaries[0]["runs"],
             "lambda_penalty": 1.5,
             "commitment_sha256": commitment["test_sha256"],
-            "baselines": {
-                "plain_english": baselines["live_baselines"]["plain_english"]["rcr"],
-                "empty": baselines["live_baselines"]["empty"]["rcr"],
-                "shorthand_3line": baselines["live_baselines"]["shorthand_3line"]["rcr"],
-            },
+            "baselines": tf_extra_baselines,
         },
     }
     _write_lf_json(bundle_dir / "results" / "data" / "results.json", tf_results)
 
     # 3. results/data/summary.json (rich sanitized companion dataset for BenchmarkDashboard)
-    summary_payload = {
+    summary_payload: dict[str, Any] = {
         "schema": "codebook-relay-tf-summary/1",
         "version": set_version,
         "date": release_date,
@@ -176,10 +300,15 @@ def export_tf_bundle_data(
         "prior_balance": commitment["prior_balance"],
         "decoder_panel": commitment["decoder_panel"],
         "validation": validation,
-        "baselines": baselines["live_baselines"],
+        "baselines": live_baselines_copy,
         "offline_redteam": baselines["offline_redteam"],
         "models": summary_models,
     }
+    if expert_summary_obj is not None:
+        summary_payload["expert_reference"] = expert_summary_obj
+    ablations = _load_optional_v1_ablations(paths.root, paths.version)
+    if ablations is not None:
+        summary_payload["ablations"] = ablations
     _write_lf_json(bundle_dir / "results" / "data" / "summary.json", summary_payload)
 
     # 4. methodology/data/methodology.json (public spec + commitment + validation + sample dev items)
@@ -209,7 +338,7 @@ def export_tf_bundle_data(
         },
         "validation": validation,
         "offline_redteam": baselines["offline_redteam"],
-        "live_baselines": baselines["live_baselines"],
+        "live_baselines": live_baselines_copy,
         "public_dev_samples": sample_dev,
     }
     _write_lf_json(bundle_dir / "methodology" / "data" / "methodology.json", methodology_payload)

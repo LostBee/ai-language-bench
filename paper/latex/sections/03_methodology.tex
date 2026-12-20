@@ -1,0 +1,115 @@
+\section{Methodology: The Codebook Relay Benchmark}
+\label{sec:method}
+
+Codebook Relay (\texttt{ai-language-bench}, \texttt{v1.0.0}) evaluates whether an LLM can invent a compact, single-line ASCII micro-language in one shot and write a standalone specification clear enough for three frozen, smaller open-weight LLMs to decode unseen multi-fact sentences losslessly.
+
+\subsection{Four-Step Blind Evaluation Pipeline}
+\label{sec:pipeline}
+Each evaluated model undergoes $K=5$ independent runs. Every run invents a fresh rulebook from scratch and encodes a newly shuffled ordering of the private test sentences with fresh run-local identifiers, eliminating ordering and cross-run memorization artifacts.
+\begin{enumerate}
+  \item \textbf{Call 1 --- Blind Language Design ($T=0.7$):} The model receives the Call~1 design prompt (Appendix~\ref{app:prompts}), containing the objective, hard ASCII and length constraints ($\le 3{,}000$ characters, printable ASCII \texttt{0x20--0x7E} plus LF), a prose description of the graded semantic categories, the exact RCR scoring formula, and 10 formatted public development examples (drawn from the 20-item public dev split) with plain-English fact glosses. Two strict blindfolds apply: Call~1 \emph{never} sees the 16-key JSON decoder schema (preventing trivial compressed-JSON solutions), and \emph{never} sees which decoder models sit on the reading panel. The resulting specification inside \texttt{<SPEC>...</SPEC>} is validated by \texttt{validate\_spec} and frozen for the remainder of the run.
+  \item \textbf{Call 2 --- Batch Encoding ($T=0.0$):} Conditioned solely on its frozen Call~1 rulebook and the $N=100$ shuffled private test sentences (with fresh run-local IDs), the model outputs JSON Lines mapping each ID to a single-line printable ASCII message (\texttt{0x20--0x7E}; no tabs, newlines, or Unicode).
+  \item \textbf{Call 3 --- Optional Surgical Repair ($T=0.0$):} If any encoded message violates single-line ASCII or JSON-line formatting (e.g., an accidental degree symbol or em-dash), the model receives a single targeted retry strictly on the malformed IDs. Repair is never triggered on token-cap truncations or spec-length cap violations.
+  \item \textbf{Three-Lab Open-Weight Decoding and Deterministic Grading:} Each valid message is decoded independently (one message per call, $T=0.0$, $\text{seed}=42$, $\text{max\_tokens}=512$) by three pinned open-weight instruction-tuned LLMs from three distinct developers:
+  \begin{itemize}
+    \item \texttt{qwen/qwen3.5-9b} (\texttt{Qwen/Qwen3.5-9B}, \texttt{reasoning.effort="none"}),
+    \item \texttt{google/gemma-4-26b-a4b-it} (\texttt{google/gemma-4-26b-a4b-it}, \texttt{reasoning.effort="none"}),
+    \item \texttt{mistralai/ministral-8b-2512} (\texttt{mistralai/Ministral-3-8B-Instruct-2512}).
+  \end{itemize}
+  Each decoder receives the tested model's frozen rulebook in a prefix-cacheable system prompt alongside the 16-slot JSON schema (\texttt{DECODER\_SCHEMA\_DOC}, Appendix~\ref{app:prompts}) and returns a JSON object with exact keys: \texttt{actor}, \texttt{action}, \texttt{negated}, \texttt{tense}, \texttt{modality}, \texttt{quantity}, \texttt{unit}, \texttt{object}, \texttt{recipient}, \texttt{location}, \texttt{time\_rel}, \texttt{time\_val}, \texttt{relation}, \texttt{sub\_subject}, \texttt{sub\_action}, and \texttt{sub\_value} (\texttt{null} when absent). No LLM judge is ever used: a pure-Python deterministic normalizer (Appendix~\ref{app:normalizer}) canonicalizes casing, spelled-out and formatted numbers, honorifics, regular/irregular singulars, verb lemmas, measurement units, and calendar dates, rejects hedged answers (e.g., \texttt{"A or B"} or \texttt{"A/B"}, while exempting legitimate compound rate units such as \texttt{km/h} and \texttt{l/min}), and grades every active slot by \textbf{2-of-3 panel majority}.
+\end{enumerate}
+
+\subsection{Dataset Construction (\texttt{v1.0.0}) and Contamination Governance}
+\label{sec:dataset}
+To prevent surface-boilerplate memorization while maintaining exact ground-truth atomic facts, \texttt{v1.0.0} upgrades our pilot generator (\texttt{v0.1.0}, $N=60$, 6 framing templates, tense-coupled modality) along four axes:
+\begin{itemize}
+  \item \textbf{18 diverse active and passive templates:} Synthesizes core and hidden-domain items across 4 zero-boilerplate direct templates, 6 low-boilerplate journalistic/technical templates, 4 unambiguous passive-voice constructions, and 4 classic framing templates, paired with distinct natural paraphrases for ceiling validation.
+  \item \textbf{Decoupled balanced priors:} Across all $N=100$ frozen items (mean length $140.31$ bytes), \texttt{negated} is balanced exactly 50/50; \texttt{tense} is balanced 34/34/32 across \texttt{past}/\texttt{present}/\texttt{future}; \texttt{modality} is decoupled from tense and balanced exactly 25/25/25/25 across \texttt{factual}/\texttt{must}/\texttt{might}/\texttt{planned}; \texttt{relation} is balanced exactly 20 each across \texttt{because}/\texttt{if}/\texttt{although}/\texttt{before}/\texttt{after} (removing the unused \texttt{v0.1.0} \texttt{compared\_to} enum from active decoder prompts); and present-tense periods draw uniformly across 10 periods.
+  \item \textbf{Three-stratum holdout ($N=100$) and cross-version anchors:} Comprises 50 core items, 30 hidden-domain items (6 per unseen technical domain: \texttt{agriculture}, \texttt{energy}, \texttt{lab}, \texttt{logistics}, \texttt{policy}, introducing technical units such as \texttt{kPa}, \texttt{ppm}, \texttt{MW}, \texttt{bar} and threshold clauses unseen in dev), and 20 hand-authored naturalistic non-template dispatches (passive voice, fronted clauses, idiomatic phrasing). All private pools are programmatically verified 100\% entity-disjoint from the 20 public dev items and retired \texttt{v0.1.0} pools. A stratified subset of 25 anchor items (\texttt{anchor\_ids}) is tagged for cross-version tracking and optional human Mode~B evaluation.
+  \item \textbf{Cryptographic pre-run freeze:} Prior to evaluating any model, the frozen private test set and anchor subset were hashed into a public SHA-256 commitment record (\texttt{data/public/commitment\_v1.0.0.json}, \texttt{test\_sha256} = \texttt{77ee57424a99...d39951af}, \texttt{anchor\_sha256} = \texttt{bbdab79c86d7...347cb7bb}), while raw test sentences, seeds, and private value pools remain strictly held out \citep{jacovi2023stop,glazer2024frontiermath}. Both \texttt{normalizer.py} and \texttt{schema.py} were permanently frozen immediately upon passing live ceiling validation.
+\end{itemize}
+
+\subsection{Hardened Repair-Adjusted Compression Ratio (RCR)}
+\label{sec:rcr}
+Let $\mathcal{S}$ denote the 16 universal slots and $\mathcal{A}_i = \{s \in \mathcal{S} : y_{i,s} \neq \text{null}\}$ the active ground-truth slots for test sentence $i \in \{1,\dots,N\}$, which has UTF-8 English byte length $O_i$. Let $m_i$ be the model's encoded string with ASCII byte length $L_i$ when \texttt{validate\_message}$(m_i)$ passes.
+
+\paragraph{Per-fact English byte-span weighting.}
+Each active fact $s \in \mathcal{A}_i$ is assigned a normalized weight proportional to its UTF-8 English surface span $\mathrm{span}_i(s)$ (floored at 2 bytes for compact morphological cues):
+\begin{equation}
+  w_{i,s} = \frac{\max\!\left(2,\, \mathrm{span}_i(s)\right)}{\sum_{s' \in \mathcal{A}_i} \max\!\left(2,\, \mathrm{span}_i(s')\right)}, \qquad \sum_{s \in \mathcal{A}_i} w_{i,s} = 1.
+  \label{eq:weights}
+\end{equation}
+
+\paragraph{Panel majority and unclamped analytical chance correction.}
+For a panel of $D$ decoders ($D=3$ in primary scoring; quorum $q = \lfloor D/2 \rfloor + 1 = 2$), let $M_{i,s} \in \{0,1\}$ indicate whether $m_i$ is format-valid and at least $q$ decoders match ground truth $y_{i,s}$ after deterministic normalization. Using the versioned analytical majority-class prior upper bound $p_s \in (0,1)$ from \texttt{SLOT\_P\_MAX\_V1} (Appendix Table~\ref{tab:priors}), we compute each slot's chance-adjusted score \emph{without} per-slot clamping, aggregate across $\mathcal{A}_i$, and clamp only at the sentence level:
+\begin{equation}
+  s_{i,s} = \frac{M_{i,s} - p_s}{1 - p_s}, \qquad u_i = \sum_{s \in \mathcal{A}_i} w_{i,s}\, s_{i,s}, \qquad f'_i = \max(0,\, u_i).
+  \label{eq:chance}
+\end{equation}
+Summing before clamping is essential: clamping each $s_{i,s}$ individually at $0$ would allow a blind prior-guesser to collect positive reward whenever its guess matches by chance while paying zero penalty when wrong.
+
+\paragraph{Effective byte cost and RCR.}
+With repair penalty $\lambda = 1.5$, the effective byte cost $E_i$ and run-level RCR are:
+\begin{equation}
+  E_i = \begin{cases}
+    L_i + \lambda (1 - f'_i)\, O_i, & \text{if } \mathrm{valid}(m_i), \\[4pt]
+    (1 + \lambda)\, O_i, & \text{otherwise},
+  \end{cases}
+  \qquad
+  \mathrm{RCR} = \frac{\sum_{i=1}^{N} O_i}{\sum_{i=1}^{N} E_i}.
+  \label{eq:rcr}
+\end{equation}
+For diagnostic verification of zero-mean chance behavior across items, we also compute pooled RCR using $\bar{u}_{\mathcal{V}} = (\sum_{i\in\mathcal{V}} O_i u_i)/(\sum_{i\in\mathcal{V}} O_i)$ over valid items $\mathcal{V}$, yielding $E_{\text{pooled}} = \sum_{i\in\mathcal{V}} L_i + \lambda(1 - \max(0,\bar{u}_{\mathcal{V}}))\sum_{i\in\mathcal{V}} O_i + \sum_{i\notin\mathcal{V}}(1+\lambda)O_i$ and $\mathrm{RCR}_{\text{pooled}} = (\sum_i O_i)/E_{\text{pooled}}$. Equation~\eqref{eq:rcr} establishes three exact reference anchors: \textbf{Plain English} ($L_i=O_i, f'_i=1$) scores $1.000$; an \textbf{Empty message} ($L_i=0, f'_i=0$) scores $1/\lambda = 0.667$; and \textbf{Invalid/missing output} scores $1/(1+\lambda) = 0.400$.
+
+\subsection{Analytical Anti-Gaming Proofs}
+\label{sec:proofs}
+Naive compression metrics suffer from three classic exploits: guessing frequent defaults on low-arity fields, deleting long entities to save bytes at a flat per-fact penalty, and selectively abstaining on hard sentences. Hardened RCR closes all three analytically.
+
+\begin{proposition}[Blind Prior-Guessing Cannot Beat Empty]
+\label{prop:prior}
+Suppose every active slot $s$ has true majority-class probability $q_s \le p_s$. Then any zero-byte strategy that outputs $m_i = \text{""}$ while decoders emit fixed majority-prior guesses satisfies $\mathbb{E}[s_{i,s}] = (q_s - p_s)/(1 - p_s) \le 0$ for every $s \in \mathcal{A}_i$, hence $\mathbb{E}[u_i] \le 0$ and $\mathrm{RCR}_{\text{pooled}} \le 1/\lambda = 0.667$ in expectation.
+\end{proposition}
+\begin{proof}
+Since $M_{i,s} \sim \mathrm{Bernoulli}(q_s)$ under a fixed guess, $\mathbb{E}[s_{i,s}] = (\mathbb{E}[M_{i,s}] - p_s)/(1 - p_s) = (q_s - p_s)/(1 - p_s) \le 0$ because $q_s \le p_s < 1$. By linearity of expectation and $w_{i,s} > 0$, $\mathbb{E}[u_i] = \sum_{s \in \mathcal{A}_i} w_{i,s}\mathbb{E}[s_{i,s}] \le 0$, so $\max(0, \mathbb{E}[\bar{u}_{\mathcal{V}}]) = 0$ and $E_{\text{pooled}} = \lambda \sum_i O_i$, giving $\mathrm{RCR}_{\text{pooled}} = 1/\lambda$.
+\end{proof}
+
+\begin{proposition}[Fact Deletion Never Pays]
+\label{prop:delete}
+Consider a valid lossless encoding ($u_i = f'_i = 1$) of sentence $i$ with total active span $S_i = \sum_{s' \in \mathcal{A}_i} \max(2, \mathrm{span}_i(s'))$. Dropping any single active fact $s \in \mathcal{A}_i$ saves at most $\Delta L \le \mathrm{span}_i(s)$ bytes while strictly increasing effective cost $E_i$ whenever $S_i < \frac{\lambda}{1 - p_s} O_i$ (automatically satisfied for all sentences with $S_i \le \lambda O_i = 1.5\,O_i$).
+\end{proposition}
+\begin{proof}
+Flipping $M_{i,s}$ from $1$ to $0$ shifts $s_{i,s}$ from $1$ to $-p_s/(1-p_s)$, reducing $u_i$ by $\Delta u = w_{i,s}/(1-p_s)$. If $u_i - \Delta u \ge 0$, the fidelity drop is $\Delta f' = \Delta u$ and the penalty increase is
+\[
+  \Delta E_{\text{pen}} = \lambda O_i \frac{w_{i,s}}{1 - p_s}
+  = \frac{\lambda O_i}{(1 - p_s) S_i} \max\!\left(2, \mathrm{span}_i(s)\right)
+  > \mathrm{span}_i(s) \ge \Delta L.
+\]
+If instead $u_i - \Delta u < 0$, then $f'_i$ drops from $1$ to $0$, incurring $\Delta E_{\text{pen}} = \lambda O_i = 1.5\, O_i > O_i \ge \Delta L$. In both cases $\Delta E_i = \Delta E_{\text{pen}} - \Delta L > 0$, strictly lowering RCR.
+\end{proof}
+
+\begin{proposition}[Plain-English Fallback Dominates Selective Abstention]
+\label{prop:abstain}
+For any $\lambda > 1$ and any subset of hard sentences, emitting faithful uncompressed English ($L_i = O_i, f'_i = 1$) strictly dominates abstaining ($L_i = 0, f'_i = 0$).
+\end{proposition}
+\begin{proof}
+Faithful plain English incurs $E_i^{\text{plain}} = O_i + 0 = O_i$, whereas abstaining incurs $E_i^{\text{empty}} = 0 + \lambda O_i = \lambda O_i > O_i$.
+\end{proof}
+
+\subsection{Companion Diagnostics, Statistical Rigor, and BPE Token-RCR}
+\label{sec:diagnostics}
+To expose failure modes hidden by any single scalar, every model evaluation pairs headline Byte-RCR with six mandatory diagnostics:
+\begin{itemize}
+  \item \textbf{Spec Lift ($\Delta_{\text{spec}}$):} Re-decodes encoded messages \emph{without} the Call~1 rulebook across all 5 runs in \texttt{v1.0.0} and computes $\Delta_{\text{spec}} = \mathrm{RCR}_{\text{with\_spec}} - \mathrm{RCR}_{\text{no\_spec}}$. Near-zero lift exposes shallow English abbreviation rather than genuinely learned codebook notation.
+  \item \textbf{Reliability (\texttt{pass\^{}5} and Worst-Run RCR):} Following \citet{yao2025taubench}, \texttt{pass\^{}5} measures the fraction of test items achieving 100\% lossless recovery across \emph{all 5} independently designed rulebooks (aligned strictly by \texttt{item\_id}), exposing single-run syntax cliffs alongside $\min_{r} \mathrm{RCR}_r$.
+  \item \textbf{Leave-Own-Family-Out (LOFO):} Whenever a tested model shares a developer family with a panel decoder (with provider alias resolution: \texttt{google} $\leftrightarrow$ \texttt{gemma}, \texttt{qwen} $\leftrightarrow$ \texttt{qwen}, \texttt{mistralai} $\leftrightarrow$ \texttt{mistral}), we report strict 2-of-2 unanimous RCR on the two non-family decoders, supplemented by a symmetric 3-lab decoder-centered own-vs.-other delta audit \citep{panickssery2024llm}.
+  \item \textbf{Stratum Decomposition:} Reports separate RCR on \texttt{core} (in-domain), \texttt{hidden\_*} (5 unseen technical domains), and \texttt{naturalistic} (non-template holdout) items.
+  \item \textbf{Hierarchical Bootstrap and Offline Analytics:} We compute 95\% confidence intervals via hierarchical bootstrap ($B=2{,}000$ replicates resampling runs then items, aligned by \texttt{item\_id}), paired-item bootstrap significance tests ($B=10{,}000$) across all 105 model pairs \citep{miller2024adding}, a $\lambda \in \{1.0, 1.25, 1.5, 2.0, 3.0\}$ rank-stability sweep (Spearman $\rho$, Kendall $\tau$), and nested 4D ANOVA variance decomposition over $(\text{model}, \text{run}, \text{item}, \text{decoder})$.
+  \item \textbf{Offline BPE Token-RCR:} Because ASCII byte length is tokenizer-agnostic whereas real LLM inference bills in subword tokens, we evaluate offline \textbf{Token-RCR} under four real BPE tokenizers $\tau$ (\texttt{Qwen/Qwen3.5-9B}, \texttt{Ministral-3-8B-Instruct-2512}, \texttt{Xenova/gpt-4o}, and \texttt{gpt2}), keeping identical chance-adjusted fidelity $f'_i$:
+  \begin{equation}
+    E_i^{(\tau)} = T_{\text{msg}}^{(\tau)}(i) + \lambda(1 - f'_i)\, T_{\text{eng}}^{(\tau)}(i),
+    \qquad
+    \mathrm{Token\text{-}RCR}^{(\tau)} = \frac{\sum_{i=1}^{N} T_{\text{eng}}^{(\tau)}(i)}{\sum_{i=1}^{N} E_i^{(\tau)}},
+    \label{eq:token-rcr}
+  \end{equation}
+  with invalid messages penalized by $(1+\lambda) T_{\text{eng}}^{(\tau)}(i)$. Comparing Byte-RCR against Token-RCR directly quantifies the \emph{BPE Symbol Tax} $\big((T_{\text{msg}}/T_{\text{eng}})/(L/O)\big)$ imposed by punctuation-dense notations.
+\end{itemize}

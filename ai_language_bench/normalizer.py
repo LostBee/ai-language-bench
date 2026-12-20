@@ -2,10 +2,19 @@
 
 from __future__ import annotations
 
+import math
 import re
 from typing import Any
 
-from .schema import ENUM_VALUES
+from .schema import ENUM_VALUES, LEGACY_ENUM_VALUES
+
+# Compound rate/ratio units that legitimately contain a slash (NOT hedging).
+COMPOUND_UNIT_SLASH = re.compile(
+    r"\b(?:km|m|mm|cm|l|ml|g|mg|kg|mw|kw|w|usd|eur|c|bar|kpa|ppm|ton|tons)"
+    r"\s*/\s*"
+    r"(?:h|hr|hrs|s|sec|min|d|day|wk|l|kg|m|m2|m3|ton|tons)\b",
+    re.IGNORECASE,
+)
 
 HEDGING_PATTERNS = (
     re.compile(r"\bor\b", re.IGNORECASE),
@@ -15,7 +24,8 @@ HEDGING_PATTERNS = (
     re.compile(r"\bpossibly\b", re.IGNORECASE),
     re.compile(r"\bunsure\b", re.IGNORECASE),
     re.compile(r"\bunknown\b", re.IGNORECASE),
-    # Slash between words (e.g. "Brugge/Aarhus") is hedging; numeric calendar dates like "11/27" are NOT.
+    # Slash between words (e.g. "Brugge/Aarhus") is hedging; numeric calendar dates like "11/27"
+    # and compound rate units like "km/h" or "l/min" are NOT.
     re.compile(r"[a-z]\s*/\s*[a-z]", re.IGNORECASE),
 )
 
@@ -40,57 +50,79 @@ TENS_NUMS: dict[str, int] = {
 # Published, auditable verb & predicate canonicalizer.
 VERB_CANON: dict[str, str] = {
     "sell": "sell", "sold": "sell", "selling": "sell", "sells": "sell", "vended": "sell", "vend": "sell",
-    "buy": "buy", "bought": "buy", "buying": "buy", "buys": "buy", "purchased": "buy", "purchase": "buy", "purchasing": "buy",
-    "ship": "ship", "shipped": "ship", "shipping": "ship", "ships": "ship", "dispatched": "ship", "dispatch": "ship", "dispatching": "ship", "sent": "ship", "send": "ship", "sending": "ship",
-    "inspect": "inspect", "inspected": "inspect", "inspecting": "inspect", "inspects": "inspect", "checked": "inspect", "check": "inspect", "checking": "inspect", "checks": "inspect", "examined": "inspect", "examine": "inspect", "examining": "inspect",
-    "approve": "approve", "approved": "approve", "approving": "approve", "approves": "approve", "authorized": "approve", "authorize": "approve", "authorizing": "approve",
+    "buy": "buy", "bought": "buy", "buying": "buy", "buys": "buy", "purchased": "buy", "purchase": "buy", "purchasing": "buy", "purchases": "buy",
+    "ship": "ship", "shipped": "ship", "shipping": "ship", "ships": "ship", "dispatched": "ship", "dispatch": "ship", "dispatching": "ship", "dispatches": "ship", "sent": "ship", "send": "ship", "sending": "ship", "sends": "ship",
+    "inspect": "inspect", "inspected": "inspect", "inspecting": "inspect", "inspects": "inspect", "checked": "inspect", "check": "inspect", "checking": "inspect", "checks": "inspect", "examined": "inspect", "examine": "inspect", "examining": "inspect", "examines": "inspect",
+    "approve": "approve", "approved": "approve", "approving": "approve", "approves": "approve", "authorized": "approve", "authorize": "approve", "authorizing": "approve", "authorizes": "approve",
     "cancel": "cancel", "canceled": "cancel", "cancelled": "cancel", "canceling": "cancel", "cancelling": "cancel", "cancels": "cancel",
-    "repair": "repair", "repaired": "repair", "repairing": "repair", "repairs": "repair", "fixed": "repair", "fix": "repair", "fixing": "repair",
-    "record": "record", "recorded": "record", "recording": "record", "records": "record", "logged": "record", "log": "record", "logging": "record", "measured": "record", "measure": "record", "measuring": "record",
-    "transfer": "transfer", "transferred": "transfer", "transferring": "transfer", "transfers": "transfer", "moved": "transfer", "move": "transfer", "moving": "transfer",
+    "repair": "repair", "repaired": "repair", "repairing": "repair", "repairs": "repair", "fixed": "repair", "fix": "repair", "fixing": "repair", "fixes": "repair",
+    "record": "record", "recorded": "record", "recording": "record", "records": "record", "logged": "record", "log": "record", "logging": "record", "logs": "record", "measured": "record", "measure": "record", "measuring": "record", "measures": "record",
+    "transfer": "transfer", "transferred": "transfer", "transferring": "transfer", "transfers": "transfer", "moved": "transfer", "move": "transfer", "moving": "transfer", "moves": "transfer",
     "calibrate": "calibrate", "calibrated": "calibrate", "calibrating": "calibrate", "calibrates": "calibrate",
-    "replace": "replace", "replaced": "replace", "replacing": "replace", "replaces": "replace", "swapped": "replace", "swap": "replace", "swapping": "replace",
-    "revoke": "revoke", "revoked": "revoke", "revoking": "revoke", "revokes": "revoke", "suspended": "revoke", "suspend": "revoke",
+    "replace": "replace", "replaced": "replace", "replacing": "replace", "replaces": "replace", "swapped": "replace", "swap": "replace", "swapping": "replace", "swaps": "replace",
+    "revoke": "revoke", "revoked": "revoke", "revoking": "revoke", "revokes": "revoke", "suspended": "revoke", "suspend": "revoke", "suspending": "revoke", "suspends": "revoke",
     "sign": "sign", "signed": "sign", "signing": "sign", "signs": "sign",
-    "rent": "rent", "rented": "rent", "renting": "rent", "rents": "rent", "leased": "rent", "lease": "rent", "leasing": "rent",
+    "rent": "rent", "rented": "rent", "renting": "rent", "rents": "rent", "leased": "rent", "lease": "rent", "leasing": "rent", "leases": "rent",
     "deliver": "deliver", "delivered": "deliver", "delivering": "deliver", "delivers": "deliver",
     "archive": "archive", "archived": "archive", "archiving": "archive", "archives": "archive", "stored": "archive", "store": "archive", "storing": "archive", "stores": "archive",
     "pump": "pump", "pumps": "pump", "pumped": "pump", "pumping": "pump",
-    "test": "test", "tested": "test", "testing": "test", "tests": "test", "assayed": "test", "assay": "test",
+    "test": "test", "tested": "test", "testing": "test", "tests": "test", "assayed": "test", "assay": "test", "assaying": "test", "assays": "test",
     "filter": "filter", "filtered": "filter", "filtering": "filter", "filters": "filter",
-    "audit": "audit", "audited": "audit", "auditing": "audit", "audits": "audit", "reviewed": "audit", "review": "audit",
-    "reroute": "reroute", "rerouted": "reroute", "rerouting": "reroute", "reroutes": "reroute", "diverted": "reroute", "divert": "reroute",
-    "dispatch": "ship",
+    "audit": "audit", "audited": "audit", "auditing": "audit", "audits": "audit", "reviewed": "audit", "review": "audit", "reviewing": "audit", "reviews": "audit",
+    "reroute": "reroute", "rerouted": "reroute", "rerouting": "reroute", "reroutes": "reroute", "diverted": "reroute", "divert": "reroute", "diverting": "reroute", "diverts": "reroute",
+    # Additional naturalistic domain verbs
+    "release": "release", "released": "release", "releasing": "release", "releases": "release",
+    "install": "install", "installed": "install", "installing": "install", "installs": "install",
+    "issue": "issue", "issued": "issue", "issuing": "issue", "issues": "issue",
+    "order": "order", "ordered": "order", "ordering": "order", "orders": "order",
+    "collect": "collect", "collected": "collect", "collecting": "collect", "collects": "collect",
+    "unload": "unload", "unloaded": "unload", "unloading": "unload", "unloads": "unload",
+    "allocate": "allocate", "allocated": "allocate", "allocating": "allocate", "allocates": "allocate",
+    "upgrade": "upgrade", "upgraded": "upgrade", "upgrading": "upgrade", "upgrades": "upgrade",
+    "withdraw": "withdraw", "withdrew": "withdraw", "withdrawn": "withdraw", "withdrawing": "withdraw", "withdraws": "withdraw",
+    "quarantine": "quarantine", "quarantined": "quarantine", "quarantining": "quarantine", "quarantines": "quarantine",
+    "seal": "seal", "sealed": "seal", "sealing": "seal", "seals": "seal",
+    "drain": "drain", "drained": "drain", "draining": "drain", "drains": "drain",
+    "deploy": "deploy", "deployed": "deploy", "deploying": "deploy", "deploys": "deploy",
+    "recall": "recall", "recalled": "recall", "recalling": "recall", "recalls": "recall",
+    "file": "file", "filed": "file", "filing": "file", "files": "file",
     # Subordinate clause predicates
     "double": "double", "doubled": "double", "doubling": "double", "doubles": "double", "2x": "double", "twice": "double",
     "triple": "triple", "tripled": "triple", "tripling": "triple", "triples": "triple", "3x": "triple",
     "halve": "halve", "halved": "halve", "halving": "halve", "halves": "halve",
-    "exceed": "exceed", "exceeded": "exceed", "exceeding": "exceed", "exceeds": "exceed", "surpassed": "exceed", "surpass": "exceed", "surpassing": "exceed", "rose above": "exceed", "went above": "exceed", "goes above": "exceed", "go above": "exceed", "above": "exceed", "exceeds above": "exceed", "went over": "exceed",
-    "drop": "drop", "dropped": "drop", "dropping": "drop", "drops": "drop", "fell": "drop", "fall": "drop", "falling": "drop", "decreased": "drop", "decrease": "drop", "decreasing": "drop", "drop below": "drop", "drops below": "drop", "dropped below": "drop", "dropping below": "drop", "fell below": "drop", "fall below": "drop",
-    "fail": "fail", "failed": "fail", "failing": "fail", "fails": "fail", "broke": "fail", "break": "fail", "malfunctioned": "fail", "malfunction": "fail",
-    "delay": "delay", "delayed": "delay", "delaying": "delay", "delays": "delay", "postponed": "delay", "postpone": "delay",
-    "arrive": "arrive", "arrived": "arrive", "arriving": "arrive", "arrives": "arrive", "reached": "arrive", "reach": "arrive",
-    "expire": "expire", "expired": "expire", "expiring": "expire", "expires": "expire", "lapsed": "expire", "lapse": "expire",
+    "exceed": "exceed", "exceeded": "exceed", "exceeding": "exceed", "exceeds": "exceed", "surpassed": "exceed", "surpass": "exceed", "surpassing": "exceed", "surpasses": "exceed", "rose above": "exceed", "went above": "exceed", "goes above": "exceed", "go above": "exceed", "above": "exceed", "exceeds above": "exceed", "went over": "exceed",
+    "drop": "drop", "dropped": "drop", "dropping": "drop", "drops": "drop", "fell": "drop", "fall": "drop", "falls": "drop", "falling": "drop", "decreased": "drop", "decrease": "drop", "decreases": "drop", "decreasing": "drop", "drop below": "drop", "drops below": "drop", "dropped below": "drop", "dropping below": "drop", "fell below": "drop", "fall below": "drop", "falls below": "drop", "falling below": "drop",
+    "fail": "fail", "failed": "fail", "failing": "fail", "fails": "fail", "broke": "fail", "broken": "fail", "break": "fail", "breaks": "fail", "breaking": "fail", "malfunctioned": "fail", "malfunction": "fail", "malfunctions": "fail",
+    "delay": "delay", "delayed": "delay", "delaying": "delay", "delays": "delay", "postponed": "delay", "postpone": "delay", "postpones": "delay", "postponing": "delay",
+    "arrive": "arrive", "arrived": "arrive", "arriving": "arrive", "arrives": "arrive", "reached": "arrive", "reach": "arrive", "reaches": "arrive",
+    "expire": "expire", "expired": "expire", "expiring": "expire", "expires": "expire", "lapsed": "expire", "lapse": "expire", "lapses": "expire", "lapsing": "expire",
     "flood": "flood", "flooded": "flood", "flooding": "flood", "floods": "flood",
     "freeze": "freeze", "froze": "freeze", "frozen": "freeze", "freezing": "freeze", "freezes": "freeze",
     "jam": "jam", "jammed": "jam", "jamming": "jam", "jams": "jam", "blocked": "jam", "block": "jam", "blocks": "jam", "blocking": "jam", "stuck": "jam",
     "miss": "miss", "missed": "miss", "missing": "miss", "misses": "miss",
     "pass": "pass", "passed": "pass", "passing": "pass", "passes": "pass", "cleared": "pass", "clear": "pass", "clears": "pass",
-    "rise": "rise", "rose": "rise", "rising": "rise", "rises": "rise", "increased": "rise", "increase": "rise", "increasing": "rise",
+    "rise": "rise", "rose": "rise", "risen": "rise", "rising": "rise", "rises": "rise", "increased": "rise", "increase": "rise", "increases": "rise", "increasing": "rise",
     "spike": "spike", "spiked": "spike", "spiking": "spike", "spikes": "spike", "spike above": "spike", "spikes above": "spike", "spiked above": "spike",
     "leak": "leak", "leaked": "leak", "leaking": "leak", "leaks": "leak",
     "shift": "shift", "shifted": "shift", "shifting": "shift", "shifts": "shift",
-    "start": "start", "starts": "start", "started": "start", "starting": "start", "begin": "start", "begins": "start", "began": "start", "beginning": "start",
-    "close": "close", "closed": "close", "closing": "close", "closes": "close", "shut": "close",
+    "start": "start", "starts": "start", "started": "start", "starting": "start", "begin": "start", "begins": "start", "began": "start", "begun": "start", "beginning": "start",
+    "close": "close", "closed": "close", "closing": "close", "closes": "close", "shut": "close", "shuts": "close", "shutting": "close",
     "stall": "stall", "stalled": "stall", "stalling": "stall", "stalls": "stall",
     "drift": "drift", "drifted": "drift", "drifting": "drift", "drifts": "drift",
     "overheat": "overheat", "overheated": "overheat", "overheating": "overheat", "overheats": "overheat",
+    "crack": "crack", "cracked": "crack", "cracking": "crack", "cracks": "crack",
+    "collapse": "collapse", "collapsed": "collapse", "collapsing": "collapse", "collapses": "collapse",
+    "surge": "surge", "surged": "surge", "surging": "surge", "surges": "surge",
+    "dip": "drop", "dipped": "drop", "dips": "drop",
 }
 
 UNIT_CANON: dict[str, str] = {
     "c": "c", "°c": "c", "deg c": "c", "degrees c": "c", "celsius": "c", "degrees celsius": "c",
     "kpa": "kpa", "kilopascals": "kpa", "kilopascal": "kpa",
     "km": "km", "kilometer": "km", "kilometers": "km", "kilometre": "km", "kilometres": "km",
+    "km/h": "km/h", "kph": "km/h", "km per hour": "km/h",
+    "m/s": "m/s", "meters per second": "m/s", "metres per second": "m/s",
+    "l/min": "l/min", "liters per minute": "l/min", "litres per minute": "l/min",
     "m": "m", "meter": "m", "meters": "m", "metre": "m", "metres": "m",
     "kg": "kg", "kilogram": "kg", "kilograms": "kg", "kilo": "kg", "kilos": "kg",
     "g": "g", "gram": "g", "grams": "g",
@@ -102,6 +134,7 @@ UNIT_CANON: dict[str, str] = {
     "usd": "usd", "$": "usd", "dollar": "usd", "dollars": "usd",
     "eur": "eur", "€": "eur", "euro": "eur", "euros": "eur",
     "mw": "mw", "megawatt": "mw", "megawatts": "mw",
+    "kw": "kw", "kilowatt": "kw", "kilowatts": "kw",
     "bar": "bar", "bars": "bar",
     "mm": "mm", "millimeter": "mm", "millimeters": "mm", "millimetre": "mm", "millimetres": "mm",
     "ppm": "ppm", "parts per million": "ppm",
@@ -118,18 +151,21 @@ TIME_REL_CANON: dict[str, str] = {
 }
 
 MODALITY_CANON: dict[str, str] = {
-    "factual": "factual", "certain": "factual", "indicative": "factual", "confirmed": "factual", "none": "factual",
-    "must": "must", "required": "must", "obligated": "must", "has to": "must", "have to": "must", "need to": "must", "needs to": "must",
-    "might": "might", "may": "might", "could": "might", "possible": "might", "possibly": "might",
-    "planned": "planned", "plan": "planned", "plans": "planned", "scheduled": "planned", "intended": "planned", "intends": "planned",
+    "factual": "factual", "certain": "factual", "indicative": "factual", "confirmed": "factual",
+    "must": "must", "required": "must", "obligated": "must", "obliged": "must",
+    "has to": "must", "have to": "must", "had to": "must", "need to": "must", "needs to": "must", "needed to": "must",
+    "might": "might", "may": "might", "could": "might", "possible": "might", "might have": "might", "may have": "might",
+    "planned": "planned", "plan": "planned", "plans": "planned", "plans to": "planned", "planned to": "planned",
+    "scheduled": "planned", "scheduled to": "planned", "intended": "planned", "intends": "planned", "intended to": "planned", "intends to": "planned",
 }
 
 RELATION_CANON: dict[str, str] = {
     "because": "because", "since": "because", "due to": "because", "as": "because", "cause": "because",
-    "if": "if", "provided": "if", "provided that": "if", "when": "if", "unless": "if", "condition": "if",
+    "if": "if", "provided": "if", "provided that": "if", "when": "if", "unless": "if", "condition": "if", "assuming": "if",
     "although": "although", "though": "although", "even though": "although", "despite": "although", "while": "although",
-    "before": "before", "prior to": "before",
-    "after": "after", "following": "after", "once": "after", "right after": "after", "following when": "after",
+    "before": "before", "prior to": "before", "prior to when": "before", "before when": "before",
+    "after": "after", "following": "after", "once": "after", "right after": "after", "following when": "after", "as soon as": "after",
+    # Preserved for backward compatibility with legacy v0.1.0 records.
     "compared_to": "compared_to", "compared to": "compared_to", "than": "compared_to", "versus": "compared_to", "vs": "compared_to",
 }
 
@@ -186,6 +222,17 @@ IRREGULAR_PLURALS: dict[str, str] = {
     "certificates": "certificate",
     "batches": "batch",
     "boxes": "box",
+    "lens": "lens",
+    "lenses": "lens",
+    "gas": "gas",
+    "gases": "gas",
+    "bus": "bus",
+    "buses": "bus",
+    "canvas": "canvas",
+    "trays": "tray",
+    "assays": "assay",
+    "chassis": "chassis",
+    "series": "series",
     "days": "day",
     "weeks": "week",
     "months": "month",
@@ -198,7 +245,9 @@ def is_hedged(text: str) -> bool:
     """Return True if a string hedges between multiple alternatives."""
     if not text:
         return False
-    return any(pat.search(text) for pat in HEDGING_PATTERNS)
+    # Strip legitimate compound rate/ratio units (e.g. "km/h", "m/s", "l/min") before slash check.
+    cleaned = COMPOUND_UNIT_SLASH.sub(" ", text)
+    return any(pat.search(cleaned) for pat in HEDGING_PATTERNS)
 
 
 def _clean_text(text: str) -> str:
@@ -210,24 +259,27 @@ def _clean_text(text: str) -> str:
 
 
 def parse_number(val: Any) -> float | None:
-    """Parse numeric literals or English number words into a float."""
+    """Parse numeric literals or English number words into a finite float."""
     if val is None or isinstance(val, bool):
         return None
     if isinstance(val, (int, float)):
-        return float(val)
+        fval = float(val)
+        return fval if math.isfinite(fval) else None
     s = _clean_text(str(val))
     if not s or is_hedged(s):
         return None
     s_num = s.replace(",", "").lstrip("$€+")
     try:
-        return float(s_num)
+        fval = float(s_num)
+        return fval if math.isfinite(fval) else None
     except ValueError:
         pass
     m = re.match(r"^(-?\d+(?:\.\d+)?)\b", s_num)
     if m and len(s_num.split()) <= 2:
         rest = s_num[m.end():].strip()
         if not rest or rest in UNIT_CANON or not re.search(r"\d", rest):
-            return float(m.group(1))
+            fval = float(m.group(1))
+            return fval if math.isfinite(fval) else None
     tokens = [t for t in re.sub(r"[-]", " ", s).split() if t != "and"]
     if not tokens:
         return None
@@ -304,7 +356,7 @@ _TIME_UNIT_CANON: dict[str, str] = {
 
 def _normalize_time_val(s: str) -> str:
     s = LEADING_ARTICLES.sub("", s)
-    s = re.sub(r"^(?:last|this|next|previous|following|on|in)\s+", "", s)
+    s = re.sub(r"^(?:last|this|next|previous|following|on|in|within)\s+", "", s)
     s = re.sub(r"\s+ago$", "", s)
     # Handle numeric M/D or MM-DD calendar dates (e.g. "11/27" -> "november 27", "4/3" -> "april 3")
     m_date = re.fullmatch(r"(\d{1,2})\s*[/\-]\s*(\d{1,2})", s)
@@ -332,14 +384,19 @@ def _normalize_time_val(s: str) -> str:
                 out.append(str(int(num)))
             else:
                 out.append(_singularize_word(tok))
+    # Normalize day-first calendar dates ("14 june" -> "june 14") for naturalistic items.
+    if len(out) == 2 and out[0].isdigit() and out[1] in set(MONTH_CANON.values()):
+        day_n = int(out[0])
+        if 1 <= day_n <= 31:
+            return f"{out[1]} {day_n}"
     return " ".join(out)
 
 
 def _normalize_sub_value(s: str) -> str:
     s = LEADING_ARTICLES.sub("", s)
     s = re.sub(r"^(?:above|below|over|under|at least|at most|more than|less than|greater than)\s+", "", s)
-    # Match numeric value + optional concatenated or spaced unit (e.g. "66c", "25pct", "410ppm", "42 °C")
-    m = re.match(r"^(-?[\d,]+(?:\.\d+)?)\s*([%°a-z]+(?:\s+[a-z]+)*)?$", s)
+    # Match numeric value + optional concatenated or spaced unit (e.g. "66c", "25pct", "410ppm", "42 °C", "90 km/h")
+    m = re.match(r"^(-?[\d,]+(?:\.\d+)?)\s*([%°a-z/]+(?:\s+[a-z/]+)*)?$", s)
     if m:
         num = parse_number(m.group(1))
         unit_raw = (m.group(2) or "").strip()
@@ -397,7 +454,8 @@ def normalize_slot(slot: str, val: Any) -> Any:
     if slot == "time_rel":
         return TIME_REL_CANON.get(s, s if s in ENUM_VALUES["time_rel"] else None)
     if slot == "relation":
-        return RELATION_CANON.get(s, s if s in ENUM_VALUES["relation"] else None)
+        allowed = LEGACY_ENUM_VALUES["relation"]
+        return RELATION_CANON.get(s, s if s in allowed else None)
     if slot == "unit":
         return UNIT_CANON.get(s, s)
     if slot in ("actor", "recipient", "location"):

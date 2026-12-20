@@ -1,0 +1,109 @@
+{
+  "schema": "codebook-relay-result/1",
+  "version": "1.0.0",
+  "model_id": "baseline/expert_reference",
+  "reasoning_effort": "medium",
+  "reasoning_max_tokens": null,
+  "max_tokens": 65536,
+  "runs": 1,
+  "spec_lift_runs": 1,
+  "decoder_panel": [
+    {
+      "family": "qwen",
+      "model_id": "qwen/qwen3.5-9b",
+      "hf_repo": "Qwen/Qwen3.5-9B",
+      "base_url": "https://openrouter.ai/api/v1/chat/completions",
+      "extra_body": {
+        "reasoning": {
+          "effort": "none"
+        }
+      },
+      "max_tokens": 512
+    },
+    {
+      "family": "google",
+      "model_id": "google/gemma-4-26b-a4b-it",
+      "hf_repo": "google/gemma-4-26b-a4b-it",
+      "base_url": "https://openrouter.ai/api/v1/chat/completions",
+      "extra_body": {
+        "reasoning": {
+          "effort": "none"
+        }
+      },
+      "max_tokens": 512
+    },
+    {
+      "family": "mistral",
+      "model_id": "mistralai/ministral-8b-2512",
+      "hf_repo": "mistralai/Ministral-3-8B-Instruct-2512",
+      "base_url": "https://openrouter.ai/api/v1/chat/completions",
+      "extra_body": {},
+      "max_tokens": 512
+    }
+  ],
+  "metrics": {
+    "rcr_mean": 1.4812,
+    "rcr_ci95_low": 1.4492,
+    "rcr_ci95_high": 1.5159,
+    "rcr_pooled_mean": 1.4812,
+    "rcr_worst_run": 1.4812,
+    "rcr_run_sd": 0.0,
+    "pass_at_k": 0.92,
+    "full_recovery_rate": 0.92,
+    "mean_raw_ratio": 0.6751,
+    "mean_weighted_fidelity": 0.9971,
+    "in_domain_rcr": 1.4662,
+    "hidden_domain_rcr": 1.5467,
+    "domain_gap": -0.0805,
+    "nospec_rcr": 0.9085,
+    "spec_lift": 0.5727,
+    "lofo_rcr": null,
+    "naturalistic_rcr": 1.4218
+  },
+  "per_run_rcr": [
+    1.4812
+  ],
+  "per_run_spec_chars": [
+    2920
+  ],
+  "per_run_spec_sha256": [
+    "1546682e12d39738a4eaf4153b030d820c190cd67fdfcd5540e662696003364e"
+  ],
+  "per_decoder_rcr": {
+    "qwen/qwen3.5-9b": 1.4239,
+    "google/gemma-4-26b-a4b-it": 1.4462,
+    "mistralai/ministral-8b-2512": 1.4566
+  },
+  "slot_accuracy": {
+    "action": 1.0,
+    "actor": 1.0,
+    "location": 1.0,
+    "modality": 0.99,
+    "negated": 0.98,
+    "object": 1.0,
+    "quantity": 1.0,
+    "recipient": 1.0,
+    "relation": 1.0,
+    "sub_action": 1.0,
+    "sub_subject": 1.0,
+    "sub_value": 1.0,
+    "tense": 0.96,
+    "time_rel": 1.0,
+    "time_val": 0.99,
+    "unit": 1.0
+  },
+  "model_usage": {
+    "prompt_tokens": 9528,
+    "completion_tokens": 7100,
+    "reasoning_tokens": 0,
+    "cost_usd": 0.090056,
+    "repair_runs": 0,
+    "truncated_runs": 0
+  },
+  "per_run_nospec_rcr": [
+    0.9085
+  ],
+  "per_run_spec_lift": [
+    0.5727
+  ]
+}

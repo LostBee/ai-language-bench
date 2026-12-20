@@ -1,0 +1,69 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{graphicx}
+\usepackage{subcaption}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage[round]{natbib}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+
+% Theorem environments for analytical anti-gaming proofs
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+
+% Clean ASCII prompt box styling for Appendix
+\lstdefinestyle{promptbox}{
+  basicstyle=\ttfamily\scriptsize,
+  breaklines=true,
+  breakatwhitespace=false,
+  frame=single,
+  rulecolor=\color{black!30},
+  backgroundcolor=\color{black!3},
+  columns=fullflexible,
+  keepspaces=true,
+  xleftmargin=0.5em,
+  xrightmargin=0.5em,
+  aboveskip=0.8em,
+  belowskip=0.8em
+}
+
+\title{\textbf{Codebook Relay}: Benchmarking One-Shot Compact Language Design and Cross-Family Pedagogical Transfer in Large Language Models}
+
+\author{
+  Codebook Relay Contributors \\
+  \texttt{https://github.com/LostBee/ai-language-bench}
+}
+
+\date{December 2026 (\texttt{v1.0.0})}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Human languages optimize a delicate trade-off between brevity, precision, and learnability by new speakers. While frontier Large Language Models (LLMs) excel at solving fixed linguistic puzzles and pruning existing English prompts, no benchmark tests whether an LLM can \emph{invent} a compact discrete micro-language in one shot and teach it clearly enough for unrelated, smaller models to decode unseen structured facts zero-shot. We introduce \textbf{Codebook Relay} (\texttt{ai-language-bench}), a deterministic, LLM-judge-free benchmark for one-shot language invention, rulebook pedagogy, and cross-family learnability. In each independent run, a tested model inspects public development examples under strict blindfolds---never seeing the 16-slot evaluation schema or decoder identities---and writes a standalone printable-ASCII rulebook ($\le 3{,}000$ characters). It then encodes a held-out private test set ($N=100$ sentences spanning 50 core items, 30 items across 5 unseen technical domains, and 20 hand-authored non-template naturalistic items, frozen prior to evaluation under a public SHA-256 commitment) into single-line ASCII strings. Three frozen, smaller open-weight LLMs from three distinct developers (\texttt{Qwen3.5-9B}, \texttt{Gemma-4-26B-A4B}, and \texttt{Ministral-3-8B}) learn the language cold from the rulebook alone and output canonical 16-slot JSON records graded deterministically in pure Python by 2-of-3 panel majority. We formulate \textbf{Repair-adjusted Compression Ratio (RCR, $\lambda=1.5$)} with per-fact English byte-span weighting and unclamped analytical chance correction, proving mathematically that dropping any fact, selectively abstaining, or guessing slot priors strictly lowers scores. Evaluating 15 frontier and open-weight models across 75 independent runs ($7{,}500$ item-runs), plus a blind expert reference spec, a 24B--35B secondary decoder panel rescore, and a $1{,}000$-character spec-cap ablation, we uncover four striking findings: (i) top model \texttt{gemini-4-neon} matches our blind expert reference in Byte-RCR ($1.481$ vs.\ $1.481$), yet lags sharply in lossless full recovery ($60.4\%$ vs.\ $92.0\%$); (ii) a pervasive \textbf{BPE Symbol Tax} ($1.49\times$--$1.61\times$ mean token-to-byte inflation) causes 13 of 15 models to score \emph{below} plain English in decoder-native BPE Token-RCR; (iii) Anthropic exhibits \emph{inverse scaling} on 8B--9B decoders (\texttt{Haiku 5.5} $1.309 >$ \texttt{Sonnet 5.5} $1.219 >$ \texttt{Opus 5.5} $1.195$) that reverses completely on 24B--35B decoders (\texttt{Opus} surges $+0.195$ to $1.390$, doubling full recovery from $36.8\%$ to $73.6\%$)---a measurable LLM \emph{curse of knowledge}; and (iv) symmetric 3-lab \textbf{Leave-Own-Family-Out (LOFO)} audits confirm zero systematic own-family bias. Code, normalizers, tests, and pre-run commitments are publicly auditable, while active private test pools remain strictly held out.
+\end{abstract}
+
+\input{sections/01_intro}
+\input{sections/02_related_work}
+\input{sections/03_methodology}
+\input{sections/04_experiments}
+\input{sections/05_analysis}
+\input{sections/06_limitations_ethics}
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\clearpage
+\appendix
+\input{sections/appendix}
+
+\end{document}

@@ -1,4 +1,4 @@
-"""End-to-end integration tests: CLI dry-run, 5 independent runs, surgical Call 3 repair, rescore, and privacy."""
+"""End-to-end integration tests: CLI dry-run, 5 independent runs, custom spec eval, spec-lift-all-runs, rescore, and privacy."""
 
 from __future__ import annotations
 
@@ -9,6 +9,7 @@ from pathlib import Path
 
 from ai_language_bench.cli import main as cli_main
 from ai_language_bench.config import DEFAULT_DECODERS, WorkspacePaths
+from ai_language_bench.prompts import THREE_LINE_SHORTHAND_SPEC
 from ai_language_bench.runner import (
     MockLLMClient,
     evaluate_model,
@@ -32,8 +33,11 @@ class TestEndToEndHarness(unittest.TestCase):
             # 2. validate --mock
             self.assertEqual(cli_main(["--root", str(root), "validate", "--mock"]), 0)
 
-            # 3. baselines --mock
+            # 3. baselines --mock (verifies boilerplate_stripped is wired in!)
             self.assertEqual(cli_main(["--root", str(root), "baselines", "--mock"]), 0)
+            base_data = json.loads((paths.results_dir / "baselines.json").read_text(encoding="utf-8"))
+            self.assertIn("boilerplate_stripped", base_data["live_baselines"])
+            self.assertGreater(base_data["live_baselines"]["boilerplate_stripped"]["rcr"], 1.0)
 
             # 4. run --runs 5 --mock
             self.assertEqual(
@@ -56,8 +60,6 @@ class TestEndToEndHarness(unittest.TestCase):
             summary_before = json.loads((paths.results_dir / "anthropic__mock-frontier.json").read_text(encoding="utf-8"))
             self.assertEqual(cli_main(["--root", str(root), "rescore", "--model", "anthropic/mock-frontier", "--mock"]), 0)
             summary_after = json.loads((paths.results_dir / "anthropic__mock-frontier.json").read_text(encoding="utf-8"))
-            # Note: mock client re-instantiated by CLI doesn't know previous random code strings unless seeded;
-            # test exact rescore parity with shared MockLLMClient below!
             self.assertEqual(summary_after["runs"], 5)
             self.assertGreater(summary_before["metrics"]["rcr_mean"], 1.5)
             self.assertGreater(summary_before["metrics"]["spec_lift"], 0.2)
@@ -80,6 +82,63 @@ class TestEndToEndHarness(unittest.TestCase):
             combined = "\n".join(public_blobs)
             for it in test_items:
                 self.assertNotIn(it["sentence"], combined)
+
+    def test_v1_generate_spec_lift_all_runs_and_eval_spec_cli(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            # Generate v1.0.0 dataset with naturalistic holdout + anchor_ids
+            rc = cli_main([
+                "--root", str(root), "--version", "1.0.0",
+                "generate", "--test-count", "30", "--dev-count", "8",
+                "--hidden-count", "10", "--naturalistic-count", "5", "--anchor-count", "10",
+            ])
+            self.assertEqual(rc, 0)
+            paths = WorkspacePaths(root=root, version="1.0.0")
+            commit = json.loads(paths.commitment_path.read_text(encoding="utf-8"))
+            self.assertEqual(commit["anchor_count"], 10)
+            self.assertEqual(commit["strata_counts"]["naturalistic"], 5)
+
+            # Run 3 runs with --spec-lift-all-runs (and v1.0.0 also defaults to all runs)
+            rc = cli_main([
+                "--root", str(root), "--version", "1.0.0",
+                "run", "--model", "mistralai/mock-mistral", "--runs", "3", "--spec-lift-all-runs", "--mock",
+            ])
+            self.assertEqual(rc, 0)
+            res = json.loads((paths.results_dir / "mistralai__mock-mistral.json").read_text(encoding="utf-8"))
+            self.assertEqual(res["spec_lift_runs"], 3)
+            self.assertEqual(len(res["per_run_spec_lift"]), 3)
+            self.assertIsNotNone(res["metrics"]["lofo_rcr"])  # mistralai -> mistral matches ministral decoder!
+            self.assertIn("naturalistic_rcr", res["metrics"])
+
+            # Mode A eval-spec: pre-encoded messages JSONL + custom spec file (zero encoder LLM calls)
+            _, test_items = load_datasets(paths)
+            spec_file = root / "human_expert.txt"
+            spec_file.write_text(THREE_LINE_SHORTHAND_SPEC, encoding="utf-8")
+            msgs_file = root / "human_msgs.jsonl"
+            msgs_file.write_text(
+                "\n".join(json.dumps({"id": it["id"], "message": it["sentence"]}) for it in test_items) + "\n",
+                encoding="utf-8",
+            )
+            rc = cli_main([
+                "--root", str(root), "--version", "1.0.0",
+                "eval-spec", "--spec-file", str(spec_file), "--messages-file", str(msgs_file),
+                "--label", "human/expert-v1", "--mock",
+            ])
+            self.assertEqual(rc, 0)
+            h_res = json.loads((paths.results_dir / "human__expert-v1.json").read_text(encoding="utf-8"))
+            self.assertEqual(h_res["model_id"], "human/expert-v1")
+            self.assertAlmostEqual(h_res["metrics"]["rcr_mean"], 1.0, places=4)
+            self.assertEqual(h_res["model_usage"]["cost_usd"], 0.0)
+
+            # Mode B eval-spec: custom spec file with encoder model (--mock)
+            rc = cli_main([
+                "--root", str(root), "--version", "1.0.0",
+                "eval-spec", "--spec-file", str(spec_file), "--label", "human/encoded-v1", "--runs", "2", "--mock",
+            ])
+            self.assertEqual(rc, 0)
+            he_res = json.loads((paths.results_dir / "human__encoded-v1.json").read_text(encoding="utf-8"))
+            self.assertEqual(he_res["runs"], 2)
+            self.assertEqual(he_res["spec_lift_runs"], 2)
 
     def test_surgical_call3_repair_and_exact_rescore_parity(self) -> None:
         with tempfile.TemporaryDirectory() as td:

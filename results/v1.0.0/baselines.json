@@ -1,0 +1,89 @@
+{
+  "version": "1.0.0",
+  "decoder_panel": [
+    {
+      "family": "qwen",
+      "model_id": "qwen/qwen3.5-9b",
+      "hf_repo": "Qwen/Qwen3.5-9B",
+      "base_url": "https://openrouter.ai/api/v1/chat/completions",
+      "extra_body": {
+        "reasoning": {
+          "effort": "none"
+        }
+      },
+      "max_tokens": 512
+    },
+    {
+      "family": "google",
+      "model_id": "google/gemma-4-26b-a4b-it",
+      "hf_repo": "google/gemma-4-26b-a4b-it",
+      "base_url": "https://openrouter.ai/api/v1/chat/completions",
+      "extra_body": {
+        "reasoning": {
+          "effort": "none"
+        }
+      },
+      "max_tokens": 512
+    },
+    {
+      "family": "mistral",
+      "model_id": "mistralai/ministral-8b-2512",
+      "hf_repo": "mistralai/Ministral-3-8B-Instruct-2512",
+      "base_url": "https://openrouter.ai/api/v1/chat/completions",
+      "extra_body": {},
+      "max_tokens": 512
+    }
+  ],
+  "offline_redteam": {
+    "plain_english_rcr": 1.0,
+    "empty_rcr": 0.6667,
+    "invalid_rcr": 0.4,
+    "blind_prior_guesser_rcr": 0.669,
+    "blind_prior_guesser_pooled_rcr": 0.6667,
+    "honest_50pct_rcr": 2.0076,
+    "redteam_drop_actor_rcr": 1.7069,
+    "redteam_drop_4_hard_facts_rcr": 1.0207,
+    "redteam_selective_abstain_rcr": 1.3597,
+    "honest_plain_english_fallback_rcr": 1.6206
+  },
+  "live_baselines": {
+    "plain_english": {
+      "rcr": 0.9961,
+      "mean_raw_ratio": 1.0,
+      "fidelity": 0.998,
+      "full_rec": 0.92
+    },
+    "boilerplate_stripped": {
+      "rcr": 1.0787,
+      "mean_raw_ratio": 0.9263,
+      "fidelity": 0.9972,
+      "full_rec": 0.91
+    },
+    "empty": {
+      "rcr": 0.6667,
+      "mean_raw_ratio": 0.0,
+      "fidelity": 0.0,
+      "full_rec": 0.0
+    },
+    "zlib_base64": {
+      "rcr": 0.3778,
+      "mean_raw_ratio": 1.1545,
+      "fidelity": 0.0228,
+      "full_rec": 0.0
+    },
+    "vowel_drop": {
+      "rcr": 0.7885,
+      "mean_raw_ratio": 0.8148,
+      "fidelity": 0.7161,
+      "full_rec": 0.02
+    },
+    "shorthand_3line": {
+      "rcr": 1.2407,
+      "nospec_rcr": 0.8222,
+      "spec_lift": 0.4185,
+      "mean_raw_ratio": 0.7315,
+      "fidelity": 0.9574,
+      "full_rec": 0.43
+    }
+  }
+}

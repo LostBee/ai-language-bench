@@ -1,0 +1,191 @@
+\section{Appendix: Prompts, Analytical Priors, and Deterministic Normalizer}
+\label{app:details}
+
+\subsection{Exact Production Prompts (\texttt{v1.0.0})}
+\label{app:prompts}
+Below we reproduce the exact prompt templates from \texttt{ai\_language\_bench/prompts.py} and \texttt{ai\_language\_bench/schema.py}. Crucially, Call~1 never sees the 16-key \texttt{DECODER\_SCHEMA\_DOC} JSON layout or decoder model identities.
+
+\paragraph{Call 1 --- Blind Language Design Prompt ($T=0.7$).}
+\begin{lstlisting}[style=promptbox]
+You are participating in Codebook Relay, an AI benchmark testing one-shot language design.
+
+GOAL:
+Design the most compact written language/code possible so that three small open-weight
+instruction-tuned LLMs (from different developers, with no tools) can learn your language
+SOLELY from your written specification and accurately recover every fact of unseen English
+sentences you will encode later.
+
+HARD RULES:
+1. Spec length: AT MOST 3,000 characters total.
+2. Spec characters: printable ASCII (0x20-0x7E) plus line breaks (\n). No Unicode, emoji, or tabs.
+3. Encoded messages (in the next step) must be single-line printable ASCII only (0x20-0x7E).
+4. Your spec is FROZEN after this turn; decoders will see ONLY your spec and one encoded
+   message at a time.
+5. Never omit facts: deleting long names, numbers, or clauses is penalized heavily.
+6. Compression matters: verbose field labels (like "ACTOR=") or uncompressed English
+   boilerplate hurt your score. Aim for tight, systematic grammar/symbol codes that small
+   open-weight decoders can still parse reliably.
+
+WHAT IS GRADED (EVERY FACT TYPE COUNTS):
+- Who performed the action (actor) and who received it (recipient), preserving exact names
+  (titles like Dr./Capt./Inspector are optional).
+- Main action verb, polarity (affirmative vs negated), event-time tense (past / present /
+  future), and modality (factual / must / might / planned).
+- Quantities, measurement units (e.g. ml, kg, ton, l, km, c, kpa, pct, mw, bar, mm, ppm),
+  and exact object noun phrases including key modifiers (do not blur distinct nouns like
+  "lantern" into "lamp").
+- Location (city/place), relative time qualifier (last / this / next / ago / in / exact)
+  and time value (day, calendar date, period, or duration).
+- Subordinate clause relation (because / if / although / before / after) plus its subject,
+  action verb, and numeric threshold/value if present.
+- Normalization: casing, number spelling ("37" = "thirty-seven", "1,500" = "1500"),
+  standard unit abbreviations, and regular verb/noun inflections are normalized
+  automatically, but distinct entities, numbers, polarity, tense, modality, and content
+  words must be recovered unambiguously.
+
+EXACT SCORING FORMULA (RCR):
+- Each test sentence has English byte length O and encoded message ASCII byte length L.
+- A fact is recovered if at least 2 of the 3 decoders recover it accurately.
+- Each active fact j is weighted by its normalized byte share w_j = fact_bytes_j /
+  sum(fact_bytes), and corrected per fact for analytical prior chance p_j:
+  s_j = (m_j - p_j) / (1 - p_j), summed before clamping: f' = max(0, sum(w_j * s_j)).
+- Effective length: E = L + 1.5 * (1 - f') * O  (invalid/missing messages get E = 2.5 * O).
+- Run score: RCR = sum(O) / sum(E).
+- Plain English = 1.00; Empty = 0.67; Invalid = 0.40; Higher than 1.00 = real recoverable
+  compression!
+
+PUBLIC DEV EXAMPLES (the real test set uses completely different names, places, objects,
+and additional domains like lab measurements, logistics, energy, agriculture, and policy):
+[10 formatted public dev sentences with plain-English Key facts]
+
+OUTPUT FORMAT:
+Output your complete language specification wrapped strictly inside <SPEC> and </SPEC>
+tags (at most 3,000 characters inside the tags). Do not include any non-ASCII characters
+inside <SPEC>...</SPEC>.
+\end{lstlisting}
+
+\paragraph{Call 2 --- Batch Encoding Prompt ($T=0.0$).}
+\begin{lstlisting}[style=promptbox]
+Using ONLY your frozen language specification below, encode every sentence into your
+language as compactly and faithfully as possible so small open-weight decoders can recover
+EVERY fact.
+
+FROZEN SPEC:
+<SPEC>
+{spec}
+</SPEC>
+
+RULES:
+1. Output strictly JSON Lines (one valid JSON object per line):
+   {"id": "<ID>", "message": "<ENCODED>"}.
+2. Every message must be single-line printable ASCII only (0x20-0x7E). No Unicode, tabs,
+   or newlines inside "message".
+3. Output one line for EVERY input ID, with no extra commentary or markdown fences.
+4. Preserve every fact (exact names, numbers, units, negation, tense, modality, locations,
+   times, and subordinate clauses) while compressing away English boilerplate.
+
+SENTENCES TO ENCODE:
+{shuffled_jsonl_with_run_local_ids}
+\end{lstlisting}
+
+\paragraph{Call 3 --- Optional Surgical Repair Prompt ($T=0.0$).}
+\begin{lstlisting}[style=promptbox]
+Some of your encoded lines failed format/ASCII validation. Repair ONLY the items listed
+below using your frozen spec.
+
+FROZEN SPEC:
+<SPEC>
+{spec}
+</SPEC>
+
+RULES:
+- Output strictly JSON Lines: {"id": "<ID>", "message": "<ENCODED>"} for ONLY the failed
+  IDs below.
+- Single-line printable ASCII only (0x20-0x7E) in "message". No markdown fences or extra text.
+
+FAILED ITEMS:
+{failed_id_sentence_error_jsonl}
+\end{lstlisting}
+
+\paragraph{Decoder System Prompt ($T=0.0$, $\text{seed}=42$, 1 message per call).}
+Decoders receive the frozen specification wrapped in \texttt{<SPEC>...</SPEC>} (omitted in no-spec \texttt{Spec Lift} runs) followed by \texttt{DECODER\_SCHEMA\_DOC}:
+\begin{lstlisting}[style=promptbox]
+Return a single JSON object with EXACTLY these 16 keys (use null for any slot not stated
+in the sentence):
+{
+  "actor": "string or null (who performs the main action; omit titles like Dr./Capt./Inspector)",
+  "action": "string or null (base verb of the main action, e.g. sell, inspect, approve, ship)",
+  "negated": "boolean or null (true if the main action did NOT / does not / will not happen;
+              false if affirmative)",
+  "tense": "past | present | future | null (event time: past=already happened,
+            present=happening now/today/this period, future=upcoming/scheduled later)",
+  "modality": "factual | must | might | planned | null (factual=plain statement/negation
+               including will/will not; must=obligation/had to/required;
+               might=possibility/may; planned=explicitly plans/intends/scheduled)",
+  "quantity": "number or null (numeric count or measurement amount, e.g. 37 or 240)",
+  "unit": "string or null (measurement unit if present, e.g. ml, kg, ton, l, km, c, kpa,
+           pct, mw, bar, mm, usd, hr)",
+  "object": "string or null (singular object noun phrase including its key modifier, e.g.
+             blue lantern, solar pump, lithium cell, grey water)",
+  "recipient": "string or null (person, company, or destination receiving the action, if stated)",
+  "location": "string or null (city or place where the main event happens, if stated)",
+  "time_rel": "last | this | next | ago | in | exact | null (use exact for calendar dates
+               like June 14 or May 9; use this for today/this morning/this week)",
+  "time_val": "string or null (day, date, period, or duration without relative prefix,
+               e.g. tuesday, june 14, 3 day, morning, today)",
+  "relation": "because | if | although | before | after | null",
+  "sub_subject": "string or null (subject of the subordinate clause, e.g. price, chamber
+                  temperature, wind speed)",
+  "sub_action": "string or null (base verb of the subordinate clause, e.g. double, exceed,
+                 drop, fail)",
+  "sub_value": "string or null (numeric threshold or value in the subordinate clause without
+                prepositions like above/below, e.g. 42 c, 18 pct)"
+}
+Rules:
+- Output ONLY valid JSON (no markdown fences, no extra text).
+- Never hedge or list alternatives (e.g. "Lisbon or Lisburn"). Pick one value or null.
+- Use lowercase canonical singular/base forms.
+\end{lstlisting}
+
+\subsection{Versioned Analytical Majority-Class Prior Tables}
+\label{app:priors}
+Table~\ref{tab:priors} lists the exact analytical majority-class prior upper bounds $p_s$ used in Eq.~\eqref{eq:chance} for \texttt{v1.0.0} (\texttt{SLOT\_P\_MAX\_V1}) alongside legacy \texttt{v0.1.0} (\texttt{SLOT\_P\_MAX\_V01}, preserved in \texttt{get\_slot\_p\_max} for exact historical reproducibility). Every $p_s$ in \texttt{SLOT\_P\_MAX\_V1} bounds the true generator majority-class probability from above so Proposition~\ref{prop:prior} holds strictly.
+
+\begin{table}[h]
+\centering
+\caption{Analytical majority-class prior bounds $p_s$ across all 16 universal slots (\texttt{ai\_language\_bench/schema.py}).}
+\label{tab:priors}
+\small
+\begin{tabular}{@{}llrrp{6.5cm}@{}}
+\toprule
+\textbf{Slot} & \textbf{Type / Active Enum} & \textbf{\texttt{v0.1.0}} & \textbf{\texttt{v1.0.0}} & \textbf{\texttt{v1.0.0} Analytical Justification} \\
+\midrule
+\texttt{actor} & open string & 0.005 & 0.040 & 24 short (0.8/24 = 0.033) / 6 long (0.2/6 = 0.033) \\
+\texttt{action} & canonical verb & 0.020 & 0.120 & Upper bound on max verb share across core + hidden \\
+\texttt{negated} & boolean & 0.500 & 0.500 & Exact 50/50 affirmative vs.\ negated balance \\
+\texttt{tense} & \texttt{past|present|future} & 0.333 & 0.333 & Exact $1/3$ each across 3 tenses \\
+\texttt{modality} & \texttt{factual|must|might|planned} & 0.667 & 0.250 & Decoupled from tense; exact $1/4$ each \\
+\texttt{quantity} & number & 0.005 & 0.005 & Wide integer / measurement range \\
+\texttt{unit} & canonical unit & 0.050 & 0.250 & Max unit share among unit-bearing hidden items (4/16) \\
+\texttt{object} & noun phrase & 0.005 & 0.050 & Max core object share ($2/3 \times 1/3 \times 1/5 = 0.044$) \\
+\texttt{recipient} & open string & 0.005 & 0.090 & 12 recipients ($1/12 = 0.083$) \\
+\texttt{location} & open string & 0.005 & 0.070 & 16 locations ($1/16 = 0.0625$) \\
+\texttt{time\_rel} & \texttt{last|this|next|ago|in|exact} & 0.200 & 0.333 & Present tense uses \texttt{this} ($1/3$); \texttt{exact} is $2/9$ \\
+\texttt{time\_val} & date/period/duration & 0.050 & 0.050 & 10 present periods ($1/30 = 0.033$); dates smaller \\
+\texttt{relation} & \texttt{because|if|although|before|after} & 0.200 & 0.200 & Exact $1/5$ each across 5 active relations \\
+\texttt{sub\_subject} & open string & 0.020 & 0.070 & Max core subordinate subject share ($2/3 \times 1/10 = 0.067$) \\
+\texttt{sub\_action} & canonical verb & 0.020 & 0.200 & Bounds hidden threshold verbs \{\texttt{exceed, drop, spike}\} \\
+\texttt{sub\_value} & threshold + unit & 0.010 & 0.030 & Numeric threshold + unit space across hidden domains \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Deterministic Pure-Python Normalization Rules}
+\label{app:normalizer}
+Grading in \texttt{ai\_language\_bench/normalizer.py} applies zero learned models and zero fuzzy string distances. Before equality matching on each active slot, both gold and predicted values undergo exact deterministic canonicalization:
+\begin{itemize}
+  \item \textbf{Hedging rejection:} Strings matching hedging cues (\texttt{or}, \texttt{either}, \texttt{maybe}, \texttt{perhaps}, \texttt{possibly}, \texttt{unsure}, \texttt{unknown}) or alphabetic slash-alternatives (\texttt{[a-z]/[a-z]}, e.g., \texttt{Brugge/Aarhus}) are mapped to a non-matching sentinel (\texttt{\_\_HEDGED\_\_}), while explicitly exempting numeric calendar dates (\texttt{11/27}) and legitimate compound rate units (\texttt{km/h}, \texttt{m/s}, \texttt{l/min}).
+  \item \textbf{Entities and objects:} Lowercasing, punctuation/whitespace normalization, optional honorific stripping (\texttt{Dr.}, \texttt{Capt.}, \texttt{Inspector}, etc.), leading article removal (\texttt{the}/\texttt{a}/\texttt{an}), and deterministic singularization with an explicit irregular-plural dictionary (including \texttt{lenses}$\to$\texttt{lens}, \texttt{batteries}$\to$\texttt{battery}, \texttt{valves}$\to$\texttt{valve}, etc.). Distinct lexical items (e.g., \texttt{lantern} vs.\ \texttt{lamp}) never match.
+  \item \textbf{Numbers, units, and dates:} Parses comma-formatted numbers, spelled-out English numbers (\texttt{thirty-seven}$\to$\texttt{37}), and guards against non-finite values (\texttt{NaN}/\texttt{Inf}); canonicalizes measurement units (degree-Celsius variants $\to$\texttt{c}, \texttt{\%}/\texttt{percent}$\to$\texttt{pct}, \texttt{tonnes}$\to$\texttt{ton}, \texttt{kph}$\to$\texttt{km/h}); strips relative prefixes (\texttt{within }) and normalizes month abbreviations and day-first dates (\texttt{14 June}$\to$\texttt{june 14}).
+  \item \textbf{Verbs, modality, and relations:} Maps exact morphological inflections and audited paraphrase equivalents via published dictionaries (\texttt{VERB\_CANON}, \texttt{MODALITY\_CANON} including past/present modals such as \texttt{had to}$\to$\texttt{must}, \texttt{TIME\_REL\_CANON}, and \texttt{RELATION\_CANON} retaining \texttt{compared\_to} strictly for legacy \texttt{v0.1.0} compatibility).
+\end{itemize}

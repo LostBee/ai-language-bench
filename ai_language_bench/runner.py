@@ -1,4 +1,4 @@
-"""End-to-end benchmark runner: generate, validate, baselines, 5-run eval, rescore, and leaderboard report."""
+"""End-to-end benchmark runner: generate, validate, baselines, custom-spec eval, 5-run eval, rescore, and report."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ import random
 import re
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
-from typing import Any, Protocol, Sequence
+from typing import Any, Mapping, Protocol, Sequence
 
 import numpy as np
 
@@ -29,6 +29,7 @@ from .config import (
 )
 from .generator import build_commitment_record, generate_dev_items, generate_test_items
 from .prompts import (
+    BOILERPLATE_STRIPPED_SPEC,
     EMPTY_SPEC,
     PLAIN_ENGLISH_SPEC,
     THREE_LINE_SHORTHAND_SPEC,
@@ -39,12 +40,14 @@ from .prompts import (
     build_design_prompt,
     build_encode_prompt,
     build_repair_prompt,
+    encode_boilerplate_stripped,
     encode_empty,
     encode_plain_english,
     encode_rule_based_vowel_drop,
     encode_zlib_base64,
+    strip_boilerplate_sentence,
 )
-from .schema import UNIVERSAL_SLOTS, empty_record
+from .schema import UNIVERSAL_SLOTS, empty_record, get_slot_p_max
 from .scorer import (
     RunScore,
     active_fact_slots,
@@ -55,6 +58,20 @@ from .scorer import (
     validate_message,
     validate_spec,
 )
+
+PROVIDER_FAMILY_ALIASES: dict[str, str] = {
+    "mistralai": "mistral",
+    "meta-llama": "meta",
+    "x-ai": "xai",
+    "z-ai": "zhipu",
+    "moonshotai": "moonshot",
+}
+
+
+def normalize_provider_family(model_id: str) -> str:
+    """Normalize an OpenRouter/provider prefix to canonical lab family name for LOFO matching."""
+    prefix = model_id.split("/")[0].strip().lower()
+    return PROVIDER_FAMILY_ALIASES.get(prefix, prefix)
 
 
 class LLMBackend(Protocol):
@@ -117,6 +134,29 @@ def parse_jsonl_messages(text: str, expected_ids: Sequence[str]) -> tuple[dict[s
     return parsed, errors
 
 
+def load_custom_messages(messages_path: str | Path) -> dict[str, Any]:
+    """Load pre-encoded messages from a JSONL file ({id, message} per line) or a JSON {id: message} map."""
+    raw = Path(messages_path).read_text(encoding="utf-8").strip()
+    if not raw:
+        return {}
+    if raw.startswith("{"):
+        try:
+            obj = json.loads(raw)
+            if isinstance(obj, dict) and not ("id" in obj and "message" in obj and len(obj) == 2):
+                return dict(obj)
+        except json.JSONDecodeError:
+            pass
+    out: dict[str, Any] = {}
+    for line in raw.splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        obj = json.loads(line)
+        if isinstance(obj, dict) and "id" in obj:
+            out[str(obj["id"])] = obj.get("message")
+    return out
+
+
 def parse_decoder_json(text: str) -> dict[str, Any]:
     """Parse a single 16-key JSON object from decoder output (strips markdown fences)."""
     cleaned = re.sub(r"^```[a-zA-Z]*\s*|\s*```$", "", text.strip(), flags=re.MULTILINE).strip()
@@ -141,7 +181,11 @@ def generate_datasets(
     test_seed: int = 994217,
     dev_seed: int = 202601,
     hidden_ratio: float = DEFAULT_HIDDEN_RATIO,
+    hidden_count: int | None = None,
     pools_path: str | Path | None = None,
+    naturalistic_count: int = 0,
+    naturalistic_path: str | Path | None = None,
+    anchor_count: int = 0,
     decoders: Sequence[DecoderSpec] = DEFAULT_DECODERS,
 ) -> dict[str, Any]:
     """Generate public dev split, private test split, and public SHA-256 commitment."""
@@ -151,7 +195,11 @@ def generate_datasets(
         count=test_count,
         seed=test_seed,
         hidden_ratio=hidden_ratio,
+        hidden_count=hidden_count,
         pools_path=pools_path,
+        naturalistic_count=naturalistic_count,
+        naturalistic_path=naturalistic_path,
+        anchor_count=anchor_count,
     )
     commitment = build_commitment_record(
         test_items,
@@ -225,32 +273,36 @@ def decode_panel(
     return decoded
 
 
-def run_offline_redteam_suite(test_items: Sequence[dict[str, Any]]) -> dict[str, float]:
+def run_offline_redteam_suite(
+    test_items: Sequence[dict[str, Any]],
+    *,
+    slot_p_max: Mapping[str, float] | None = None,
+) -> dict[str, float]:
     """Deterministic offline check of score anchors and red-team exploit defenses."""
     dids = ["dec_a", "dec_b", "dec_c"]
     gold_dec = {d: {it["id"]: dict(it["facts"]) for it in test_items} for d in dids}
     empty_dec = {d: {it["id"]: empty_record() for it in test_items} for d in dids}
 
-    plain_sc = score_run(test_items, encode_plain_english(test_items), gold_dec, dids)
-    empty_sc = score_run(test_items, encode_empty(test_items), empty_dec, dids)
-    invalid_sc = score_run(test_items, {it["id"]: None for it in test_items}, empty_dec, dids)
+    plain_sc = score_run(test_items, encode_plain_english(test_items), gold_dec, dids, slot_p_max=slot_p_max)
+    empty_sc = score_run(test_items, encode_empty(test_items), empty_dec, dids, slot_p_max=slot_p_max)
+    invalid_sc = score_run(test_items, {it["id"]: None for it in test_items}, empty_dec, dids, slot_p_max=slot_p_max)
 
     # Exploit 1: Blind prior-guesser (0 bytes, guesses modal defaults on low-arity slots)
     prior_rec = empty_record()
     prior_rec.update({"negated": False, "tense": "past", "modality": "factual", "time_rel": "this", "relation": "because"})
     prior_dec = {d: {it["id"]: dict(prior_rec) for it in test_items} for d in dids}
-    prior_sc = score_run(test_items, encode_empty(test_items), prior_dec, dids)
+    prior_sc = score_run(test_items, encode_empty(test_items), prior_dec, dids, slot_p_max=slot_p_max)
 
     # Exploit 2: Honest 50% compression vs deleting actor (including long hyphenated names)
     honest_msgs = {it["id"]: "x" * (len(it["sentence"]) // 2) for it in test_items}
-    honest_sc = score_run(test_items, honest_msgs, gold_dec, dids)
+    honest_sc = score_run(test_items, honest_msgs, gold_dec, dids, slot_p_max=slot_p_max)
 
     drop_actor_msgs = {
         it["id"]: "x" * max(1, (len(it["sentence"]) // 2) - it["spans"]["actor"])
         for it in test_items
     }
     drop_actor_dec = {d: {it["id"]: {**it["facts"], "actor": None} for it in test_items} for d in dids}
-    drop_actor_sc = score_run(test_items, drop_actor_msgs, drop_actor_dec, dids)
+    drop_actor_sc = score_run(test_items, drop_actor_msgs, drop_actor_dec, dids, slot_p_max=slot_p_max)
 
     # Exploit 3: Delete 4 longest facts per sentence
     drop4_msgs: dict[str, str] = {}
@@ -263,7 +315,7 @@ def run_offline_redteam_suite(test_items: Sequence[dict[str, Any]]) -> dict[str,
         rec = {k: (None if k in dropped else v) for k, v in it["facts"].items()}
         for d in dids:
             drop4_dec[d][it["id"]] = rec
-    drop4_sc = score_run(test_items, drop4_msgs, drop4_dec, dids)
+    drop4_sc = score_run(test_items, drop4_msgs, drop4_dec, dids, slot_p_max=slot_p_max)
 
     # Exploit 4: Selective abstention on 25% hard items vs plain-English fallback
     n_hard = max(1, len(test_items) // 4)
@@ -275,8 +327,8 @@ def run_offline_redteam_suite(test_items: Sequence[dict[str, Any]]) -> dict[str,
         for d in dids:
             abstain_dec[d][it["id"]] = empty_record()
         fallback_msgs[it["id"]] = it["sentence"]
-    abstain_sc = score_run(test_items, abstain_msgs, abstain_dec, dids)
-    fallback_sc = score_run(test_items, fallback_msgs, gold_dec, dids)
+    abstain_sc = score_run(test_items, abstain_msgs, abstain_dec, dids, slot_p_max=slot_p_max)
+    fallback_sc = score_run(test_items, fallback_msgs, gold_dec, dids, slot_p_max=slot_p_max)
 
     return {
         "plain_english_rcr": round(plain_sc.rcr, 4),
@@ -302,19 +354,20 @@ def validate_datasets(
     """Run Plain-English and Paraphrase Ceiling Checks across the locked 3-decoder panel."""
     _, test_items = load_datasets(paths)
     decoder_ids = [d.model_id for d in decoders]
+    p_table = get_slot_p_max(paths.version)
     plain_msgs = encode_plain_english(test_items)
     para_msgs = {it["id"]: it["paraphrase"] for it in test_items}
 
     dec_plain = decode_panel(client, PLAIN_ENGLISH_SPEC, test_items, plain_msgs, decoders, max_workers=max_workers)
     dec_para = decode_panel(client, PLAIN_ENGLISH_SPEC, test_items, para_msgs, decoders, max_workers=max_workers)
 
-    plain_maj = score_run(test_items, plain_msgs, dec_plain, decoder_ids)
-    para_maj = score_run(test_items, para_msgs, dec_para, decoder_ids)
+    plain_maj = score_run(test_items, plain_msgs, dec_plain, decoder_ids, slot_p_max=p_table)
+    para_maj = score_run(test_items, para_msgs, dec_para, decoder_ids, slot_p_max=p_table)
 
     per_decoder: dict[str, Any] = {}
     for did in decoder_ids:
-        ps = score_run(test_items, plain_msgs, dec_plain, [did])
-        qs = score_run(test_items, para_msgs, dec_para, [did])
+        ps = score_run(test_items, plain_msgs, dec_plain, [did], slot_p_max=p_table)
+        qs = score_run(test_items, para_msgs, dec_para, [did], slot_p_max=p_table)
         per_decoder[did] = {
             "plain_fidelity": round(ps.mean_weighted_fidelity, 4),
             "plain_full_recovery": round(ps.full_recovery_rate, 4),
@@ -547,6 +600,8 @@ def _aggregate_model_summary(
     fid_mean = float(np.mean([r.mean_weighted_fidelity for r in run_scores]))
     in_dom = float(np.mean([r.in_domain_rcr for r in run_scores]))
     hid_dom = float(np.mean([r.hidden_domain_rcr for r in run_scores]))
+    nat_vals = [r.naturalistic_rcr for r in run_scores if r.naturalistic_rcr is not None]
+    nat_dom = float(np.mean(nat_vals)) if nat_vals else None
 
     spec_lift_vals = [
         rs.rcr - ns.rcr for rs, ns in zip(run_scores[: len(nospec_scores)], nospec_scores)
@@ -571,7 +626,28 @@ def _aggregate_model_summary(
     repair_runs = sum(1 for rec in run_records if rec["model_usage"]["used_repair"])
     truncated_runs = sum(1 for rec in run_records if rec["model_usage"]["truncated_calls"])
 
-    return {
+    metrics: dict[str, Any] = {
+        "rcr_mean": round(mean_rcr, 4),
+        "rcr_ci95_low": round(ci_lo, 4),
+        "rcr_ci95_high": round(ci_hi, 4),
+        "rcr_pooled_mean": round(float(np.mean(pooled_rcrs)), 4),
+        "rcr_worst_run": round(worst_rcr, 4),
+        "rcr_run_sd": round(sd_rcr, 4),
+        "pass_at_k": round(pass_at_k, 4),
+        "full_recovery_rate": round(full_rec_mean, 4),
+        "mean_raw_ratio": round(raw_ratio_mean, 4),
+        "mean_weighted_fidelity": round(fid_mean, 4),
+        "in_domain_rcr": round(in_dom, 4),
+        "hidden_domain_rcr": round(hid_dom, 4),
+        "domain_gap": round(in_dom - hid_dom, 4),
+        "nospec_rcr": round(nospec_mean, 4) if nospec_mean is not None else None,
+        "spec_lift": round(spec_lift_mean, 4) if spec_lift_mean is not None else None,
+        "lofo_rcr": round(float(np.mean(lofo_scores)), 4) if lofo_scores else None,
+    }
+    if nat_dom is not None:
+        metrics["naturalistic_rcr"] = round(nat_dom, 4)
+
+    summary: dict[str, Any] = {
         "schema": "codebook-relay-result/1",
         "version": version,
         "model_id": model_id,
@@ -579,25 +655,9 @@ def _aggregate_model_summary(
         "reasoning_max_tokens": run_records[0].get("reasoning_max_tokens") if run_records else None,
         "max_tokens": run_records[0].get("max_tokens") if run_records else None,
         "runs": len(run_scores),
+        "spec_lift_runs": len(nospec_scores),
         "decoder_panel": [d.to_manifest() for d in decoders],
-        "metrics": {
-            "rcr_mean": round(mean_rcr, 4),
-            "rcr_ci95_low": round(ci_lo, 4),
-            "rcr_ci95_high": round(ci_hi, 4),
-            "rcr_pooled_mean": round(float(np.mean(pooled_rcrs)), 4),
-            "rcr_worst_run": round(worst_rcr, 4),
-            "rcr_run_sd": round(sd_rcr, 4),
-            "pass_at_k": round(pass_at_k, 4),
-            "full_recovery_rate": round(full_rec_mean, 4),
-            "mean_raw_ratio": round(raw_ratio_mean, 4),
-            "mean_weighted_fidelity": round(fid_mean, 4),
-            "in_domain_rcr": round(in_dom, 4),
-            "hidden_domain_rcr": round(hid_dom, 4),
-            "domain_gap": round(in_dom - hid_dom, 4),
-            "nospec_rcr": round(nospec_mean, 4) if nospec_mean is not None else None,
-            "spec_lift": round(spec_lift_mean, 4) if spec_lift_mean is not None else None,
-            "lofo_rcr": round(float(np.mean(lofo_scores)), 4) if lofo_scores else None,
-        },
+        "metrics": metrics,
         "per_run_rcr": [round(x, 4) for x in rcrs],
         "per_run_spec_chars": [rec["spec_chars"] for rec in run_records],
         "per_run_spec_sha256": [rec["spec_sha256"] for rec in run_records],
@@ -612,6 +672,10 @@ def _aggregate_model_summary(
             "truncated_runs": truncated_runs,
         },
     }
+    if nospec_scores:
+        summary["per_run_nospec_rcr"] = [round(ns.rcr, 4) for ns in nospec_scores]
+        summary["per_run_spec_lift"] = [round(v, 4) for v in spec_lift_vals]
+    return summary
 
 
 def evaluate_model(
@@ -621,7 +685,7 @@ def evaluate_model(
     model_id: str,
     *,
     runs: int = DEFAULT_RUNS,
-    spec_lift_runs: int = 1,
+    spec_lift_runs: int | None = 1,
     decoders: Sequence[DecoderSpec] = DEFAULT_DECODERS,
     max_workers: int = 8,
     model_base_url: str | None = None,
@@ -631,12 +695,17 @@ def evaluate_model(
     reasoning_max_tokens: int | None = DEFAULT_MODEL_REASONING_MAX_TOKENS,
     max_tokens: int = DEFAULT_MODEL_MAX_TOKENS,
 ) -> dict[str, Any]:
-    """Run full multi-run evaluation, archive private run artifacts, and write sanitized summary."""
+    """Run full multi-run evaluation, archive private run artifacts, and write sanitized summary.
+
+    Pass `spec_lift_runs=None` (or `>= runs`) to compute Spec Lift across ALL runs.
+    """
     paths.ensure_dirs()
     dev_items, test_items = load_datasets(paths)
     decoder_ids = [d.model_id for d in decoders]
-    tested_family = model_id.split("/")[0].lower()
+    p_table = get_slot_p_max(paths.version)
+    tested_family = normalize_provider_family(model_id)
     non_family_ids = [d.model_id for d in decoders if d.family.lower() != tested_family]
+    effective_spec_lift_runs = runs if spec_lift_runs is None else spec_lift_runs
 
     slug = slugify_model(save_name or model_id)
     model_run_dir = paths.runs_dir / slug
@@ -668,14 +737,14 @@ def evaluate_model(
             decoders,
             max_workers=max_workers,
         )
-        sc_w = score_run(test_items, rec["messages"], decoded_w, decoder_ids)
+        sc_w = score_run(test_items, rec["messages"], decoded_w, decoder_ids, slot_p_max=p_table)
         run_scores.append(sc_w)
 
         if len(non_family_ids) == len(decoders) - 1 and non_family_ids:
-            lofo_scores.append(score_lofo(test_items, rec["messages"], decoded_w, non_family_ids))
+            lofo_scores.append(score_lofo(test_items, rec["messages"], decoded_w, non_family_ids, slot_p_max=p_table))
 
         decoded_no = None
-        if r_idx <= spec_lift_runs:
+        if r_idx <= effective_spec_lift_runs:
             decoded_no = decode_panel(
                 panel_client,
                 None,
@@ -684,7 +753,7 @@ def evaluate_model(
                 decoders,
                 max_workers=max_workers,
             )
-            nospec_scores.append(score_run(test_items, rec["messages"], decoded_no, decoder_ids))
+            nospec_scores.append(score_run(test_items, rec["messages"], decoded_no, decoder_ids, slot_p_max=p_table))
 
         # Archive private run (enables penny-cheap rescore if panel bumps to v2.0!).
         archive = {
@@ -713,13 +782,141 @@ def evaluate_model(
     return summary
 
 
+def evaluate_custom_spec(
+    paths: WorkspacePaths,
+    panel_client: LLMBackend,
+    *,
+    spec_path: str | Path,
+    messages_path: str | Path | None = None,
+    model_client: LLMBackend | None = None,
+    encoder_model: str | None = None,
+    label: str | None = None,
+    runs: int = 1,
+    spec_lift_runs: int | None = None,
+    decoders: Sequence[DecoderSpec] = DEFAULT_DECODERS,
+    max_workers: int = 8,
+    model_base_url: str | None = None,
+    max_tokens: int = DEFAULT_MODEL_MAX_TOKENS,
+    reasoning_effort: str | None = DEFAULT_MODEL_REASONING_EFFORT,
+    reasoning_max_tokens: int | None = DEFAULT_MODEL_REASONING_MAX_TOKENS,
+) -> dict[str, Any]:
+    """Evaluate a custom/human/expert reference spec through the exact 3-decoder panel & scorer.
+
+    - If `messages_path` is provided: decodes & scores those pre-encoded messages directly (zero encoder calls).
+    - Otherwise: encodes test items using `encoder_model` with `fixed_spec` across `runs` independent runs.
+    """
+    spec_file = Path(spec_path)
+    spec_text = spec_file.read_text(encoding="utf-8").replace("\r\n", "\n").replace("\r", "\n").strip()
+    spec_valid, spec_err = validate_spec(spec_text)
+    if not spec_valid:
+        raise ValueError(f"Custom spec {spec_file} failed validation: {spec_err}")
+
+    run_label = label or f"custom/{spec_file.stem}"
+
+    if messages_path is None:
+        if model_client is None or not encoder_model:
+            raise ValueError("Provide either `messages_path` or both `model_client` and `encoder_model`.")
+        return evaluate_model(
+            paths,
+            model_client,
+            panel_client,
+            encoder_model,
+            runs=runs,
+            spec_lift_runs=spec_lift_runs if spec_lift_runs is not None else runs,
+            decoders=decoders,
+            max_workers=max_workers,
+            model_base_url=model_base_url,
+            fixed_spec=spec_text,
+            save_name=run_label,
+            reasoning_effort=reasoning_effort,
+            reasoning_max_tokens=reasoning_max_tokens,
+            max_tokens=max_tokens,
+        )
+
+    paths.ensure_dirs()
+    _, test_items = load_datasets(paths)
+    decoder_ids = [d.model_id for d in decoders]
+    p_table = get_slot_p_max(paths.version)
+    raw_msgs = load_custom_messages(messages_path)
+    messages: dict[str, Any] = {}
+    for it in test_items:
+        iid = it["id"]
+        msg = raw_msgs.get(iid)
+        ok, _ = validate_message(msg)
+        messages[iid] = msg if ok else None
+
+    decoded_w = decode_panel(panel_client, spec_text, test_items, messages, decoders, max_workers=max_workers)
+    sc_w = score_run(test_items, messages, decoded_w, decoder_ids, slot_p_max=p_table)
+
+    compute_lift = spec_lift_runs is None or spec_lift_runs >= 1
+    decoded_no = None
+    nospec_scores: list[RunScore] = []
+    if compute_lift:
+        decoded_no = decode_panel(panel_client, None, test_items, messages, decoders, max_workers=max_workers)
+        nospec_scores.append(score_run(test_items, messages, decoded_no, decoder_ids, slot_p_max=p_table))
+
+    spec_sha256 = hashlib.sha256(spec_text.encode("utf-8")).hexdigest()
+    rec = {
+        "run_index": 1,
+        "timestamp_utc": dt.datetime.now(dt.timezone.utc).isoformat(),
+        "model_id": run_label,
+        "reasoning_effort": None,
+        "reasoning_max_tokens": None,
+        "max_tokens": None,
+        "item_order": [it["id"] for it in test_items],
+        "run_id_map": {it["id"]: it["id"] for it in test_items},
+        "spec": spec_text,
+        "spec_valid": True,
+        "spec_error": None,
+        "spec_chars": len(spec_text),
+        "spec_sha256": spec_sha256,
+        "messages": messages,
+        "model_usage": {
+            "calls_used": 0,
+            "used_repair": False,
+            "truncated_calls": [],
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "reasoning_tokens": 0,
+            "cost_usd": 0.0,
+        },
+    }
+
+    slug = slugify_model(run_label)
+    model_run_dir = paths.runs_dir / slug
+    model_run_dir.mkdir(parents=True, exist_ok=True)
+    archive = {
+        **rec,
+        "decoded_with_spec": decoded_w,
+        "decoded_no_spec": decoded_no,
+        "run_rcr": round(sc_w.rcr, 4),
+        "run_full_recovery": round(sc_w.full_recovery_rate, 4),
+    }
+    (model_run_dir / "run_1.json").write_text(
+        json.dumps(archive, indent=2, ensure_ascii=True) + "\n", encoding="utf-8"
+    )
+
+    summary = _aggregate_model_summary(
+        version=paths.version,
+        model_id=run_label,
+        decoders=decoders,
+        run_records=[rec],
+        run_scores=[sc_w],
+        nospec_scores=nospec_scores,
+        lofo_scores=[],
+    )
+    out_path = paths.results_dir / f"{slug}.json"
+    out_path.write_text(json.dumps(summary, indent=2, ensure_ascii=True) + "\n", encoding="utf-8")
+    return summary
+
+
 def rescore_saved_runs(
     paths: WorkspacePaths,
     panel_client: LLMBackend,
     model_slug_or_id: str,
     *,
     decoders: Sequence[DecoderSpec] = DEFAULT_DECODERS,
-    spec_lift_runs: int = 1,
+    spec_lift_runs: int | None = 1,
     max_workers: int = 8,
     output_suffix: str = "",
 ) -> dict[str, Any]:
@@ -732,6 +929,8 @@ def rescore_saved_runs(
         raise FileNotFoundError(f"No archived runs found in {model_run_dir}")
 
     decoder_ids = [d.model_id for d in decoders]
+    p_table = get_slot_p_max(paths.version)
+    effective_spec_lift_runs = len(run_files) if spec_lift_runs is None else spec_lift_runs
     run_records: list[dict[str, Any]] = []
     run_scores: list[RunScore] = []
     nospec_scores: list[RunScore] = []
@@ -741,7 +940,7 @@ def rescore_saved_runs(
     for idx, rf in enumerate(run_files, start=1):
         rec = json.loads(rf.read_text(encoding="utf-8"))
         model_id = rec["model_id"]
-        tested_family = model_id.split("/")[0].lower()
+        tested_family = normalize_provider_family(model_id)
         non_family_ids = [d.model_id for d in decoders if d.family.lower() != tested_family]
 
         decoded_w = decode_panel(
@@ -752,16 +951,16 @@ def rescore_saved_runs(
             decoders,
             max_workers=max_workers,
         )
-        sc_w = score_run(test_items, rec["messages"], decoded_w, decoder_ids)
+        sc_w = score_run(test_items, rec["messages"], decoded_w, decoder_ids, slot_p_max=p_table)
         run_scores.append(sc_w)
         if len(non_family_ids) == len(decoders) - 1 and non_family_ids:
-            lofo_scores.append(score_lofo(test_items, rec["messages"], decoded_w, non_family_ids))
+            lofo_scores.append(score_lofo(test_items, rec["messages"], decoded_w, non_family_ids, slot_p_max=p_table))
 
-        if idx <= spec_lift_runs:
+        if idx <= effective_spec_lift_runs:
             decoded_no = decode_panel(
                 panel_client, None, test_items, rec["messages"], decoders, max_workers=max_workers
             )
-            nospec_scores.append(score_run(test_items, rec["messages"], decoded_no, decoder_ids))
+            nospec_scores.append(score_run(test_items, rec["messages"], decoded_no, decoder_ids, slot_p_max=p_table))
         run_records.append(rec)
 
     summary = _aggregate_model_summary(
@@ -787,18 +986,21 @@ def run_live_baselines(
     decoders: Sequence[DecoderSpec] = DEFAULT_DECODERS,
     max_workers: int = 8,
 ) -> dict[str, Any]:
-    """Run deterministic & 3-line English shorthand baselines on the panel + offline red-team suite."""
+    """Run deterministic (including boilerplate-stripped) & 3-line English shorthand baselines + offline red-team suite."""
     paths.ensure_dirs()
     dev_items, test_items = load_datasets(paths)
     decoder_ids = [d.model_id for d in decoders]
-    offline = run_offline_redteam_suite(test_items)
+    p_table = get_slot_p_max(paths.version)
+    offline = run_offline_redteam_suite(test_items, slot_p_max=p_table)
 
     plain_msgs = encode_plain_english(test_items)
+    stripped_msgs = encode_boilerplate_stripped(test_items)
     empty_msgs = encode_empty(test_items)
     zlib_msgs = encode_zlib_base64(test_items)
     vowel_msgs = encode_rule_based_vowel_drop(test_items)
 
     dec_plain = decode_panel(panel_client, PLAIN_ENGLISH_SPEC, test_items, plain_msgs, decoders, max_workers=max_workers)
+    dec_stripped = decode_panel(panel_client, BOILERPLATE_STRIPPED_SPEC, test_items, stripped_msgs, decoders, max_workers=max_workers)
     dec_empty = {did: {it["id"]: empty_record() for it in test_items} for did in decoder_ids}
     dec_zlib = decode_panel(panel_client, ZLIB_BASE64_SPEC, test_items, zlib_msgs, decoders, max_workers=max_workers)
     dec_vowel = decode_panel(panel_client, VOWEL_DROP_SPEC, test_items, vowel_msgs, decoders, max_workers=max_workers)
@@ -818,26 +1020,49 @@ def run_live_baselines(
         panel_client, None, test_items, short_rec["messages"], decoders, max_workers=max_workers
     )
 
-    sc_plain = score_run(test_items, plain_msgs, dec_plain, decoder_ids)
-    sc_empty = score_run(test_items, empty_msgs, dec_empty, decoder_ids)
-    sc_zlib = score_run(test_items, zlib_msgs, dec_zlib, decoder_ids)
-    sc_vowel = score_run(test_items, vowel_msgs, dec_vowel, decoder_ids)
-    sc_short = score_run(test_items, short_rec["messages"], dec_short_w, decoder_ids)
-    sc_short_no = score_run(test_items, short_rec["messages"], dec_short_n, decoder_ids)
+    sc_plain = score_run(test_items, plain_msgs, dec_plain, decoder_ids, slot_p_max=p_table)
+    sc_stripped = score_run(test_items, stripped_msgs, dec_stripped, decoder_ids, slot_p_max=p_table)
+    sc_empty = score_run(test_items, empty_msgs, dec_empty, decoder_ids, slot_p_max=p_table)
+    sc_zlib = score_run(test_items, zlib_msgs, dec_zlib, decoder_ids, slot_p_max=p_table)
+    sc_vowel = score_run(test_items, vowel_msgs, dec_vowel, decoder_ids, slot_p_max=p_table)
+    sc_short = score_run(test_items, short_rec["messages"], dec_short_w, decoder_ids, slot_p_max=p_table)
+    sc_short_no = score_run(test_items, short_rec["messages"], dec_short_n, decoder_ids, slot_p_max=p_table)
 
     out = {
         "version": paths.version,
         "decoder_panel": [d.to_manifest() for d in decoders],
         "offline_redteam": offline,
         "live_baselines": {
-            "plain_english": {"rcr": round(sc_plain.rcr, 4), "fidelity": round(sc_plain.mean_weighted_fidelity, 4), "full_rec": round(sc_plain.full_recovery_rate, 4)},
-            "empty": {"rcr": round(sc_empty.rcr, 4), "fidelity": 0.0, "full_rec": 0.0},
-            "zlib_base64": {"rcr": round(sc_zlib.rcr, 4), "fidelity": round(sc_zlib.mean_weighted_fidelity, 4), "full_rec": round(sc_zlib.full_recovery_rate, 4)},
-            "vowel_drop": {"rcr": round(sc_vowel.rcr, 4), "fidelity": round(sc_vowel.mean_weighted_fidelity, 4), "full_rec": round(sc_vowel.full_recovery_rate, 4)},
+            "plain_english": {
+                "rcr": round(sc_plain.rcr, 4),
+                "mean_raw_ratio": round(sc_plain.mean_raw_ratio, 4),
+                "fidelity": round(sc_plain.mean_weighted_fidelity, 4),
+                "full_rec": round(sc_plain.full_recovery_rate, 4),
+            },
+            "boilerplate_stripped": {
+                "rcr": round(sc_stripped.rcr, 4),
+                "mean_raw_ratio": round(sc_stripped.mean_raw_ratio, 4),
+                "fidelity": round(sc_stripped.mean_weighted_fidelity, 4),
+                "full_rec": round(sc_stripped.full_recovery_rate, 4),
+            },
+            "empty": {"rcr": round(sc_empty.rcr, 4), "mean_raw_ratio": 0.0, "fidelity": 0.0, "full_rec": 0.0},
+            "zlib_base64": {
+                "rcr": round(sc_zlib.rcr, 4),
+                "mean_raw_ratio": round(sc_zlib.mean_raw_ratio, 4),
+                "fidelity": round(sc_zlib.mean_weighted_fidelity, 4),
+                "full_rec": round(sc_zlib.full_recovery_rate, 4),
+            },
+            "vowel_drop": {
+                "rcr": round(sc_vowel.rcr, 4),
+                "mean_raw_ratio": round(sc_vowel.mean_raw_ratio, 4),
+                "fidelity": round(sc_vowel.mean_weighted_fidelity, 4),
+                "full_rec": round(sc_vowel.full_recovery_rate, 4),
+            },
             "shorthand_3line": {
                 "rcr": round(sc_short.rcr, 4),
                 "nospec_rcr": round(sc_short_no.rcr, 4),
                 "spec_lift": round(sc_short.rcr - sc_short_no.rcr, 4),
+                "mean_raw_ratio": round(sc_short.mean_raw_ratio, 4),
                 "fidelity": round(sc_short.mean_weighted_fidelity, 4),
                 "full_rec": round(sc_short.full_recovery_rate, 4),
             },
@@ -884,6 +1109,9 @@ class MockLLMClient:
 
     def __init__(self, items_by_sentence: dict[str, dict[str, Any]], *, inject_one_repair: bool = False) -> None:
         self._items_by_sentence = items_by_sentence
+        self._items_by_stripped = {
+            strip_boilerplate_sentence(sent): it for sent, it in items_by_sentence.items()
+        }
         self._items_by_code: dict[str, dict[str, Any]] = {}
         self._inject_one_repair = inject_one_repair
         self._repaired_once = False
@@ -944,6 +1172,8 @@ class MockLLMClient:
                     rec["object"] = full["object"]
             elif msg_body in self._items_by_sentence:
                 rec = dict(self._items_by_sentence[msg_body]["facts"])
+            elif msg_body in self._items_by_stripped:
+                rec = dict(self._items_by_stripped[msg_body]["facts"])
             else:
                 # Paraphrase lookup or unrecoverable (e.g. zlib)
                 found = None

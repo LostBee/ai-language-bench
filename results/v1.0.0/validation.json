@@ -1,0 +1,31 @@
+{
+  "version": "1.0.0",
+  "item_count": 100,
+  "plain_majority_rcr": 0.9961,
+  "plain_majority_fidelity": 0.998,
+  "plain_majority_full_recovery": 0.92,
+  "paraphrase_majority_fidelity": 0.9987,
+  "paraphrase_majority_full_recovery": 0.94,
+  "per_decoder": {
+    "qwen/qwen3.5-9b": {
+      "plain_fidelity": 0.9784,
+      "plain_full_recovery": 0.78,
+      "paraphrase_fidelity": 0.9898,
+      "paraphrase_full_recovery": 0.85
+    },
+    "google/gemma-4-26b-a4b-it": {
+      "plain_fidelity": 0.9945,
+      "plain_full_recovery": 0.86,
+      "paraphrase_fidelity": 0.9904,
+      "paraphrase_full_recovery": 0.76
+    },
+    "mistralai/ministral-8b-2512": {
+      "plain_fidelity": 0.9847,
+      "plain_full_recovery": 0.83,
+      "paraphrase_fidelity": 0.9884,
+      "paraphrase_full_recovery": 0.79
+    }
+  },
+  "majority_miss_count": 14,
+  "passed": true
+}

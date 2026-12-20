@@ -1,0 +1,180 @@
+\section{Analysis: BPE Symbol Tax, Curse of Knowledge, and Statistical Rigor}
+\label{sec:analysis}
+
+\subsection{ASCII Byte-RCR vs.\ BPE Token-RCR: The BPE Symbol Tax}
+\label{sec:bpe-tax}
+A critical question for practical LLM-to-LLM protocols is whether compact ASCII byte strings actually save \emph{subword tokens} during inference. Evaluating all 75 archived \texttt{v1.0.0} runs and the blind expert reference offline under four real BPE tokenizers (Eq.~\eqref{eq:token-rcr}; Table~\ref{tab:v1-token-rcr} and Figure~\ref{fig:bpe}) uncovers a pervasive \textbf{BPE Symbol Tax}:
+\begin{itemize}
+  \item \textbf{Severe token inflation across every tokenizer:} Plain English averages $3.92$--$4.26$ bytes/token across the four tokenizers, whereas model-invented symbolic notations fragment into $2.2$--$2.9$ bytes/token---producing mean BPE tax ratios $((T_{\text{msg}}/T_{\text{eng}})/(L/O))$ of \textbf{$1.486\times$} on \texttt{Qwen/Qwen3.5-9B} ($\Delta = -0.273$ RCR), \textbf{$1.538\times$} on \texttt{Ministral-3-8B} ($\Delta = -0.291$), \textbf{$1.493\times$} on \texttt{GPT-4o} ($\Delta = -0.273$), and \textbf{$1.614\times$} on \texttt{GPT-2} ($\Delta = -0.312$).
+  \item \textbf{13 of 15 models fall below plain English in Token-RCR:} Only \textbf{two} of the 15 models surpass $1.000$ on \texttt{Qwen3.5-9B} and \texttt{GPT-4o}: \texttt{gemini-4-neon} ($1.055$ / $1.058$; $1.028$ on \texttt{Ministral-8B}) and \texttt{gpt-6.3-astra} ($1.012$ / $1.018$; $0.981$ on \texttt{Ministral-8B}), joined by our BPE-conscious blind expert reference \texttt{CRC-1} ($1.049$ / $1.066$; $1.048$ on \texttt{Ministral-8B}). Every other model---including \#2 \texttt{qwen4-max} ($0.974$) and \#3 \texttt{claude-haiku-5.5} ($0.923$)---actually consumes \emph{more} effective BPE tokens than plain English despite strong ASCII byte compression.
+  \item \textbf{Major rank reshuffling:} While overall Byte-vs.-Token rank correlation remains high (Spearman $\rho = 0.900$ on \texttt{Qwen3.5-9B} and \texttt{GPT-4o}, $\rho = 0.896$ on \texttt{Ministral-8B}), low-tax notations climb sharply: \texttt{gpt-6.3-astra} ($1.28\times$ tax) jumps from \#4 to \textbf{\#2} and \texttt{claude-opus-5.5} ($1.35\times$ tax) climbs from \#7 to \textbf{\#4}, whereas punctuation-heavy \texttt{gemma-4-31b-it} ($1.69\times$ tax) drops from \#5 to \#8 ($0.790$ Token-RCR).
+\end{itemize}
+
+\begin{table}[t]
+\centering
+\caption{ASCII Byte-RCR vs.\ offline BPE Token-RCR across all 15 \texttt{v1.0.0} models and \texttt{CRC-1} on decoder-native (\texttt{Qwen3.5-9B}, \texttt{Ministral-8B}) and \texttt{GPT-4o} (\texttt{o200k}) tokenizers, sorted by Byte-RCR (computed directly from archived run messages; 74/75 runs match published JSONs identically, with \texttt{gemma-4-31b-it} archived Byte-RCR $1.250$ vs.\ published $1.246$). Bold Token-RCR marks models achieving genuine net token compression ($>1.000$).}
+\label{tab:v1-token-rcr}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+\textbf{Model} & \textbf{Byte-RCR} & \textbf{Tok (\texttt{Qwen3.5})} & \textbf{Tok (\texttt{Ministral})} & \textbf{Tok (\texttt{GPT-4o})} & \textbf{Byte $L/O$} & \textbf{Tok $T_m/T_e$ (\texttt{Q})} & \textbf{BPE Tax (\texttt{Q})} \\
+\midrule
+\textit{Blind Expert Ref (\texttt{CRC-1})} & \textit{1.481} & \textbf{\textit{1.049}} & \textbf{\textit{1.048}} & \textbf{\textit{1.066}} & \textit{0.67} & \textit{0.95} & \textit{1.42$\times$} \\
+\midrule
+\texttt{google/gemini-4-neon} & 1.481 & \textbf{1.055} & \textbf{1.028} & \textbf{1.058} & 0.62 & 0.89 & 1.44$\times$ \\
+\texttt{qwen/qwen4-max} & 1.333 & 0.974 & 0.962 & 0.979 & 0.69 & 0.97 & 1.41$\times$ \\
+\texttt{anthropic/claude-haiku-5.5} & 1.309 & 0.923 & 0.901 & 0.918 & 0.71 & 1.03 & 1.45$\times$ \\
+\texttt{openai/gpt-6.3-astra} & 1.249 & \textbf{1.012} & 0.981 & \textbf{1.018} & 0.68 & 0.87 & 1.28$\times$ \\
+\texttt{google/gemma-4-31b-it} & 1.250 & 0.790 & 0.767 & 0.797 & 0.69 & 1.18 & 1.69$\times$ \\
+\texttt{anthropic/claude-sonnet-5.5} & 1.219 & 0.863 & 0.845 & 0.864 & 0.66 & 1.00 & 1.51$\times$ \\
+\texttt{anthropic/claude-opus-5.5} & 1.195 & 0.943 & 0.937 & 0.957 & 0.66 & 0.89 & 1.35$\times$ \\
+\texttt{openai/gpt-6.2-sol} & 1.102 & 0.897 & 0.875 & 0.895 & 0.82 & 1.03 & 1.25$\times$ \\
+\texttt{mistralai/mistral-large-4-0} & 0.971 & 0.715 & 0.692 & 0.713 & 0.62 & 0.97 & 1.55$\times$ \\
+\texttt{openai/gpt-6-luna} & 0.937 & 0.712 & 0.695 & 0.706 & 0.83 & 1.19 & 1.42$\times$ \\
+\texttt{x-ai/grok-4.7} & 0.913 & 0.629 & 0.616 & 0.620 & 0.75 & 1.24 & 1.65$\times$ \\
+\texttt{meta-llama/llama-4-maverick} & 0.884 & 0.721 & 0.711 & 0.723 & 0.54 & 0.79 & 1.46$\times$ \\
+\texttt{z-ai/glm-5.4} & 0.845 & 0.624 & 0.603 & 0.620 & 0.75 & 1.20 & 1.59$\times$ \\
+\texttt{google/gemini-3.8-flash} & 0.716 & 0.594 & 0.582 & 0.587 & 0.82 & 1.13 & 1.37$\times$ \\
+\texttt{deepseek/deepseek-v4-pro} & 0.647 & 0.503 & 0.490 & 0.498 & 0.63 & 1.18 & 1.86$\times$ \\
+\midrule
+\textit{15-Model Mean / Rank Corr.} & --- & $\rho=0.900$ & $\rho=0.896$ & $\rho=0.900$ & --- & --- & \textit{1.49$\times$} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig2_bpe_symbol_tax.pdf}
+  \caption{The BPE Symbol Tax across all 15 \texttt{v1.0.0} models and \texttt{CRC-1}: ASCII Byte-RCR vs.\ decoder-native BPE Token-RCR (\texttt{Qwen3.5-9B} and \texttt{Ministral-8B}). Despite strong ASCII compression, 13 of 15 models fall below $1.000$ in Token-RCR.}
+  \label{fig:bpe}
+\end{figure*}
+
+\subsection{Within-Family Scaling and the LLM ``Curse of Knowledge'' (Panel 1 $\to$ Panel 2)}
+\label{sec:curse-of-knowledge}
+Re-scoring all 75 archived runs on our stronger 24B--35B Secondary Panel (\texttt{Qwen4-35B-A3B}, \texttt{Gemma-4-31B-IT}, \texttt{Mistral-Small-3.2-24B}) yields strong global rank agreement (Spearman $\rho = 0.9107$, Kendall $\tau = 0.7905$), lifts every single model ($\Delta\text{RCR} > 0$, mean $+0.091$ RCR and $+19.9$ percentage points Full-Rec; \texttt{CRC-1} reaches $1.493$ RCR and $99.0\%$ Full-Rec), and exposes a striking pedagogical phenomenon (Table~\ref{tab:v1-panel2} and Figure~\ref{fig:scaling}):
+
+\begin{itemize}
+  \item \textbf{Monotonic OpenAI scaling vs.\ Anthropic's inverse scaling on 8B--9B readers:} Within OpenAI, capability scales monotonically on both panels (\texttt{GPT-6 Luna} $0.937 \to 1.052$, \texttt{GPT-6.2 Sol} $1.102 \to 1.172$, \texttt{GPT-6.3 Astra} $1.249 \to 1.345$). Within Anthropic, however, Panel~1 exhibits \emph{inverse scaling}: \texttt{Claude Haiku 5.5} ($1.309$, $68.6\%$ Full-Rec) outperforms both \texttt{Sonnet 5.5} ($1.219$) and flagship \texttt{Opus 5.5} ($1.195$, $36.8\%$ Full-Rec).
+  \item \textbf{Complete reversal on 24B--35B readers (Curse of Knowledge):} When the exact same frozen specs and messages are decoded by 24B--35B models, \texttt{Opus 5.5} surges by \textbf{$+0.195$ RCR} ($1.195 \to 1.390$, doubling Full-Rec from $36.8\%$ to $73.6\%$) and leaps from \#7 to \textbf{\#2 overall}---reversing Anthropic's ordering completely (\texttt{Opus} $1.390 >$ \texttt{Haiku} $1.353 >$ \texttt{Sonnet} $1.349$). The largest Panel~2 gains occur on terse, high-abstraction specs that overestimate 8B readers: \texttt{GLM-5.4} ($+0.246$, Full-Rec $+40.6\text{ pp}$), \texttt{Opus 5.5} ($+0.195$), \texttt{Mistral Large 4} ($+0.180$), and \texttt{Sonnet 5.5} ($+0.130$). Conversely, \texttt{Gemini 4 Neon} remains \#1 on both panels ($1.481 \to 1.553$, Full-Rec $82.6\%$), showing that strong pedagogy works across reader scales rather than relying on reader intelligence to rescue ambiguity.
+\end{itemize}
+
+\begin{table}[t]
+\centering
+\caption{Primary (8B--9B/26B-A4B) vs.\ Secondary (24B--35B) decoder panel transfer across all 15 \texttt{v1.0.0} models and \texttt{CRC-1} (sorted by Panel~2 RCR; Spearman $\rho = 0.911$, Kendall $\tau = 0.791$).}
+\label{tab:v1-panel2}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}rlrrrrrrr@{}}
+\toprule
+\textbf{P2 Rk} & \textbf{Model} & \textbf{P1 Rk} & \textbf{P1 RCR} & \textbf{P2 RCR} & \textbf{$\Delta$ RCR} & \textbf{P1 Full-Rec} & \textbf{P2 Full-Rec} & \textbf{$\Delta$ Full-Rec} \\
+\midrule
+--- & \textit{Blind Expert Ref (\texttt{CRC-1})} & --- & \textit{1.481} & \textit{1.493} & \textit{+0.012} & \textit{92.0\%} & \textit{99.0\%} & \textit{+7.0 pp} \\
+\midrule
+1 & \texttt{google/gemini-4-neon} & 1 & 1.481 & \textbf{1.553} & +0.072 & 60.4\% & 82.6\% & +22.2 pp \\
+2 & \texttt{anthropic/claude-opus-5.5} & 7 & 1.195 & \textbf{1.390} & \textbf{+0.195} & 36.8\% & 73.6\% & +36.8 pp \\
+3 & \texttt{qwen/qwen4-max} & 2 & 1.333 & 1.378 & +0.046 & 55.2\% & 73.8\% & +18.6 pp \\
+4 & \texttt{anthropic/claude-haiku-5.5} & 3 & 1.309 & 1.353 & +0.044 & 68.6\% & 81.4\% & +12.8 pp \\
+5 & \texttt{anthropic/claude-sonnet-5.5} & 6 & 1.219 & 1.349 & +0.130 & 35.4\% & 59.4\% & +24.0 pp \\
+6 & \texttt{openai/gpt-6.3-astra} & 4 & 1.249 & 1.345 & +0.096 & 40.0\% & 68.6\% & +28.6 pp \\
+7 & \texttt{google/gemma-4-31b-it} & 5 & 1.246 & 1.272 & +0.026 & 40.2\% & 45.4\% & +5.2 pp \\
+8 & \texttt{openai/gpt-6.2-sol} & 8 & 1.102 & 1.172 & +0.070 & 41.6\% & 82.4\% & +40.8 pp \\
+9 & \texttt{mistralai/mistral-large-4-0} & 9 & 0.971 & 1.151 & \textbf{+0.180} & 23.6\% & 50.6\% & +27.0 pp \\
+10 & \texttt{z-ai/glm-5.4} & 13 & 0.845 & 1.091 & \textbf{+0.246} & 16.2\% & 56.8\% & +40.6 pp \\
+11 & \texttt{openai/gpt-6-luna} & 10 & 0.937 & 1.052 & +0.116 & 28.8\% & 47.8\% & +19.0 pp \\
+12 & \texttt{x-ai/grok-4.7} & 11 & 0.913 & 0.943 & +0.030 & 46.2\% & 56.6\% & +10.4 pp \\
+13 & \texttt{meta-llama/llama-4-maverick} & 12 & 0.884 & 0.898 & +0.014 & 21.8\% & 22.4\% & +0.6 pp \\
+14 & \texttt{deepseek/deepseek-v4-pro} & 15 & 0.647 & 0.740 & +0.093 & 12.0\% & 22.0\% & +10.0 pp \\
+15 & \texttt{google/gemini-3.8-flash} & 14 & 0.716 & 0.720 & +0.004 & 33.4\% & 35.6\% & +2.2 pp \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig3_scaling_and_panel2.pdf}
+  \caption{Scaling and reader-capacity transfer: (a) monotonic OpenAI scaling vs.\ Anthropic inverse scaling on Panel~1 reversing on Panel~2; (b) full 15-model Primary (8B--9B) vs.\ Secondary (24B--35B) RCR transfer highlighting ``curse of knowledge'' jumps (\texttt{GLM-5.4} $+0.246$, \texttt{Opus 5.5} $+0.195$, \texttt{Mistral Large 4} $+0.180$).}
+  \label{fig:scaling}
+\end{figure*}
+
+\subsection{Slot Accuracy Profile and $1{,}000$-Char Spec-Cap Ablation (Design K)}
+\label{sec:cap1000}
+Figure~\ref{fig:slots} pairs per-slot recovery accuracy across representative models with our Design~K tight spec-budget ablation (Table~\ref{tab:v1-cap1000}). Under a $3\times$ tighter $1{,}000$-char specification ceiling, all 4 tested models obey the budget cleanly (12/12 valid runs, mean $936$--$953$ chars, 0 truncations), yet suffer graceful-to-steep fidelity losses: \texttt{gemini-4-neon} degrades least ($1.481 \to 1.421$, $-0.059$ RCR, Full-Rec $-3.1\text{ pp}$), followed by \texttt{claude-haiku-5.5} ($-0.066$), while \texttt{qwen4-max} ($-0.110$, Full-Rec $-25.2\text{ pp}$) and \texttt{gpt-6.3-astra} ($-0.139$, Full-Rec $-18.0\text{ pp}$) rely heavily on longer rulebook tables and worked examples.
+
+\begin{table}[t]
+\centering
+\caption{Design~K tight spec-cap ablation: $3{,}000$-char ($K=5$) vs.\ $1{,}000$-char ($K=3$) specification cap across 4 labs ($N=100$, primary panel; 12/12 capped runs valid).}
+\label{tab:v1-cap1000}
+\small
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+\textbf{Model} & \textbf{3k RCR} & \textbf{1k RCR} & \textbf{$\Delta$ RCR} & \textbf{3k Full-Rec} & \textbf{1k Full-Rec} & \textbf{$\Delta$ Full-Rec} & \textbf{1k Chars} \\
+\midrule
+\texttt{google/gemini-4-neon} & 1.481 & \textbf{1.421} & $-0.059$ & 60.4\% & 57.3\% & $-3.1$ pp & 953 \\
+\texttt{anthropic/claude-haiku-5.5} & 1.309 & 1.242 & $-0.066$ & 68.6\% & \textbf{57.7\%} & $-10.9$ pp & 948 \\
+\texttt{qwen/qwen4-max} & 1.333 & 1.223 & $-0.110$ & 55.2\% & 30.0\% & $-25.2$ pp & 948 \\
+\texttt{openai/gpt-6.3-astra} & 1.249 & 1.110 & $-0.139$ & 40.0\% & 22.0\% & $-18.0$ pp & 936 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig4_slots_and_cap1000.pdf}
+  \caption{(a) Per-slot 2-of-3 recovery accuracy heatmap across 16 universal slots for top/representative models and \texttt{CRC-1}; (b) Design~K $3{,}000$-char vs.\ $1{,}000$-char spec-cap ablation across 4 labs.}
+  \label{fig:slots}
+\end{figure*}
+
+\subsection{Symmetric 3-Lab LOFO Bias Audit and 75-Spec Structural Taxonomy}
+\label{sec:lofo-taxonomy}
+Because our 3-lab decoder panel contains open-weight models from Google, Qwen, and Mistral, Table~\ref{tab:v1-lofo} and Figure~\ref{fig:lofo}(a) run a \textbf{symmetric 3-lab LOFO audit} comparing each overlapping designer's own-family decoder RCR against its non-family decoder mean, both raw and decoder-centered (subtracting each decoder's global mean offset across all 15 models). On Panel~1, decoder-centered own-minus-other deltas are uniformly negligible or slightly negative (\texttt{Gemini 4 Neon} $-0.055$, \texttt{Gemma 4 31B} $-0.007$, \texttt{Gemini 3.8 Flash} $-0.036$, \texttt{Qwen4-Max} $-0.033$, \texttt{Mistral Large 4} $+0.013$), and remain tightly bounded on Panel~2 ($-0.084$ to $+0.056$)---ruling out systematic own-family favoritism \citep{panickssery2024llm}.
+
+\begin{table}[t]
+\centering
+\caption{Symmetric 3-lab Leave-Own-Family-Out (LOFO) bias audit across all overlapping designers on Panel~1 (8B--9B) and Panel~2 (24B--35B). Centered $\Delta$ subtracts each decoder's 15-model baseline mean to control for intrinsic decoder strength.}
+\label{tab:v1-lofo}
+\scriptsize
+\begin{tabular}{@{}lllrrrrrr@{}}
+\toprule
+\textbf{Panel} & \textbf{Lab} & \textbf{Designer Model} & \textbf{Full RCR} & \textbf{LOFO} & \textbf{Own Dec} & \textbf{Non-Fam} & \textbf{Raw $\Delta$} & \textbf{Centered $\Delta$} \\
+\midrule
+Panel 1 & Google & \texttt{gemini-4-neon} & 1.481 & 1.256 & 1.368 & 1.384 & $-0.017$ & $-0.055$ \\
+Panel 1 & Google & \texttt{gemma-4-31b-it} & 1.246 & 1.133 & 1.236 & 1.205 & $+0.031$ & $-0.007$ \\
+Panel 1 & Google & \texttt{gemini-3.8-flash} & 0.716 & 0.704 & 0.716 & 0.714 & $+0.002$ & $-0.036$ \\
+Panel 1 & Qwen & \texttt{qwen4-max} & 1.333 & 1.169 & 1.227 & 1.274 & $-0.047$ & $-0.033$ \\
+Panel 1 & Mistral & \texttt{mistral-large-4-0} & 0.971 & 0.831 & 0.925 & 0.937 & $-0.012$ & $+0.013$ \\
+\midrule
+Panel 2 & Google & \texttt{gemini-4-neon} & 1.553 & 1.294 & 1.557 & 1.419 & $+0.138$ & $+0.040$ \\
+Panel 2 & Google & \texttt{gemma-4-31b-it} & 1.272 & 1.169 & 1.288 & 1.236 & $+0.052$ & $-0.046$ \\
+Panel 2 & Google & \texttt{gemini-3.8-flash} & 0.720 & 0.686 & 0.719 & 0.705 & $+0.014$ & $-0.084$ \\
+Panel 2 & Qwen & \texttt{qwen4-max} & 1.378 & 1.253 & 1.345 & 1.334 & $+0.010$ & $+0.017$ \\
+Panel 2 & Mistral & \texttt{mistral-large-4-0} & 1.151 & 1.006 & 1.086 & 1.121 & $-0.035$ & $+0.056$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{75-Spec notation taxonomy and structural correlates.}
+Classifying all 75 \texttt{v1.0.0} runs (66 valid completed, 2 truncated encodings, 7 invalid specs; Figure~\ref{fig:lofo}(b)) shows a clear hierarchy of architectural effectiveness: \textbf{Hybrid Pipe + Sigil} ($n=16$, mean RCR $1.349 \pm 0.149$, Full-Rec $55.7\%$, \texttt{Spec Lift} $+0.496$) outperforms \textbf{Positional Pipe Record} ($n=22$, $1.183$), \textbf{Sigil DSL} ($n=18$, $1.108$, exhibiting the largest Panel~2 jump $+0.116$), \textbf{Tagged Key-Value} ($n=5$, $0.973$), and \textbf{Telegraphic Freeform} ($n=5$, $0.845$, \texttt{Spec Lift} $+0.053$). Across the 66 valid runs, specification length ($r = +0.450, p = 0.00015$; \texttt{Spec Lift} $r = +0.554, p = 10^{-6}$) and worked example count ($r = +0.430, p = 0.00031$; \texttt{Spec Lift} $r = +0.556, p = 10^{-6}$) strongly predict decoding success, whereas raw punctuation symbol density correlates negatively with \texttt{Spec Lift} ($r = -0.355, p = 0.0034$).
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig5_lofo_and_taxonomy.pdf}
+  \caption{(a) Symmetric 3-lab LOFO decoder-centered own-vs.-other deltas on Panels~1 and~2 confirming zero systematic own-family inflation; (b) 75-spec notation paradigm taxonomy comparing Panel~1 RCR and Panel~2 gains.}
+  \label{fig:lofo}
+\end{figure*}
+
+\subsection{Statistical Rigor: $\lambda$ Sensitivity, 4D ANOVA, Pairwise Tests, and Shared-Failure Audit}
+\label{sec:stats-analysis}
+\begin{itemize}
+  \item \textbf{Repair-penalty invariance ($\lambda \in \{1.0, 1.25, 1.5, 2.0, 3.0\}$):} Across a $3\times$ range of $\lambda$, 15-model rankings remain nearly invariant relative to $\lambda=1.5$: Spearman $\rho \in [0.9821, 1.0000]$ and Kendall $\tau \in [0.9238, 1.0000]$, with the top~3 (\texttt{gemini-4-neon}, \texttt{qwen4-max}, \texttt{claude-haiku-5.5}) identical at every $\lambda$.
+  \item \textbf{Global nested 4D ANOVA ($N=22{,}500$ model$\times$run$\times$item$\times$decoder scores):} Variance decomposes into \textbf{Model} ($35.09\%$), \textbf{Run(Model)} ($36.82\%$, reflecting stochastic Call~1 spec variation and cap/truncation cliffs), \textbf{Item} ($4.40\%$), \textbf{Model$\times$Item} ($6.29\%$), \textbf{Decoder} ($0.19\%$), \textbf{Model$\times$Decoder} ($0.42\%$), and Residual ($16.78\%$). The tiny Decoder ($0.19\%$) and Model$\times$Decoder ($0.42\%$) shares independently confirm negligible decoder-specific bias.
+  \item \textbf{Pairwise paired-item hierarchical bootstrap ($105$ pairs, $B=10{,}000$):} Across all 105 model pairs, $56/105$ pairs are significant at unadjusted $\alpha=0.05$, and \textbf{$28/105$ pairs remain significant after strict Holm--Bonferroni family-wise error correction} (including \texttt{gemini-4-neon} vs.\ \#2 \texttt{qwen4-max}, \#3 \texttt{claude-haiku-5.5}, \#4 \texttt{gpt-6.3-astra}, \#6 \texttt{sonnet-5.5}, and \#7 \texttt{opus-5.5}, all at $p \le 0.0004$). Because $K=5$ independent runs per model still induces substantial Run(Model) variance ($36.82\%$) for closely spaced mid-tier models, we report full 95\% hierarchical CIs alongside \texttt{pass\^{}5} and worst-run RCR \citep{miller2024adding}.
+  \item \textbf{Frozen \texttt{v1.0.0} shared-failure audit:} Inspecting all $1{,}441$ active $(\text{item}, \text{slot})$ pairs across all 66 valid runs reveals \textbf{$0$ pairs ($0.00\%$)} failing on $\ge 50\%$ of valid runs (maximum pair failure rate $48.48\%$ on \texttt{recipient}; only $33$ pairs reach $\ge 30\%$: \texttt{modality}: 20, \texttt{recipient}: 7, \texttt{tense}: 4, \texttt{sub\_subject}: 2), confirming clean post-freeze normalizer integrity with zero systemic scoring artifacts.
+\end{itemize}
+
+% Retired v0.1.0 Qualitative Taxonomy & Root-Cause Case Study (authored by v01-analyst)
+\input{sections/05b_v01_case_study}

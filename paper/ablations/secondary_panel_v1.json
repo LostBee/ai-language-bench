@@ -1,0 +1,793 @@
+{
+  "schema": "codebook-relay-secondary-panel/1",
+  "version": "1.0.0",
+  "secondary_panel": [
+    {
+      "family": "qwen",
+      "model_id": "qwen/qwen4-35b-a3b",
+      "hf_repo": "Qwen/Qwen4-35B-A3B",
+      "base_url": "https://openrouter.ai/api/v1/chat/completions",
+      "extra_body": {
+        "reasoning": {
+          "effort": "none"
+        }
+      },
+      "max_tokens": 512
+    },
+    {
+      "family": "google",
+      "model_id": "google/gemma-4-31b-it",
+      "hf_repo": "google/gemma-4-31b-it",
+      "base_url": "https://openrouter.ai/api/v1/chat/completions",
+      "extra_body": {
+        "reasoning": {
+          "effort": "none"
+        }
+      },
+      "max_tokens": 512
+    },
+    {
+      "family": "mistral",
+      "model_id": "mistralai/mistral-small-3.2-24b-instruct",
+      "hf_repo": "mistralai/Mistral-Small-3.2-24B-Instruct-2506",
+      "base_url": "https://openrouter.ai/api/v1/chat/completions",
+      "extra_body": {},
+      "max_tokens": 512
+    }
+  ],
+  "ceiling": {
+    "plain_majority_rcr": 0.9908,
+    "plain_majority_fidelity": 0.9955,
+    "plain_majority_full_recovery": 0.94,
+    "per_decoder": {
+      "qwen/qwen4-35b-a3b": {
+        "plain_fidelity": 0.9924,
+        "plain_full_recovery": 0.9
+      },
+      "google/gemma-4-31b-it": {
+        "plain_fidelity": 0.9972,
+        "plain_full_recovery": 0.93
+      },
+      "mistralai/mistral-small-3.2-24b-instruct": {
+        "plain_fidelity": 0.9811,
+        "plain_full_recovery": 0.76
+      }
+    },
+    "passed_ge_98pct": true
+  },
+  "models": {
+    "anthropic__claude-haiku-5.5": {
+      "model_id": "anthropic/claude-haiku-5.5",
+      "primary": {
+        "rcr_mean": 1.3089,
+        "rcr_ci95_low": 1.2378,
+        "rcr_ci95_high": 1.3722,
+        "rcr_worst_run": 1.1863,
+        "full_recovery_rate": 0.686,
+        "pass_at_k": 0.16,
+        "lofo_rcr": null
+      },
+      "secondary": {
+        "rcr_mean": 1.3527,
+        "rcr_ci95_low": 1.2858,
+        "rcr_ci95_high": 1.415,
+        "rcr_worst_run": 1.2353,
+        "full_recovery_rate": 0.814,
+        "pass_at_k": 0.31,
+        "lofo_rcr": null
+      },
+      "secondary_per_decoder_rcr": {
+        "qwen/qwen4-35b-a3b": 1.3141,
+        "google/gemma-4-31b-it": 1.3581,
+        "mistralai/mistral-small-3.2-24b-instruct": 1.3065
+      },
+      "secondary_slot_accuracy": {
+        "action": 1.0,
+        "actor": 1.0,
+        "location": 1.0,
+        "modality": 0.972,
+        "negated": 0.998,
+        "object": 1.0,
+        "quantity": 1.0,
+        "recipient": 0.9944,
+        "relation": 0.97,
+        "sub_action": 0.998,
+        "sub_subject": 0.992,
+        "sub_value": 0.8,
+        "tense": 0.942,
+        "time_rel": 1.0,
+        "time_val": 1.0,
+        "unit": 0.9471
+      }
+    },
+    "anthropic__claude-opus-5.5": {
+      "model_id": "anthropic/claude-opus-5.5",
+      "primary": {
+        "rcr_mean": 1.1954,
+        "rcr_ci95_low": 1.1455,
+        "rcr_ci95_high": 1.2491,
+        "rcr_worst_run": 1.1534,
+        "full_recovery_rate": 0.368,
+        "pass_at_k": 0.11,
+        "lofo_rcr": null
+      },
+      "secondary": {
+        "rcr_mean": 1.3901,
+        "rcr_ci95_low": 1.3017,
+        "rcr_ci95_high": 1.4609,
+        "rcr_worst_run": 1.2491,
+        "full_recovery_rate": 0.736,
+        "pass_at_k": 0.33,
+        "lofo_rcr": null
+      },
+      "secondary_per_decoder_rcr": {
+        "qwen/qwen4-35b-a3b": 1.3986,
+        "google/gemma-4-31b-it": 1.379,
+        "mistralai/mistral-small-3.2-24b-instruct": 1.0843
+      },
+      "secondary_slot_accuracy": {
+        "action": 1.0,
+        "actor": 0.928,
+        "location": 1.0,
+        "modality": 0.926,
+        "negated": 0.998,
+        "object": 1.0,
+        "quantity": 1.0,
+        "recipient": 0.8306,
+        "relation": 1.0,
+        "sub_action": 0.996,
+        "sub_subject": 0.994,
+        "sub_value": 1.0,
+        "tense": 0.964,
+        "time_rel": 0.998,
+        "time_val": 0.976,
+        "unit": 0.9941
+      }
+    },
+    "anthropic__claude-sonnet-5.5": {
+      "model_id": "anthropic/claude-sonnet-5.5",
+      "primary": {
+        "rcr_mean": 1.2189,
+        "rcr_ci95_low": 1.0328,
+        "rcr_ci95_high": 1.3473,
+        "rcr_worst_run": 0.8487,
+        "full_recovery_rate": 0.354,
+        "pass_at_k": 0.0,
+        "lofo_rcr": null
+      },
+      "secondary": {
+        "rcr_mean": 1.3487,
+        "rcr_ci95_low": 1.2881,
+        "rcr_ci95_high": 1.4031,
+        "rcr_worst_run": 1.2958,
+        "full_recovery_rate": 0.594,
+        "pass_at_k": 0.16,
+        "lofo_rcr": null
+      },
+      "secondary_per_decoder_rcr": {
+        "qwen/qwen4-35b-a3b": 1.2952,
+        "google/gemma-4-31b-it": 1.3626,
+        "mistralai/mistral-small-3.2-24b-instruct": 1.1658
+      },
+      "secondary_slot_accuracy": {
+        "action": 0.994,
+        "actor": 0.994,
+        "location": 0.9876,
+        "modality": 0.68,
+        "negated": 0.986,
+        "object": 0.964,
+        "quantity": 0.994,
+        "recipient": 0.9944,
+        "relation": 0.988,
+        "sub_action": 0.986,
+        "sub_subject": 0.962,
+        "sub_value": 0.9368,
+        "tense": 0.926,
+        "time_rel": 0.99,
+        "time_val": 0.988,
+        "unit": 0.9882
+      }
+    },
+    "baseline__expert_reference": {
+      "model_id": "baseline/expert_reference",
+      "primary": {
+        "rcr_mean": 1.4812,
+        "rcr_ci95_low": 1.4492,
+        "rcr_ci95_high": 1.5159,
+        "rcr_worst_run": 1.4812,
+        "full_recovery_rate": 0.92,
+        "pass_at_k": 0.92,
+        "lofo_rcr": null
+      },
+      "secondary": {
+        "rcr_mean": 1.4932,
+        "rcr_ci95_low": 1.4599,
+        "rcr_ci95_high": 1.5294,
+        "rcr_worst_run": 1.4932,
+        "full_recovery_rate": 0.99,
+        "pass_at_k": 0.99,
+        "lofo_rcr": null
+      },
+      "secondary_per_decoder_rcr": {
+        "qwen/qwen4-35b-a3b": 1.4456,
+        "google/gemma-4-31b-it": 1.4909,
+        "mistralai/mistral-small-3.2-24b-instruct": 1.4778
+      },
+      "secondary_slot_accuracy": {
+        "action": 1.0,
+        "actor": 1.0,
+        "location": 1.0,
+        "modality": 1.0,
+        "negated": 1.0,
+        "object": 1.0,
+        "quantity": 1.0,
+        "recipient": 1.0,
+        "relation": 1.0,
+        "sub_action": 1.0,
+        "sub_subject": 1.0,
+        "sub_value": 1.0,
+        "tense": 0.99,
+        "time_rel": 1.0,
+        "time_val": 1.0,
+        "unit": 1.0
+      }
+    },
+    "google__gemini-3.8-flash": {
+      "model_id": "google/gemini-3.8-flash",
+      "primary": {
+        "rcr_mean": 0.716,
+        "rcr_ci95_low": 0.4,
+        "rcr_ci95_high": 1.0676,
+        "rcr_worst_run": 0.4,
+        "full_recovery_rate": 0.334,
+        "pass_at_k": 0.0,
+        "lofo_rcr": 0.7035
+      },
+      "secondary": {
+        "rcr_mean": 0.7203,
+        "rcr_ci95_low": 0.4,
+        "rcr_ci95_high": 1.0789,
+        "rcr_worst_run": 0.4,
+        "full_recovery_rate": 0.356,
+        "pass_at_k": 0.0,
+        "lofo_rcr": 0.6865
+      },
+      "secondary_per_decoder_rcr": {
+        "qwen/qwen4-35b-a3b": 0.7006,
+        "google/gemma-4-31b-it": 0.7185,
+        "mistralai/mistral-small-3.2-24b-instruct": 0.7089
+      },
+      "secondary_slot_accuracy": {
+        "action": 0.4,
+        "actor": 0.4,
+        "location": 0.4,
+        "modality": 0.358,
+        "negated": 0.4,
+        "object": 0.4,
+        "quantity": 0.4,
+        "recipient": 0.4,
+        "relation": 0.4,
+        "sub_action": 0.4,
+        "sub_subject": 0.4,
+        "sub_value": 0.3842,
+        "tense": 0.398,
+        "time_rel": 0.4,
+        "time_val": 0.4,
+        "unit": 0.4
+      }
+    },
+    "google__gemini-4-neon": {
+      "model_id": "google/gemini-4-neon",
+      "primary": {
+        "rcr_mean": 1.4807,
+        "rcr_ci95_low": 1.4111,
+        "rcr_ci95_high": 1.5514,
+        "rcr_worst_run": 1.3863,
+        "full_recovery_rate": 0.604,
+        "pass_at_k": 0.08,
+        "lofo_rcr": 1.2556
+      },
+      "secondary": {
+        "rcr_mean": 1.5526,
+        "rcr_ci95_low": 1.4996,
+        "rcr_ci95_high": 1.6037,
+        "rcr_worst_run": 1.4828,
+        "full_recovery_rate": 0.826,
+        "pass_at_k": 0.4,
+        "lofo_rcr": 1.2943
+      },
+      "secondary_per_decoder_rcr": {
+        "qwen/qwen4-35b-a3b": 1.4529,
+        "google/gemma-4-31b-it": 1.557,
+        "mistralai/mistral-small-3.2-24b-instruct": 1.3847
+      },
+      "secondary_slot_accuracy": {
+        "action": 1.0,
+        "actor": 1.0,
+        "location": 1.0,
+        "modality": 0.982,
+        "negated": 0.986,
+        "object": 1.0,
+        "quantity": 1.0,
+        "recipient": 1.0,
+        "relation": 0.946,
+        "sub_action": 0.994,
+        "sub_subject": 0.984,
+        "sub_value": 1.0,
+        "tense": 0.978,
+        "time_rel": 0.948,
+        "time_val": 0.984,
+        "unit": 0.9882
+      }
+    },
+    "openai__gpt-6-luna": {
+      "model_id": "openai/gpt-6-luna",
+      "primary": {
+        "rcr_mean": 0.937,
+        "rcr_ci95_low": 0.7316,
+        "rcr_ci95_high": 1.1204,
+        "rcr_worst_run": 0.5762,
+        "full_recovery_rate": 0.288,
+        "pass_at_k": 0.0,
+        "lofo_rcr": null
+      },
+      "secondary": {
+        "rcr_mean": 1.0525,
+        "rcr_ci95_low": 0.9605,
+        "rcr_ci95_high": 1.1764,
+        "rcr_worst_run": 0.9258,
+        "full_recovery_rate": 0.478,
+        "pass_at_k": 0.05,
+        "lofo_rcr": null
+      },
+      "secondary_per_decoder_rcr": {
+        "qwen/qwen4-35b-a3b": 1.0495,
+        "google/gemma-4-31b-it": 1.0565,
+        "mistralai/mistral-small-3.2-24b-instruct": 0.9202
+      },
+      "secondary_slot_accuracy": {
+        "action": 1.0,
+        "actor": 0.992,
+        "location": 0.9979,
+        "modality": 0.916,
+        "negated": 0.834,
+        "object": 0.932,
+        "quantity": 1.0,
+        "recipient": 0.6167,
+        "relation": 1.0,
+        "sub_action": 1.0,
+        "sub_subject": 0.978,
+        "sub_value": 0.9947,
+        "tense": 0.872,
+        "time_rel": 1.0,
+        "time_val": 0.998,
+        "unit": 1.0
+      }
+    },
+    "openai__gpt-6.2-sol": {
+      "model_id": "openai/gpt-6.2-sol",
+      "primary": {
+        "rcr_mean": 1.1022,
+        "rcr_ci95_low": 1.0352,
+        "rcr_ci95_high": 1.1819,
+        "rcr_worst_run": 1.0148,
+        "full_recovery_rate": 0.416,
+        "pass_at_k": 0.01,
+        "lofo_rcr": null
+      },
+      "secondary": {
+        "rcr_mean": 1.1719,
+        "rcr_ci95_low": 1.0962,
+        "rcr_ci95_high": 1.2562,
+        "rcr_worst_run": 1.0985,
+        "full_recovery_rate": 0.824,
+        "pass_at_k": 0.39,
+        "lofo_rcr": null
+      },
+      "secondary_per_decoder_rcr": {
+        "qwen/qwen4-35b-a3b": 1.1078,
+        "google/gemma-4-31b-it": 1.1743,
+        "mistralai/mistral-small-3.2-24b-instruct": 1.0681
+      },
+      "secondary_slot_accuracy": {
+        "action": 0.952,
+        "actor": 0.982,
+        "location": 0.9876,
+        "modality": 0.97,
+        "negated": 0.956,
+        "object": 0.994,
+        "quantity": 0.998,
+        "recipient": 0.9667,
+        "relation": 0.98,
+        "sub_action": 0.994,
+        "sub_subject": 0.99,
+        "sub_value": 1.0,
+        "tense": 0.952,
+        "time_rel": 0.986,
+        "time_val": 0.998,
+        "unit": 1.0
+      }
+    },
+    "openai__gpt-6.3-astra": {
+      "model_id": "openai/gpt-6.3-astra",
+      "primary": {
+        "rcr_mean": 1.2487,
+        "rcr_ci95_low": 1.1847,
+        "rcr_ci95_high": 1.3067,
+        "rcr_worst_run": 1.1749,
+        "full_recovery_rate": 0.4,
+        "pass_at_k": 0.06,
+        "lofo_rcr": null
+      },
+      "secondary": {
+        "rcr_mean": 1.3449,
+        "rcr_ci95_low": 1.2672,
+        "rcr_ci95_high": 1.4193,
+        "rcr_worst_run": 1.2526,
+        "full_recovery_rate": 0.686,
+        "pass_at_k": 0.25,
+        "lofo_rcr": null
+      },
+      "secondary_per_decoder_rcr": {
+        "qwen/qwen4-35b-a3b": 1.1671,
+        "google/gemma-4-31b-it": 1.3636,
+        "mistralai/mistral-small-3.2-24b-instruct": 1.2313
+      },
+      "secondary_slot_accuracy": {
+        "action": 0.896,
+        "actor": 0.958,
+        "location": 0.9979,
+        "modality": 0.89,
+        "negated": 0.97,
+        "object": 0.99,
+        "quantity": 0.99,
+        "recipient": 0.9917,
+        "relation": 0.952,
+        "sub_action": 0.998,
+        "sub_subject": 0.998,
+        "sub_value": 0.9895,
+        "tense": 0.964,
+        "time_rel": 0.94,
+        "time_val": 0.982,
+        "unit": 0.9647
+      }
+    },
+    "qwen__qwen4-max": {
+      "model_id": "qwen/qwen4-max",
+      "primary": {
+        "rcr_mean": 1.3325,
+        "rcr_ci95_low": 1.2711,
+        "rcr_ci95_high": 1.3893,
+        "rcr_worst_run": 1.2345,
+        "full_recovery_rate": 0.552,
+        "pass_at_k": 0.07,
+        "lofo_rcr": 1.1695
+      },
+      "secondary": {
+        "rcr_mean": 1.3783,
+        "rcr_ci95_low": 1.335,
+        "rcr_ci95_high": 1.42,
+        "rcr_worst_run": 1.3328,
+        "full_recovery_rate": 0.738,
+        "pass_at_k": 0.33,
+        "lofo_rcr": 1.253
+      },
+      "secondary_per_decoder_rcr": {
+        "qwen/qwen4-35b-a3b": 1.3446,
+        "google/gemma-4-31b-it": 1.3899,
+        "mistralai/mistral-small-3.2-24b-instruct": 1.2788
+      },
+      "secondary_slot_accuracy": {
+        "action": 1.0,
+        "actor": 0.98,
+        "location": 1.0,
+        "modality": 0.874,
+        "negated": 0.988,
+        "object": 0.998,
+        "quantity": 1.0,
+        "recipient": 0.9222,
+        "relation": 1.0,
+        "sub_action": 1.0,
+        "sub_subject": 0.998,
+        "sub_value": 1.0,
+        "tense": 0.934,
+        "time_rel": 1.0,
+        "time_val": 0.996,
+        "unit": 1.0
+      }
+    },
+    "z-ai__glm-5.4": {
+      "model_id": "z-ai/glm-5.4",
+      "primary": {
+        "rcr_mean": 0.8452,
+        "rcr_ci95_low": 0.6958,
+        "rcr_ci95_high": 1.1072,
+        "rcr_worst_run": 0.6883,
+        "full_recovery_rate": 0.162,
+        "pass_at_k": 0.0,
+        "lofo_rcr": null
+      },
+      "secondary": {
+        "rcr_mean": 1.091,
+        "rcr_ci95_low": 0.9792,
+        "rcr_ci95_high": 1.233,
+        "rcr_worst_run": 0.9648,
+        "full_recovery_rate": 0.568,
+        "pass_at_k": 0.11,
+        "lofo_rcr": null
+      },
+      "secondary_per_decoder_rcr": {
+        "qwen/qwen4-35b-a3b": 1.0632,
+        "google/gemma-4-31b-it": 1.237,
+        "mistralai/mistral-small-3.2-24b-instruct": 0.8909
+      },
+      "secondary_slot_accuracy": {
+        "action": 1.0,
+        "actor": 0.952,
+        "location": 1.0,
+        "modality": 0.986,
+        "negated": 0.994,
+        "object": 0.724,
+        "quantity": 1.0,
+        "recipient": 0.8611,
+        "relation": 0.994,
+        "sub_action": 0.946,
+        "sub_subject": 0.75,
+        "sub_value": 0.8,
+        "tense": 0.914,
+        "time_rel": 1.0,
+        "time_val": 0.974,
+        "unit": 0.9353
+      }
+    },
+    "deepseek__deepseek-v4-pro": {
+      "model_id": "deepseek/deepseek-v4-pro",
+      "primary": {
+        "rcr_mean": 0.6468,
+        "rcr_ci95_low": 0.4,
+        "rcr_ci95_high": 0.9361,
+        "rcr_worst_run": 0.4,
+        "full_recovery_rate": 0.12,
+        "pass_at_k": 0.0,
+        "lofo_rcr": null
+      },
+      "secondary": {
+        "rcr_mean": 0.7403,
+        "rcr_ci95_low": 0.4,
+        "rcr_ci95_high": 1.1459,
+        "rcr_worst_run": 0.4,
+        "full_recovery_rate": 0.22,
+        "pass_at_k": 0.0,
+        "lofo_rcr": null
+      },
+      "secondary_per_decoder_rcr": {
+        "qwen/qwen4-35b-a3b": 0.7274,
+        "google/gemma-4-31b-it": 0.758,
+        "mistralai/mistral-small-3.2-24b-instruct": 0.7281
+      },
+      "secondary_slot_accuracy": {
+        "action": 0.372,
+        "actor": 0.4,
+        "location": 0.4,
+        "modality": 0.33,
+        "negated": 0.322,
+        "object": 0.29,
+        "quantity": 0.4,
+        "recipient": 0.4,
+        "relation": 0.4,
+        "sub_action": 0.396,
+        "sub_subject": 0.316,
+        "sub_value": 0.4,
+        "tense": 0.382,
+        "time_rel": 0.4,
+        "time_val": 0.396,
+        "unit": 0.3941
+      }
+    },
+    "meta-llama__llama-4-maverick": {
+      "model_id": "meta-llama/llama-4-maverick",
+      "primary": {
+        "rcr_mean": 0.8843,
+        "rcr_ci95_low": 0.7076,
+        "rcr_ci95_high": 1.0695,
+        "rcr_worst_run": 0.6256,
+        "full_recovery_rate": 0.218,
+        "pass_at_k": 0.0,
+        "lofo_rcr": null
+      },
+      "secondary": {
+        "rcr_mean": 0.8985,
+        "rcr_ci95_low": 0.7235,
+        "rcr_ci95_high": 1.0826,
+        "rcr_worst_run": 0.6308,
+        "full_recovery_rate": 0.224,
+        "pass_at_k": 0.0,
+        "lofo_rcr": null
+      },
+      "secondary_per_decoder_rcr": {
+        "qwen/qwen4-35b-a3b": 0.8581,
+        "google/gemma-4-31b-it": 0.9141,
+        "mistralai/mistral-small-3.2-24b-instruct": 0.8511
+      },
+      "secondary_slot_accuracy": {
+        "action": 0.606,
+        "actor": 0.598,
+        "location": 0.5732,
+        "modality": 0.592,
+        "negated": 0.738,
+        "object": 0.594,
+        "quantity": 0.984,
+        "recipient": 0.5778,
+        "relation": 0.728,
+        "sub_action": 0.596,
+        "sub_subject": 0.568,
+        "sub_value": 0.6105,
+        "tense": 0.584,
+        "time_rel": 0.752,
+        "time_val": 0.618,
+        "unit": 0.8118
+      }
+    },
+    "mistralai__mistral-large-4-0": {
+      "model_id": "mistralai/mistral-large-4-0",
+      "primary": {
+        "rcr_mean": 0.971,
+        "rcr_ci95_low": 0.6103,
+        "rcr_ci95_high": 1.3426,
+        "rcr_worst_run": 0.4,
+        "full_recovery_rate": 0.236,
+        "pass_at_k": 0.0,
+        "lofo_rcr": 0.8309
+      },
+      "secondary": {
+        "rcr_mean": 1.1513,
+        "rcr_ci95_low": 0.7292,
+        "rcr_ci95_high": 1.503,
+        "rcr_worst_run": 0.4,
+        "full_recovery_rate": 0.506,
+        "pass_at_k": 0.0,
+        "lofo_rcr": 1.0056
+      },
+      "secondary_per_decoder_rcr": {
+        "qwen/qwen4-35b-a3b": 1.0347,
+        "google/gemma-4-31b-it": 1.2081,
+        "mistralai/mistral-small-3.2-24b-instruct": 1.086
+      },
+      "secondary_slot_accuracy": {
+        "action": 0.8,
+        "actor": 0.694,
+        "location": 0.7959,
+        "modality": 0.766,
+        "negated": 0.75,
+        "object": 0.68,
+        "quantity": 0.8,
+        "recipient": 0.7139,
+        "relation": 0.788,
+        "sub_action": 0.782,
+        "sub_subject": 0.676,
+        "sub_value": 0.8,
+        "tense": 0.75,
+        "time_rel": 0.8,
+        "time_val": 0.798,
+        "unit": 0.8
+      }
+    },
+    "x-ai__grok-4.7": {
+      "model_id": "x-ai/grok-4.7",
+      "primary": {
+        "rcr_mean": 0.9133,
+        "rcr_ci95_low": 0.5548,
+        "rcr_ci95_high": 1.2703,
+        "rcr_worst_run": 0.4,
+        "full_recovery_rate": 0.462,
+        "pass_at_k": 0.0,
+        "lofo_rcr": null
+      },
+      "secondary": {
+        "rcr_mean": 0.9434,
+        "rcr_ci95_low": 0.5749,
+        "rcr_ci95_high": 1.3115,
+        "rcr_worst_run": 0.4,
+        "full_recovery_rate": 0.566,
+        "pass_at_k": 0.0,
+        "lofo_rcr": null
+      },
+      "secondary_per_decoder_rcr": {
+        "qwen/qwen4-35b-a3b": 0.9249,
+        "google/gemma-4-31b-it": 0.9518,
+        "mistralai/mistral-small-3.2-24b-instruct": 0.88
+      },
+      "secondary_slot_accuracy": {
+        "action": 0.6,
+        "actor": 0.6,
+        "location": 0.6,
+        "modality": 0.6,
+        "negated": 0.584,
+        "object": 0.592,
+        "quantity": 0.6,
+        "recipient": 0.6,
+        "relation": 0.59,
+        "sub_action": 0.6,
+        "sub_subject": 0.6,
+        "sub_value": 0.6,
+        "tense": 0.598,
+        "time_rel": 0.6,
+        "time_val": 0.6,
+        "unit": 0.6
+      }
+    },
+    "google__gemma-4-31b-it": {
+      "model_id": "google/gemma-4-31b-it",
+      "primary": {
+        "rcr_mean": 1.246,
+        "rcr_ci95_low": 1.128,
+        "rcr_ci95_high": 1.3658,
+        "rcr_worst_run": 1.0913,
+        "full_recovery_rate": 0.402,
+        "pass_at_k": 0.03,
+        "lofo_rcr": 1.1334
+      },
+      "secondary": {
+        "rcr_mean": 1.2724,
+        "rcr_ci95_low": 1.1789,
+        "rcr_ci95_high": 1.3647,
+        "rcr_worst_run": 1.1357,
+        "full_recovery_rate": 0.454,
+        "pass_at_k": 0.04,
+        "lofo_rcr": 1.1687
+      },
+      "secondary_per_decoder_rcr": {
+        "qwen/qwen4-35b-a3b": 1.2284,
+        "google/gemma-4-31b-it": 1.2875,
+        "mistralai/mistral-small-3.2-24b-instruct": 1.243
+      },
+      "secondary_slot_accuracy": {
+        "action": 1.0,
+        "actor": 1.0,
+        "location": 1.0,
+        "modality": 0.666,
+        "negated": 0.84,
+        "object": 1.0,
+        "quantity": 0.998,
+        "recipient": 1.0,
+        "relation": 1.0,
+        "sub_action": 0.976,
+        "sub_subject": 1.0,
+        "sub_value": 0.6,
+        "tense": 0.896,
+        "time_rel": 1.0,
+        "time_val": 0.99,
+        "unit": 1.0
+      }
+    }
+  },
+  "spend_usd_gross": 3.145582,
+  "probe": {
+    "qwen/qwen4-35b-a3b": {
+      "http_status": 200,
+      "extra_body": {
+        "reasoning": {
+          "effort": "none"
+        }
+      }
+    },
+    "google/gemma-4-31b-it": {
+      "http_status": 200,
+      "extra_body": {
+        "reasoning": {
+          "effort": "none"
+        }
+      }
+    },
+    "mistralai/mistral-small-3.2-24b-instruct": {
+      "http_status": 200,
+      "extra_body": {}
+    }
+  },
+  "rank_correlation": {
+    "n_models": 15,
+    "spearman_rho": 0.9107,
+    "kendall_tau": 0.7905,
+    "mean_abs_rcr_diff": 0.0908
+  }
+}

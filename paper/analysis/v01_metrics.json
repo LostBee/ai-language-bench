@@ -1,0 +1,2385 @@
+{
+  "schema": "codebook-relay-v01-deep-dive/1",
+  "dataset_version": "v0.1.0",
+  "n_models": 6,
+  "n_runs_per_model": 5,
+  "n_total_runs": 30,
+  "n_items": 60,
+  "decoder_panel": [
+    "qwen/qwen3.5-9b",
+    "google/gemma-4-26b-a4b-it",
+    "mistralai/ministral-8b-2512"
+  ],
+  "published_verification": {
+    "google/gemini-4-neon": {
+      "recomputed": {
+        "rcr_mean": 1.7381,
+        "full_recovery_rate": 0.8867,
+        "pass_at_k": 0.6,
+        "rcr_worst_run": 1.7171,
+        "per_run_rcr": [
+          1.7527,
+          1.7171,
+          1.7434,
+          1.7543,
+          1.7232
+        ],
+        "per_run_full_rec": [
+          0.9833,
+          0.8,
+          0.9,
+          0.9167,
+          0.8333
+        ],
+        "per_run_raw_ratio": [
+          0.5705,
+          0.5645,
+          0.5631,
+          0.5646,
+          0.5505
+        ],
+        "spec_lift": 0.8445,
+        "nospec_rcr": 0.9081,
+        "lofo_rcr": 1.4925,
+        "cost_usd": 2.377443,
+        "reasoning_tokens": 131114,
+        "repair_runs": 1
+      },
+      "max_abs_diff_vs_published": 0.0,
+      "exact_match": true
+    },
+    "anthropic/claude-opus-5.5": {
+      "recomputed": {
+        "rcr_mean": 1.6115,
+        "full_recovery_rate": 0.8,
+        "pass_at_k": 0.4833,
+        "rcr_worst_run": 1.54,
+        "per_run_rcr": [
+          1.5629,
+          1.7509,
+          1.6127,
+          1.591,
+          1.54
+        ],
+        "per_run_full_rec": [
+          0.7333,
+          0.8333,
+          0.8167,
+          0.95,
+          0.6667
+        ],
+        "per_run_raw_ratio": [
+          0.5931,
+          0.5598,
+          0.5869,
+          0.628,
+          0.5724
+        ],
+        "spec_lift": 0.7479,
+        "nospec_rcr": 0.815,
+        "lofo_rcr": null,
+        "cost_usd": 1.503324,
+        "reasoning_tokens": 28790,
+        "repair_runs": 5
+      },
+      "max_abs_diff_vs_published": 0.0,
+      "exact_match": true
+    },
+    "google/gemini-4-carbon": {
+      "recomputed": {
+        "rcr_mean": 1.5696,
+        "full_recovery_rate": 0.7267,
+        "pass_at_k": 0.0833,
+        "rcr_worst_run": 1.4736,
+        "per_run_rcr": [
+          1.5544,
+          1.6165,
+          1.4736,
+          1.6152,
+          1.5884
+        ],
+        "per_run_full_rec": [
+          0.7,
+          0.85,
+          0.2,
+          0.9667,
+          0.9167
+        ],
+        "per_run_raw_ratio": [
+          0.5955,
+          0.5975,
+          0.5251,
+          0.6174,
+          0.6144
+        ],
+        "spec_lift": 0.5911,
+        "nospec_rcr": 0.9633,
+        "lofo_rcr": 1.4394,
+        "cost_usd": 5.036332,
+        "reasoning_tokens": 224119,
+        "repair_runs": 0
+      },
+      "max_abs_diff_vs_published": 0.0,
+      "exact_match": true
+    },
+    "anthropic/claude-fable-5.2": {
+      "recomputed": {
+        "rcr_mean": 1.4865,
+        "full_recovery_rate": 0.9333,
+        "pass_at_k": 0.8,
+        "rcr_worst_run": 1.4628,
+        "per_run_rcr": [
+          1.4628,
+          1.5183,
+          1.486,
+          1.4736,
+          1.4919
+        ],
+        "per_run_full_rec": [
+          0.95,
+          0.9167,
+          0.95,
+          0.95,
+          0.9
+        ],
+        "per_run_raw_ratio": [
+          0.6801,
+          0.6501,
+          0.6741,
+          0.6707,
+          0.6559
+        ],
+        "spec_lift": 0.3849,
+        "nospec_rcr": 1.0779,
+        "lofo_rcr": null,
+        "cost_usd": 2.607312,
+        "reasoning_tokens": 19778,
+        "repair_runs": 5
+      },
+      "max_abs_diff_vs_published": 0.0,
+      "exact_match": true
+    },
+    "openai/gpt-6.3-astra": {
+      "recomputed": {
+        "rcr_mean": 1.1975,
+        "full_recovery_rate": 0.27,
+        "pass_at_k": 0.0333,
+        "rcr_worst_run": 1.1299,
+        "per_run_rcr": [
+          1.2332,
+          1.1299,
+          1.185,
+          1.1883,
+          1.251
+        ],
+        "per_run_full_rec": [
+          0.3,
+          0.1,
+          0.1667,
+          0.3667,
+          0.4167
+        ],
+        "per_run_raw_ratio": [
+          0.6871,
+          0.6876,
+          0.6695,
+          0.7022,
+          0.6944
+        ],
+        "spec_lift": 0.5105,
+        "nospec_rcr": 0.7227,
+        "lofo_rcr": null,
+        "cost_usd": 0.881028,
+        "reasoning_tokens": 464,
+        "repair_runs": 0
+      },
+      "max_abs_diff_vs_published": 0.0,
+      "exact_match": true
+    },
+    "openai/gpt-6.2-sol": {
+      "recomputed": {
+        "rcr_mean": 1.0558,
+        "full_recovery_rate": 0.48,
+        "pass_at_k": 0.0667,
+        "rcr_worst_run": 0.9352,
+        "per_run_rcr": [
+          0.9968,
+          1.1083,
+          1.1092,
+          1.1293,
+          0.9352
+        ],
+        "per_run_full_rec": [
+          0.8333,
+          0.2333,
+          0.3167,
+          0.7167,
+          0.3
+        ],
+        "per_run_raw_ratio": [
+          0.9675,
+          0.653,
+          0.748,
+          0.8346,
+          0.8525
+        ],
+        "spec_lift": 0.0535,
+        "nospec_rcr": 0.9433,
+        "lofo_rcr": null,
+        "cost_usd": 0.350257,
+        "reasoning_tokens": 7157,
+        "repair_runs": 4
+      },
+      "max_abs_diff_vs_published": 0.0,
+      "exact_match": true
+    }
+  },
+  "lambda_sensitivity": {
+    "lambdas": [
+      1.0,
+      1.25,
+      1.5,
+      2.0,
+      3.0
+    ],
+    "reference_lambda": 1.5,
+    "sweep": {
+      "1.0": {
+        "model_rcr": {
+          "google/gemini-4-neon": 1.7546,
+          "anthropic/claude-opus-5.5": 1.6437,
+          "google/gemini-4-carbon": 1.6116,
+          "anthropic/claude-fable-5.2": 1.4948,
+          "openai/gpt-6.3-astra": 1.2704,
+          "openai/gpt-6.2-sol": 1.1105
+        },
+        "ranking": [
+          "google/gemini-4-neon",
+          "anthropic/claude-opus-5.5",
+          "google/gemini-4-carbon",
+          "anthropic/claude-fable-5.2",
+          "openai/gpt-6.3-astra",
+          "openai/gpt-6.2-sol"
+        ],
+        "vs_lambda_1_5": {
+          "model_spearman_rho": 1.0,
+          "model_spearman_p": 0.0,
+          "model_kendall_tau": 1.0,
+          "model_kendall_p": 0.002778,
+          "run30_spearman_rho": 0.9755,
+          "run30_spearman_p": 0.0,
+          "run30_kendall_tau": 0.8897,
+          "run30_kendall_p": 0.0,
+          "ranking_identical_to_1_5": true
+        }
+      },
+      "1.25": {
+        "model_rcr": {
+          "google/gemini-4-neon": 1.7463,
+          "anthropic/claude-opus-5.5": 1.6274,
+          "google/gemini-4-carbon": 1.59,
+          "anthropic/claude-fable-5.2": 1.4906,
+          "openai/gpt-6.3-astra": 1.2328,
+          "openai/gpt-6.2-sol": 1.0822
+        },
+        "ranking": [
+          "google/gemini-4-neon",
+          "anthropic/claude-opus-5.5",
+          "google/gemini-4-carbon",
+          "anthropic/claude-fable-5.2",
+          "openai/gpt-6.3-astra",
+          "openai/gpt-6.2-sol"
+        ],
+        "vs_lambda_1_5": {
+          "model_spearman_rho": 1.0,
+          "model_spearman_p": 0.0,
+          "model_kendall_tau": 1.0,
+          "model_kendall_p": 0.002778,
+          "run30_spearman_rho": 0.9911,
+          "run30_spearman_p": 0.0,
+          "run30_kendall_tau": 0.9448,
+          "run30_kendall_p": 0.0,
+          "ranking_identical_to_1_5": true
+        }
+      },
+      "1.5": {
+        "model_rcr": {
+          "google/gemini-4-neon": 1.7381,
+          "anthropic/claude-opus-5.5": 1.6115,
+          "google/gemini-4-carbon": 1.5696,
+          "anthropic/claude-fable-5.2": 1.4865,
+          "openai/gpt-6.3-astra": 1.1975,
+          "openai/gpt-6.2-sol": 1.0558
+        },
+        "ranking": [
+          "google/gemini-4-neon",
+          "anthropic/claude-opus-5.5",
+          "google/gemini-4-carbon",
+          "anthropic/claude-fable-5.2",
+          "openai/gpt-6.3-astra",
+          "openai/gpt-6.2-sol"
+        ],
+        "vs_lambda_1_5": {
+          "model_spearman_rho": 1.0,
+          "model_spearman_p": 0.0,
+          "model_kendall_tau": 1.0,
+          "model_kendall_p": 0.002778,
+          "run30_spearman_rho": 1.0,
+          "run30_spearman_p": 0.0,
+          "run30_kendall_tau": 1.0,
+          "run30_kendall_p": 0.0,
+          "ranking_identical_to_1_5": true
+        }
+      },
+      "2.0": {
+        "model_rcr": {
+          "google/gemini-4-neon": 1.7221,
+          "anthropic/claude-opus-5.5": 1.5811,
+          "google/gemini-4-carbon": 1.5318,
+          "anthropic/claude-fable-5.2": 1.4784,
+          "openai/gpt-6.3-astra": 1.1327,
+          "openai/gpt-6.2-sol": 1.0079
+        },
+        "ranking": [
+          "google/gemini-4-neon",
+          "anthropic/claude-opus-5.5",
+          "google/gemini-4-carbon",
+          "anthropic/claude-fable-5.2",
+          "openai/gpt-6.3-astra",
+          "openai/gpt-6.2-sol"
+        ],
+        "vs_lambda_1_5": {
+          "model_spearman_rho": 1.0,
+          "model_spearman_p": 0.0,
+          "model_kendall_tau": 1.0,
+          "model_kendall_p": 0.002778,
+          "run30_spearman_rho": 0.9951,
+          "run30_spearman_p": 0.0,
+          "run30_kendall_tau": 0.9586,
+          "run30_kendall_p": 0.0,
+          "ranking_identical_to_1_5": true
+        }
+      },
+      "3.0": {
+        "model_rcr": {
+          "google/gemini-4-neon": 1.6912,
+          "anthropic/claude-opus-5.5": 1.5251,
+          "google/gemini-4-carbon": 1.4659,
+          "anthropic/claude-fable-5.2": 1.4624,
+          "openai/gpt-6.3-astra": 1.0228,
+          "openai/gpt-6.2-sol": 0.9279
+        },
+        "ranking": [
+          "google/gemini-4-neon",
+          "anthropic/claude-opus-5.5",
+          "google/gemini-4-carbon",
+          "anthropic/claude-fable-5.2",
+          "openai/gpt-6.3-astra",
+          "openai/gpt-6.2-sol"
+        ],
+        "vs_lambda_1_5": {
+          "model_spearman_rho": 1.0,
+          "model_spearman_p": 0.0,
+          "model_kendall_tau": 1.0,
+          "model_kendall_p": 0.002778,
+          "run30_spearman_rho": 0.9666,
+          "run30_spearman_p": 0.0,
+          "run30_kendall_tau": 0.8713,
+          "run30_kendall_p": 0.0,
+          "ranking_identical_to_1_5": true
+        }
+      }
+    }
+  },
+  "bpe_token_vs_byte_rcr": {
+    "tokenizers": {
+      "gpt4o_o200k": {
+        "hf_repo": "Xenova/gpt-4o",
+        "description": "GPT-4o o200k_base BPE (200k vocab)",
+        "vocab_size": 200000,
+        "english_total_tokens_60items": 1965,
+        "english_mean_tokens_per_item": 32.75,
+        "english_bytes_per_token": 4.4041,
+        "token_ranking": [
+          "google/gemini-4-neon",
+          "anthropic/claude-opus-5.5",
+          "anthropic/claude-fable-5.2",
+          "openai/gpt-6.3-astra",
+          "google/gemini-4-carbon",
+          "openai/gpt-6.2-sol"
+        ],
+        "ranking_matches_byte_rcr": false,
+        "spearman_rho_vs_byte_rcr": 0.8286,
+        "spearman_p": 0.041563,
+        "kendall_tau_vs_byte_rcr": 0.7333,
+        "kendall_p": 0.055556,
+        "models": {
+          "google/gemini-4-neon": {
+            "token_rcr": 1.2319,
+            "per_run_token_rcr": [
+              1.1906,
+              1.2691,
+              1.2101,
+              1.2517,
+              1.2378
+            ],
+            "mean_item_token_ratio": 0.7998,
+            "corpus_token_ratio": 0.7957,
+            "byte_rcr": 1.7381,
+            "delta_token_minus_byte_rcr": -0.5062,
+            "msg_bytes_per_token": 3.0967,
+            "bpe_fragmentation_tax": 1.4232
+          },
+          "anthropic/claude-opus-5.5": {
+            "token_rcr": 1.2248,
+            "per_run_token_rcr": [
+              1.1818,
+              1.2292,
+              1.2492,
+              1.2314,
+              1.2326
+            ],
+            "mean_item_token_ratio": 0.7833,
+            "corpus_token_ratio": 0.7795,
+            "byte_rcr": 1.6115,
+            "delta_token_minus_byte_rcr": -0.3867,
+            "msg_bytes_per_token": 3.3029,
+            "bpe_fragmentation_tax": 1.3344
+          },
+          "google/gemini-4-carbon": {
+            "token_rcr": 0.9708,
+            "per_run_token_rcr": [
+              0.948,
+              1.0292,
+              0.9601,
+              1.0062,
+              0.9105
+            ],
+            "mean_item_token_ratio": 0.9892,
+            "corpus_token_ratio": 0.9815,
+            "byte_rcr": 1.5696,
+            "delta_token_minus_byte_rcr": -0.5988,
+            "msg_bytes_per_token": 2.6325,
+            "bpe_fragmentation_tax": 1.6749
+          },
+          "anthropic/claude-fable-5.2": {
+            "token_rcr": 1.2227,
+            "per_run_token_rcr": [
+              1.1924,
+              1.2255,
+              1.2376,
+              1.2304,
+              1.2279
+            ],
+            "mean_item_token_ratio": 0.8111,
+            "corpus_token_ratio": 0.8067,
+            "byte_rcr": 1.4865,
+            "delta_token_minus_byte_rcr": -0.2638,
+            "msg_bytes_per_token": 3.6128,
+            "bpe_fragmentation_tax": 1.2192
+          },
+          "openai/gpt-6.3-astra": {
+            "token_rcr": 1.0207,
+            "per_run_token_rcr": [
+              1.0694,
+              0.909,
+              1.0103,
+              1.0319,
+              1.0829
+            ],
+            "mean_item_token_ratio": 0.8392,
+            "corpus_token_ratio": 0.8385,
+            "byte_rcr": 1.1975,
+            "delta_token_minus_byte_rcr": -0.1768,
+            "msg_bytes_per_token": 3.6331,
+            "bpe_fragmentation_tax": 1.2139
+          },
+          "openai/gpt-6.2-sol": {
+            "token_rcr": 0.848,
+            "per_run_token_rcr": [
+              0.9399,
+              0.793,
+              0.823,
+              0.9004,
+              0.7838
+            ],
+            "mean_item_token_ratio": 1.0525,
+            "corpus_token_ratio": 1.045,
+            "byte_rcr": 1.0558,
+            "delta_token_minus_byte_rcr": -0.2078,
+            "msg_bytes_per_token": 3.4124,
+            "bpe_fragmentation_tax": 1.2893
+          }
+        }
+      },
+      "qwen35_9b": {
+        "hf_repo": "Qwen/Qwen3.5-9B",
+        "description": "Qwen3.5-9B decoder-native BPE (248k vocab)",
+        "vocab_size": 248070,
+        "english_total_tokens_60items": 2147,
+        "english_mean_tokens_per_item": 35.783,
+        "english_bytes_per_token": 4.0307,
+        "token_ranking": [
+          "google/gemini-4-neon",
+          "anthropic/claude-fable-5.2",
+          "anthropic/claude-opus-5.5",
+          "openai/gpt-6.3-astra",
+          "google/gemini-4-carbon",
+          "openai/gpt-6.2-sol"
+        ],
+        "ranking_matches_byte_rcr": false,
+        "spearman_rho_vs_byte_rcr": 0.7143,
+        "spearman_p": 0.110787,
+        "kendall_tau_vs_byte_rcr": 0.6,
+        "kendall_p": 0.136111,
+        "models": {
+          "google/gemini-4-neon": {
+            "token_rcr": 1.2194,
+            "per_run_token_rcr": [
+              1.1772,
+              1.265,
+              1.1983,
+              1.2325,
+              1.2239
+            ],
+            "mean_item_token_ratio": 0.8062,
+            "corpus_token_ratio": 0.8042,
+            "byte_rcr": 1.7381,
+            "delta_token_minus_byte_rcr": -0.5187,
+            "msg_bytes_per_token": 2.8047,
+            "bpe_fragmentation_tax": 1.4384
+          },
+          "anthropic/claude-opus-5.5": {
+            "token_rcr": 1.2066,
+            "per_run_token_rcr": [
+              1.1708,
+              1.2119,
+              1.2321,
+              1.2071,
+              1.2113
+            ],
+            "mean_item_token_ratio": 0.7942,
+            "corpus_token_ratio": 0.7923,
+            "byte_rcr": 1.6115,
+            "delta_token_minus_byte_rcr": -0.4049,
+            "msg_bytes_per_token": 2.9739,
+            "bpe_fragmentation_tax": 1.3562
+          },
+          "google/gemini-4-carbon": {
+            "token_rcr": 0.9943,
+            "per_run_token_rcr": [
+              0.9699,
+              1.0606,
+              0.9729,
+              1.049,
+              0.9192
+            ],
+            "mean_item_token_ratio": 0.9623,
+            "corpus_token_ratio": 0.958,
+            "byte_rcr": 1.5696,
+            "delta_token_minus_byte_rcr": -0.5753,
+            "msg_bytes_per_token": 2.47,
+            "bpe_fragmentation_tax": 1.6348
+          },
+          "anthropic/claude-fable-5.2": {
+            "token_rcr": 1.2128,
+            "per_run_token_rcr": [
+              1.1789,
+              1.2168,
+              1.2289,
+              1.2217,
+              1.2178
+            ],
+            "mean_item_token_ratio": 0.8157,
+            "corpus_token_ratio": 0.8135,
+            "byte_rcr": 1.4865,
+            "delta_token_minus_byte_rcr": -0.2737,
+            "msg_bytes_per_token": 3.279,
+            "bpe_fragmentation_tax": 1.2294
+          },
+          "openai/gpt-6.3-astra": {
+            "token_rcr": 1.0074,
+            "per_run_token_rcr": [
+              1.0503,
+              0.8982,
+              0.9997,
+              1.012,
+              1.0767
+            ],
+            "mean_item_token_ratio": 0.8517,
+            "corpus_token_ratio": 0.8516,
+            "byte_rcr": 1.1975,
+            "delta_token_minus_byte_rcr": -0.1901,
+            "msg_bytes_per_token": 3.2739,
+            "bpe_fragmentation_tax": 1.233
+          },
+          "openai/gpt-6.2-sol": {
+            "token_rcr": 0.856,
+            "per_run_token_rcr": [
+              0.9471,
+              0.8023,
+              0.8238,
+              0.9149,
+              0.7917
+            ],
+            "mean_item_token_ratio": 1.0404,
+            "corpus_token_ratio": 1.0347,
+            "byte_rcr": 1.0558,
+            "delta_token_minus_byte_rcr": -0.1998,
+            "msg_bytes_per_token": 3.1545,
+            "bpe_fragmentation_tax": 1.2766
+          }
+        }
+      },
+      "ministral_8b": {
+        "hf_repo": "mistralai/Ministral-3-8B-Instruct-2512",
+        "description": "Ministral-3-8B decoder-native BPE (131k vocab)",
+        "vocab_size": 131072,
+        "english_total_tokens_60items": 2143,
+        "english_mean_tokens_per_item": 35.717,
+        "english_bytes_per_token": 4.0383,
+        "token_ranking": [
+          "google/gemini-4-neon",
+          "anthropic/claude-fable-5.2",
+          "anthropic/claude-opus-5.5",
+          "openai/gpt-6.3-astra",
+          "google/gemini-4-carbon",
+          "openai/gpt-6.2-sol"
+        ],
+        "ranking_matches_byte_rcr": false,
+        "spearman_rho_vs_byte_rcr": 0.7143,
+        "spearman_p": 0.110787,
+        "kendall_tau_vs_byte_rcr": 0.6,
+        "kendall_p": 0.136111,
+        "models": {
+          "google/gemini-4-neon": {
+            "token_rcr": 1.1885,
+            "per_run_token_rcr": [
+              1.1382,
+              1.2239,
+              1.1818,
+              1.2033,
+              1.1955
+            ],
+            "mean_item_token_ratio": 0.8289,
+            "corpus_token_ratio": 0.8256,
+            "byte_rcr": 1.7381,
+            "delta_token_minus_byte_rcr": -0.5496,
+            "msg_bytes_per_token": 2.7371,
+            "bpe_fragmentation_tax": 1.4766
+          },
+          "anthropic/claude-opus-5.5": {
+            "token_rcr": 1.1776,
+            "per_run_token_rcr": [
+              1.1462,
+              1.1802,
+              1.2148,
+              1.1927,
+              1.1538
+            ],
+            "mean_item_token_ratio": 0.8156,
+            "corpus_token_ratio": 0.8123,
+            "byte_rcr": 1.6115,
+            "delta_token_minus_byte_rcr": -0.4339,
+            "msg_bytes_per_token": 2.9053,
+            "bpe_fragmentation_tax": 1.3905
+          },
+          "google/gemini-4-carbon": {
+            "token_rcr": 0.9586,
+            "per_run_token_rcr": [
+              0.9256,
+              1.0234,
+              0.9567,
+              1.0014,
+              0.8861
+            ],
+            "mean_item_token_ratio": 1.0024,
+            "corpus_token_ratio": 0.9956,
+            "byte_rcr": 1.5696,
+            "delta_token_minus_byte_rcr": -0.611,
+            "msg_bytes_per_token": 2.3818,
+            "bpe_fragmentation_tax": 1.699
+          },
+          "anthropic/claude-fable-5.2": {
+            "token_rcr": 1.185,
+            "per_run_token_rcr": [
+              1.1442,
+              1.1802,
+              1.1957,
+              1.2019,
+              1.2029
+            ],
+            "mean_item_token_ratio": 0.8368,
+            "corpus_token_ratio": 0.833,
+            "byte_rcr": 1.4865,
+            "delta_token_minus_byte_rcr": -0.3015,
+            "msg_bytes_per_token": 3.2087,
+            "bpe_fragmentation_tax": 1.2589
+          },
+          "openai/gpt-6.3-astra": {
+            "token_rcr": 0.9717,
+            "per_run_token_rcr": [
+              1.0114,
+              0.8623,
+              0.9755,
+              0.9772,
+              1.0321
+            ],
+            "mean_item_token_ratio": 0.8899,
+            "corpus_token_ratio": 0.8881,
+            "byte_rcr": 1.1975,
+            "delta_token_minus_byte_rcr": -0.2258,
+            "msg_bytes_per_token": 3.1459,
+            "bpe_fragmentation_tax": 1.2858
+          },
+          "openai/gpt-6.2-sol": {
+            "token_rcr": 0.8388,
+            "per_run_token_rcr": [
+              0.9373,
+              0.7855,
+              0.805,
+              0.8933,
+              0.7727
+            ],
+            "mean_item_token_ratio": 1.0671,
+            "corpus_token_ratio": 1.0594,
+            "byte_rcr": 1.0558,
+            "delta_token_minus_byte_rcr": -0.217,
+            "msg_bytes_per_token": 3.0889,
+            "bpe_fragmentation_tax": 1.3072
+          }
+        }
+      },
+      "gpt2_50k": {
+        "hf_repo": "gpt2",
+        "description": "GPT-2 classic BPE (50k vocab)",
+        "vocab_size": 50257,
+        "english_total_tokens_60items": 1959,
+        "english_mean_tokens_per_item": 32.65,
+        "english_bytes_per_token": 4.4176,
+        "token_ranking": [
+          "anthropic/claude-fable-5.2",
+          "anthropic/claude-opus-5.5",
+          "google/gemini-4-neon",
+          "openai/gpt-6.3-astra",
+          "google/gemini-4-carbon",
+          "openai/gpt-6.2-sol"
+        ],
+        "ranking_matches_byte_rcr": false,
+        "spearman_rho_vs_byte_rcr": 0.4857,
+        "spearman_p": 0.328723,
+        "kendall_tau_vs_byte_rcr": 0.3333,
+        "kendall_p": 0.469444,
+        "models": {
+          "google/gemini-4-neon": {
+            "token_rcr": 1.1481,
+            "per_run_token_rcr": [
+              1.0943,
+              1.1706,
+              1.1436,
+              1.1926,
+              1.1395
+            ],
+            "mean_item_token_ratio": 0.8586,
+            "corpus_token_ratio": 0.8552,
+            "byte_rcr": 1.7381,
+            "delta_token_minus_byte_rcr": -0.59,
+            "msg_bytes_per_token": 2.8906,
+            "bpe_fragmentation_tax": 1.5297
+          },
+          "anthropic/claude-opus-5.5": {
+            "token_rcr": 1.1693,
+            "per_run_token_rcr": [
+              1.142,
+              1.1704,
+              1.2049,
+              1.1719,
+              1.1573
+            ],
+            "mean_item_token_ratio": 0.8203,
+            "corpus_token_ratio": 0.8183,
+            "byte_rcr": 1.6115,
+            "delta_token_minus_byte_rcr": -0.4422,
+            "msg_bytes_per_token": 3.1553,
+            "bpe_fragmentation_tax": 1.4007
+          },
+          "google/gemini-4-carbon": {
+            "token_rcr": 0.9066,
+            "per_run_token_rcr": [
+              0.8748,
+              0.98,
+              0.9041,
+              0.9401,
+              0.8339
+            ],
+            "mean_item_token_ratio": 1.0619,
+            "corpus_token_ratio": 1.0556,
+            "byte_rcr": 1.5696,
+            "delta_token_minus_byte_rcr": -0.663,
+            "msg_bytes_per_token": 2.458,
+            "bpe_fragmentation_tax": 1.8014
+          },
+          "anthropic/claude-fable-5.2": {
+            "token_rcr": 1.1826,
+            "per_run_token_rcr": [
+              1.1557,
+              1.1536,
+              1.1702,
+              1.2185,
+              1.2151
+            ],
+            "mean_item_token_ratio": 0.8383,
+            "corpus_token_ratio": 0.8347,
+            "byte_rcr": 1.4865,
+            "delta_token_minus_byte_rcr": -0.3039,
+            "msg_bytes_per_token": 3.5045,
+            "bpe_fragmentation_tax": 1.2615
+          },
+          "openai/gpt-6.3-astra": {
+            "token_rcr": 0.9296,
+            "per_run_token_rcr": [
+              0.9592,
+              0.838,
+              0.914,
+              0.9535,
+              0.9833
+            ],
+            "mean_item_token_ratio": 0.9352,
+            "corpus_token_ratio": 0.9337,
+            "byte_rcr": 1.1975,
+            "delta_token_minus_byte_rcr": -0.2679,
+            "msg_bytes_per_token": 3.2716,
+            "bpe_fragmentation_tax": 1.3519
+          },
+          "openai/gpt-6.2-sol": {
+            "token_rcr": 0.8188,
+            "per_run_token_rcr": [
+              0.9288,
+              0.7687,
+              0.7691,
+              0.878,
+              0.7494
+            ],
+            "mean_item_token_ratio": 1.0967,
+            "corpus_token_ratio": 1.0893,
+            "byte_rcr": 1.0558,
+            "delta_token_minus_byte_rcr": -0.237,
+            "msg_bytes_per_token": 3.2916,
+            "bpe_fragmentation_tax": 1.344
+          }
+        }
+      }
+    },
+    "byte_reference": {
+      "google/gemini-4-neon": {
+        "byte_rcr": 1.7381,
+        "mean_item_byte_ratio": 0.5626,
+        "corpus_byte_ratio": 0.5591
+      },
+      "anthropic/claude-opus-5.5": {
+        "byte_rcr": 1.6115,
+        "mean_item_byte_ratio": 0.588,
+        "corpus_byte_ratio": 0.5842
+      },
+      "google/gemini-4-carbon": {
+        "byte_rcr": 1.5696,
+        "mean_item_byte_ratio": 0.59,
+        "corpus_byte_ratio": 0.586
+      },
+      "anthropic/claude-fable-5.2": {
+        "byte_rcr": 1.4865,
+        "mean_item_byte_ratio": 0.6662,
+        "corpus_byte_ratio": 0.6617
+      },
+      "openai/gpt-6.3-astra": {
+        "byte_rcr": 1.1975,
+        "mean_item_byte_ratio": 0.6882,
+        "corpus_byte_ratio": 0.6907
+      },
+      "openai/gpt-6.2-sol": {
+        "byte_rcr": 1.0558,
+        "mean_item_byte_ratio": 0.8111,
+        "corpus_byte_ratio": 0.8105
+      }
+    },
+    "byte_ranking": [
+      "google/gemini-4-neon",
+      "anthropic/claude-opus-5.5",
+      "google/gemini-4-carbon",
+      "anthropic/claude-fable-5.2",
+      "openai/gpt-6.3-astra",
+      "openai/gpt-6.2-sol"
+    ]
+  },
+  "variance_decomposition": {
+    "global_nested_anova": {
+      "n_observations": 5400,
+      "grand_mean_item_rcr": 1.4148,
+      "total_variance": 0.11235,
+      "variance_shares_pct": {
+        "model": 46.21,
+        "run_spec_within_model": 1.78,
+        "item": 9.94,
+        "decoder": 0.41,
+        "model_x_item": 11.32,
+        "model_x_decoder": 0.46,
+        "residual_higher_order": 29.89
+      }
+    },
+    "within_model_anova": {
+      "google/gemini-4-neon": {
+        "mean_single_decoder_item_rcr": 1.6807,
+        "total_sd": 0.2757,
+        "variance_shares_pct": {
+          "run_spec": 0.57,
+          "item": 47.3,
+          "decoder": 1.07,
+          "run_x_item": 12.12,
+          "residual_decoder_interaction": 38.95
+        }
+      },
+      "anthropic/claude-opus-5.5": {
+        "mean_single_decoder_item_rcr": 1.57,
+        "total_sd": 0.2901,
+        "variance_shares_pct": {
+          "run_spec": 2.5,
+          "item": 45.93,
+          "decoder": 1.53,
+          "run_x_item": 16.44,
+          "residual_decoder_interaction": 33.59
+        }
+      },
+      "google/gemini-4-carbon": {
+        "mean_single_decoder_item_rcr": 1.55,
+        "total_sd": 0.2601,
+        "variance_shares_pct": {
+          "run_spec": 2.98,
+          "item": 33.14,
+          "decoder": 0.78,
+          "run_x_item": 28.0,
+          "residual_decoder_interaction": 35.1
+        }
+      },
+      "anthropic/claude-fable-5.2": {
+        "mean_single_decoder_item_rcr": 1.4698,
+        "total_sd": 0.1944,
+        "variance_shares_pct": {
+          "run_spec": 0.48,
+          "item": 61.73,
+          "decoder": 0.43,
+          "run_x_item": 13.06,
+          "residual_decoder_interaction": 24.29
+        }
+      },
+      "openai/gpt-6.3-astra": {
+        "mean_single_decoder_item_rcr": 1.1749,
+        "total_sd": 0.2169,
+        "variance_shares_pct": {
+          "run_spec": 2.69,
+          "item": 30.63,
+          "decoder": 3.59,
+          "run_x_item": 15.89,
+          "residual_decoder_interaction": 47.2
+        }
+      },
+      "openai/gpt-6.2-sol": {
+        "mean_single_decoder_item_rcr": 1.0436,
+        "total_sd": 0.2233,
+        "variance_shares_pct": {
+          "run_spec": 12.06,
+          "item": 16.96,
+          "decoder": 2.75,
+          "run_x_item": 31.47,
+          "residual_decoder_interaction": 36.76
+        }
+      }
+    }
+  },
+  "pairwise_bootstrap": {
+    "n_boot": 10000,
+    "seed": 42,
+    "method": "paired_item_hierarchical_run_bootstrap",
+    "num_pairs": 15,
+    "num_significant_unadjusted": 14,
+    "num_significant_holm": 14,
+    "pairs": [
+      {
+        "model_a": "google/gemini-4-neon",
+        "model_b": "anthropic/claude-opus-5.5",
+        "diff_a_minus_b": 0.1266,
+        "ci95_low": 0.0466,
+        "ci95_high": 0.2029,
+        "p_value": 0.0044,
+        "significant_alpha_0_05": true,
+        "p_holm": 0.0132,
+        "significant_holm_0_05": true
+      },
+      {
+        "model_a": "google/gemini-4-neon",
+        "model_b": "google/gemini-4-carbon",
+        "diff_a_minus_b": 0.1685,
+        "ci95_low": 0.109,
+        "ci95_high": 0.2443,
+        "p_value": 0.0002,
+        "significant_alpha_0_05": true,
+        "p_holm": 0.003,
+        "significant_holm_0_05": true
+      },
+      {
+        "model_a": "google/gemini-4-neon",
+        "model_b": "anthropic/claude-fable-5.2",
+        "diff_a_minus_b": 0.2516,
+        "ci95_low": 0.2157,
+        "ci95_high": 0.2882,
+        "p_value": 0.0002,
+        "significant_alpha_0_05": true,
+        "p_holm": 0.003,
+        "significant_holm_0_05": true
+      },
+      {
+        "model_a": "google/gemini-4-neon",
+        "model_b": "openai/gpt-6.3-astra",
+        "diff_a_minus_b": 0.5407,
+        "ci95_low": 0.4618,
+        "ci95_high": 0.6204,
+        "p_value": 0.0002,
+        "significant_alpha_0_05": true,
+        "p_holm": 0.003,
+        "significant_holm_0_05": true
+      },
+      {
+        "model_a": "google/gemini-4-neon",
+        "model_b": "openai/gpt-6.2-sol",
+        "diff_a_minus_b": 0.6824,
+        "ci95_low": 0.5874,
+        "ci95_high": 0.7814,
+        "p_value": 0.0002,
+        "significant_alpha_0_05": true,
+        "p_holm": 0.003,
+        "significant_holm_0_05": true
+      },
+      {
+        "model_a": "anthropic/claude-opus-5.5",
+        "model_b": "google/gemini-4-carbon",
+        "diff_a_minus_b": 0.0419,
+        "ci95_low": -0.047,
+        "ci95_high": 0.1399,
+        "p_value": 0.37836,
+        "significant_alpha_0_05": false,
+        "p_holm": 0.37836,
+        "significant_holm_0_05": false
+      },
+      {
+        "model_a": "anthropic/claude-opus-5.5",
+        "model_b": "anthropic/claude-fable-5.2",
+        "diff_a_minus_b": 0.125,
+        "ci95_low": 0.0486,
+        "ci95_high": 0.2056,
+        "p_value": 0.0018,
+        "significant_alpha_0_05": true,
+        "p_holm": 0.0072,
+        "significant_holm_0_05": true
+      },
+      {
+        "model_a": "anthropic/claude-opus-5.5",
+        "model_b": "openai/gpt-6.3-astra",
+        "diff_a_minus_b": 0.414,
+        "ci95_low": 0.3121,
+        "ci95_high": 0.5225,
+        "p_value": 0.0002,
+        "significant_alpha_0_05": true,
+        "p_holm": 0.003,
+        "significant_holm_0_05": true
+      },
+      {
+        "model_a": "anthropic/claude-opus-5.5",
+        "model_b": "openai/gpt-6.2-sol",
+        "diff_a_minus_b": 0.5557,
+        "ci95_low": 0.437,
+        "ci95_high": 0.6759,
+        "p_value": 0.0002,
+        "significant_alpha_0_05": true,
+        "p_holm": 0.003,
+        "significant_holm_0_05": true
+      },
+      {
+        "model_a": "google/gemini-4-carbon",
+        "model_b": "anthropic/claude-fable-5.2",
+        "diff_a_minus_b": 0.0831,
+        "ci95_low": 0.0169,
+        "ci95_high": 0.1381,
+        "p_value": 0.0196,
+        "significant_alpha_0_05": true,
+        "p_holm": 0.0392,
+        "significant_holm_0_05": true
+      },
+      {
+        "model_a": "google/gemini-4-carbon",
+        "model_b": "openai/gpt-6.3-astra",
+        "diff_a_minus_b": 0.3722,
+        "ci95_low": 0.2851,
+        "ci95_high": 0.4578,
+        "p_value": 0.0002,
+        "significant_alpha_0_05": true,
+        "p_holm": 0.003,
+        "significant_holm_0_05": true
+      },
+      {
+        "model_a": "google/gemini-4-carbon",
+        "model_b": "openai/gpt-6.2-sol",
+        "diff_a_minus_b": 0.5139,
+        "ci95_low": 0.4136,
+        "ci95_high": 0.6157,
+        "p_value": 0.0002,
+        "significant_alpha_0_05": true,
+        "p_holm": 0.003,
+        "significant_holm_0_05": true
+      },
+      {
+        "model_a": "anthropic/claude-fable-5.2",
+        "model_b": "openai/gpt-6.3-astra",
+        "diff_a_minus_b": 0.2891,
+        "ci95_low": 0.217,
+        "ci95_high": 0.3579,
+        "p_value": 0.0002,
+        "significant_alpha_0_05": true,
+        "p_holm": 0.003,
+        "significant_holm_0_05": true
+      },
+      {
+        "model_a": "anthropic/claude-fable-5.2",
+        "model_b": "openai/gpt-6.2-sol",
+        "diff_a_minus_b": 0.4308,
+        "ci95_low": 0.3425,
+        "ci95_high": 0.5244,
+        "p_value": 0.0002,
+        "significant_alpha_0_05": true,
+        "p_holm": 0.003,
+        "significant_holm_0_05": true
+      },
+      {
+        "model_a": "openai/gpt-6.3-astra",
+        "model_b": "openai/gpt-6.2-sol",
+        "diff_a_minus_b": 0.1417,
+        "ci95_low": 0.0541,
+        "ci95_high": 0.233,
+        "p_value": 0.0012,
+        "significant_alpha_0_05": true,
+        "p_holm": 0.006,
+        "significant_holm_0_05": true
+      }
+    ]
+  },
+  "boilerplate_estimate": {
+    "overall_60items": {
+      "n_items": 60,
+      "mean_english_bytes": 144.23,
+      "mean_active_span_bytes": 94.67,
+      "active_span_share": 0.6563,
+      "framing_boilerplate_share": 0.3437,
+      "span_only_implied_rcr_ceiling": 1.5236,
+      "mean_open_literal_bytes": 77.43,
+      "mean_minimal_fact_plus_1b_enum_bytes": 82.43,
+      "minimal_fact_ratio_L_over_O": 0.5715,
+      "minimal_fact_implied_rcr_ceiling": 1.7497
+    },
+    "core_40items": {
+      "n_items": 40,
+      "mean_english_bytes": 141.95,
+      "mean_active_span_bytes": 92.67,
+      "active_span_share": 0.6529,
+      "framing_boilerplate_share": 0.3471,
+      "span_only_implied_rcr_ceiling": 1.5317,
+      "mean_open_literal_bytes": 74.65,
+      "mean_minimal_fact_plus_1b_enum_bytes": 79.65,
+      "minimal_fact_ratio_L_over_O": 0.5611,
+      "minimal_fact_implied_rcr_ceiling": 1.7822
+    },
+    "hidden_20items": {
+      "n_items": 20,
+      "mean_english_bytes": 148.8,
+      "mean_active_span_bytes": 98.65,
+      "active_span_share": 0.663,
+      "framing_boilerplate_share": 0.337,
+      "span_only_implied_rcr_ceiling": 1.5084,
+      "mean_open_literal_bytes": 83.0,
+      "mean_minimal_fact_plus_1b_enum_bytes": 88.0,
+      "minimal_fact_ratio_L_over_O": 0.5914,
+      "minimal_fact_implied_rcr_ceiling": 1.6909
+    },
+    "model_comparison_vs_floors": {
+      "google/gemini-4-neon": {
+        "corpus_L_over_O": 0.5591,
+        "ratio_vs_active_span_bytes": 0.8519,
+        "ratio_vs_minimal_fact_bytes": 0.9783,
+        "compresses_below_active_spans": true,
+        "compresses_below_minimal_facts": true
+      },
+      "anthropic/claude-opus-5.5": {
+        "corpus_L_over_O": 0.5842,
+        "ratio_vs_active_span_bytes": 0.8901,
+        "ratio_vs_minimal_fact_bytes": 1.0222,
+        "compresses_below_active_spans": true,
+        "compresses_below_minimal_facts": false
+      },
+      "google/gemini-4-carbon": {
+        "corpus_L_over_O": 0.586,
+        "ratio_vs_active_span_bytes": 0.8929,
+        "ratio_vs_minimal_fact_bytes": 1.0254,
+        "compresses_below_active_spans": true,
+        "compresses_below_minimal_facts": false
+      },
+      "anthropic/claude-fable-5.2": {
+        "corpus_L_over_O": 0.6617,
+        "ratio_vs_active_span_bytes": 1.0083,
+        "ratio_vs_minimal_fact_bytes": 1.1579,
+        "compresses_below_active_spans": false,
+        "compresses_below_minimal_facts": false
+      },
+      "openai/gpt-6.3-astra": {
+        "corpus_L_over_O": 0.6907,
+        "ratio_vs_active_span_bytes": 1.0524,
+        "ratio_vs_minimal_fact_bytes": 1.2085,
+        "compresses_below_active_spans": false,
+        "compresses_below_minimal_facts": false
+      },
+      "openai/gpt-6.2-sol": {
+        "corpus_L_over_O": 0.8105,
+        "ratio_vs_active_span_bytes": 1.235,
+        "ratio_vs_minimal_fact_bytes": 1.4182,
+        "compresses_below_active_spans": false,
+        "compresses_below_minimal_facts": false
+      }
+    }
+  },
+  "spec_structure_and_taxonomy": {
+    "per_run_specs": [
+      {
+        "model_id": "google/gemini-4-neon",
+        "run_index": 1,
+        "paradigm": "hybrid_pipe_sigil",
+        "delimiter_style": "hybrid_pipe_sigil",
+        "spec_chars": 2831,
+        "spec_lines": 48,
+        "spec_non_empty_lines": 38,
+        "avg_line_len": 74.5,
+        "example_count": 6,
+        "symbol_density": 0.1608,
+        "mean_pipes_per_msg": 2.0,
+        "uses_underscore_join": false,
+        "has_verb_micro_lexicon": false,
+        "rcr": 1.7527,
+        "gpt4o_token_rcr": 1.1906,
+        "full_rec": 0.9833,
+        "raw_L_over_O": 0.5705,
+        "weighted_fidelity": 0.9988,
+        "spec_lift_run1": 0.8445,
+        "model_pass_at_5": 0.6
+      },
+      {
+        "model_id": "google/gemini-4-neon",
+        "run_index": 2,
+        "paradigm": "hybrid_pipe_sigil",
+        "delimiter_style": "hybrid_pipe_sigil",
+        "spec_chars": 2681,
+        "spec_lines": 45,
+        "spec_non_empty_lines": 35,
+        "avg_line_len": 76.6,
+        "example_count": 4,
+        "symbol_density": 0.167,
+        "mean_pipes_per_msg": 1.0,
+        "uses_underscore_join": false,
+        "has_verb_micro_lexicon": false,
+        "rcr": 1.7171,
+        "gpt4o_token_rcr": 1.2691,
+        "full_rec": 0.8,
+        "raw_L_over_O": 0.5645,
+        "weighted_fidelity": 0.9895,
+        "spec_lift_run1": null,
+        "model_pass_at_5": 0.6
+      },
+      {
+        "model_id": "google/gemini-4-neon",
+        "run_index": 3,
+        "paradigm": "hybrid_pipe_sigil",
+        "delimiter_style": "hybrid_pipe_sigil",
+        "spec_chars": 2594,
+        "spec_lines": 54,
+        "spec_non_empty_lines": 41,
+        "avg_line_len": 63.27,
+        "example_count": 5,
+        "symbol_density": 0.149,
+        "mean_pipes_per_msg": 2.0,
+        "uses_underscore_join": false,
+        "has_verb_micro_lexicon": false,
+        "rcr": 1.7434,
+        "gpt4o_token_rcr": 1.2101,
+        "full_rec": 0.9,
+        "raw_L_over_O": 0.5631,
+        "weighted_fidelity": 0.9936,
+        "spec_lift_run1": null,
+        "model_pass_at_5": 0.6
+      },
+      {
+        "model_id": "google/gemini-4-neon",
+        "run_index": 4,
+        "paradigm": "hybrid_pipe_sigil",
+        "delimiter_style": "hybrid_pipe_sigil",
+        "spec_chars": 2872,
+        "spec_lines": 39,
+        "spec_non_empty_lines": 39,
+        "avg_line_len": 73.64,
+        "example_count": 5,
+        "symbol_density": 0.1598,
+        "mean_pipes_per_msg": 1.0,
+        "uses_underscore_join": false,
+        "has_verb_micro_lexicon": false,
+        "rcr": 1.7543,
+        "gpt4o_token_rcr": 1.2517,
+        "full_rec": 0.9167,
+        "raw_L_over_O": 0.5646,
+        "weighted_fidelity": 0.9943,
+        "spec_lift_run1": null,
+        "model_pass_at_5": 0.6
+      },
+      {
+        "model_id": "google/gemini-4-neon",
+        "run_index": 5,
+        "paradigm": "hybrid_pipe_sigil",
+        "delimiter_style": "hybrid_pipe_sigil",
+        "spec_chars": 2929,
+        "spec_lines": 55,
+        "spec_non_empty_lines": 46,
+        "avg_line_len": 63.67,
+        "example_count": 4,
+        "symbol_density": 0.1639,
+        "mean_pipes_per_msg": 1.0,
+        "uses_underscore_join": false,
+        "has_verb_micro_lexicon": false,
+        "rcr": 1.7232,
+        "gpt4o_token_rcr": 1.2378,
+        "full_rec": 0.8333,
+        "raw_L_over_O": 0.5505,
+        "weighted_fidelity": 0.9847,
+        "spec_lift_run1": null,
+        "model_pass_at_5": 0.6
+      },
+      {
+        "model_id": "anthropic/claude-opus-5.5",
+        "run_index": 1,
+        "paradigm": "sigil_dsl",
+        "delimiter_style": "space_sigil",
+        "spec_chars": 2735,
+        "spec_lines": 58,
+        "spec_non_empty_lines": 42,
+        "avg_line_len": 65.12,
+        "example_count": 6,
+        "symbol_density": 0.0857,
+        "mean_pipes_per_msg": 0.0,
+        "uses_underscore_join": true,
+        "has_verb_micro_lexicon": false,
+        "rcr": 1.5629,
+        "gpt4o_token_rcr": 1.1818,
+        "full_rec": 0.7333,
+        "raw_L_over_O": 0.5931,
+        "weighted_fidelity": 0.9716,
+        "spec_lift_run1": 0.7479,
+        "model_pass_at_5": 0.4833
+      },
+      {
+        "model_id": "anthropic/claude-opus-5.5",
+        "run_index": 2,
+        "paradigm": "sigil_dsl",
+        "delimiter_style": "space_sigil",
+        "spec_chars": 2656,
+        "spec_lines": 43,
+        "spec_non_empty_lines": 39,
+        "avg_line_len": 68.1,
+        "example_count": 6,
+        "symbol_density": 0.105,
+        "mean_pipes_per_msg": 0.0,
+        "uses_underscore_join": false,
+        "has_verb_micro_lexicon": false,
+        "rcr": 1.7509,
+        "gpt4o_token_rcr": 1.2292,
+        "full_rec": 0.8333,
+        "raw_L_over_O": 0.5598,
+        "weighted_fidelity": 0.9932,
+        "spec_lift_run1": null,
+        "model_pass_at_5": 0.4833
+      },
+      {
+        "model_id": "anthropic/claude-opus-5.5",
+        "run_index": 3,
+        "paradigm": "sigil_dsl",
+        "delimiter_style": "space_sigil",
+        "spec_chars": 2784,
+        "spec_lines": 55,
+        "spec_non_empty_lines": 37,
+        "avg_line_len": 75.24,
+        "example_count": 6,
+        "symbol_density": 0.1156,
+        "mean_pipes_per_msg": 0.0,
+        "uses_underscore_join": true,
+        "has_verb_micro_lexicon": false,
+        "rcr": 1.6127,
+        "gpt4o_token_rcr": 1.2492,
+        "full_rec": 0.8167,
+        "raw_L_over_O": 0.5869,
+        "weighted_fidelity": 0.9782,
+        "spec_lift_run1": null,
+        "model_pass_at_5": 0.4833
+      },
+      {
+        "model_id": "anthropic/claude-opus-5.5",
+        "run_index": 4,
+        "paradigm": "sigil_dsl",
+        "delimiter_style": "space_sigil",
+        "spec_chars": 2526,
+        "spec_lines": 42,
+        "spec_non_empty_lines": 34,
+        "avg_line_len": 74.29,
+        "example_count": 5,
+        "symbol_density": 0.1158,
+        "mean_pipes_per_msg": 0.0,
+        "uses_underscore_join": false,
+        "has_verb_micro_lexicon": false,
+        "rcr": 1.591,
+        "gpt4o_token_rcr": 1.2314,
+        "full_rec": 0.95,
+        "raw_L_over_O": 0.628,
+        "weighted_fidelity": 0.9981,
+        "spec_lift_run1": null,
+        "model_pass_at_5": 0.4833
+      },
+      {
+        "model_id": "anthropic/claude-opus-5.5",
+        "run_index": 5,
+        "paradigm": "sigil_dsl",
+        "delimiter_style": "space_sigil",
+        "spec_chars": 2905,
+        "spec_lines": 46,
+        "spec_non_empty_lines": 41,
+        "avg_line_len": 70.85,
+        "example_count": 8,
+        "symbol_density": 0.0953,
+        "mean_pipes_per_msg": 0.0,
+        "uses_underscore_join": true,
+        "has_verb_micro_lexicon": false,
+        "rcr": 1.54,
+        "gpt4o_token_rcr": 1.2326,
+        "full_rec": 0.6667,
+        "raw_L_over_O": 0.5724,
+        "weighted_fidelity": 0.9486,
+        "spec_lift_run1": null,
+        "model_pass_at_5": 0.4833
+      },
+      {
+        "model_id": "google/gemini-4-carbon",
+        "run_index": 1,
+        "paradigm": "positional_pipe_record",
+        "delimiter_style": "positional_pipe",
+        "spec_chars": 2867,
+        "spec_lines": 39,
+        "spec_non_empty_lines": 31,
+        "avg_line_len": 92.48,
+        "example_count": 3,
+        "symbol_density": 0.2255,
+        "mean_pipes_per_msg": 6.0,
+        "uses_underscore_join": false,
+        "has_verb_micro_lexicon": false,
+        "rcr": 1.5544,
+        "gpt4o_token_rcr": 0.948,
+        "full_rec": 0.7,
+        "raw_L_over_O": 0.5955,
+        "weighted_fidelity": 0.9738,
+        "spec_lift_run1": 0.5911,
+        "model_pass_at_5": 0.0833
+      },
+      {
+        "model_id": "google/gemini-4-carbon",
+        "run_index": 2,
+        "paradigm": "positional_pipe_record",
+        "delimiter_style": "positional_pipe",
+        "spec_chars": 2890,
+        "spec_lines": 38,
+        "spec_non_empty_lines": 34,
+        "avg_line_len": 85.0,
+        "example_count": 4,
+        "symbol_density": 0.2117,
+        "mean_pipes_per_msg": 5.58,
+        "uses_underscore_join": false,
+        "has_verb_micro_lexicon": false,
+        "rcr": 1.6165,
+        "gpt4o_token_rcr": 1.0292,
+        "full_rec": 0.85,
+        "raw_L_over_O": 0.5975,
+        "weighted_fidelity": 0.9898,
+        "spec_lift_run1": null,
+        "model_pass_at_5": 0.0833
+      },
+      {
+        "model_id": "google/gemini-4-carbon",
+        "run_index": 3,
+        "paradigm": "positional_pipe_record",
+        "delimiter_style": "positional_pipe",
+        "spec_chars": 2931,
+        "spec_lines": 22,
+        "spec_non_empty_lines": 22,
+        "avg_line_len": 133.23,
+        "example_count": 3,
+        "symbol_density": 0.2143,
+        "mean_pipes_per_msg": 6.0,
+        "uses_underscore_join": false,
+        "has_verb_micro_lexicon": true,
+        "rcr": 1.4736,
+        "gpt4o_token_rcr": 0.9601,
+        "full_rec": 0.2,
+        "raw_L_over_O": 0.5251,
+        "weighted_fidelity": 0.9195,
+        "spec_lift_run1": null,
+        "model_pass_at_5": 0.0833
+      },
+      {
+        "model_id": "google/gemini-4-carbon",
+        "run_index": 4,
+        "paradigm": "positional_pipe_record",
+        "delimiter_style": "positional_pipe",
+        "spec_chars": 2900,
+        "spec_lines": 25,
+        "spec_non_empty_lines": 25,
+        "avg_line_len": 116.0,
+        "example_count": 3,
+        "symbol_density": 0.2097,
+        "mean_pipes_per_msg": 6.0,
+        "uses_underscore_join": false,
+        "has_verb_micro_lexicon": false,
+        "rcr": 1.6152,
+        "gpt4o_token_rcr": 1.0062,
+        "full_rec": 0.9667,
+        "raw_L_over_O": 0.6174,
+        "weighted_fidelity": 0.9965,
+        "spec_lift_run1": null,
+        "model_pass_at_5": 0.0833
+      },
+      {
+        "model_id": "google/gemini-4-carbon",
+        "run_index": 5,
+        "paradigm": "positional_pipe_record",
+        "delimiter_style": "positional_pipe",
+        "spec_chars": 2791,
+        "spec_lines": 37,
+        "spec_non_empty_lines": 32,
+        "avg_line_len": 87.22,
+        "example_count": 4,
+        "symbol_density": 0.2138,
+        "mean_pipes_per_msg": 5.58,
+        "uses_underscore_join": false,
+        "has_verb_micro_lexicon": false,
+        "rcr": 1.5884,
+        "gpt4o_token_rcr": 0.9105,
+        "full_rec": 0.9167,
+        "raw_L_over_O": 0.6144,
+        "weighted_fidelity": 0.9938,
+        "spec_lift_run1": null,
+        "model_pass_at_5": 0.0833
+      },
+      {
+        "model_id": "anthropic/claude-fable-5.2",
+        "run_index": 1,
+        "paradigm": "sigil_dsl",
+        "delimiter_style": "space_sigil",
+        "spec_chars": 2705,
+        "spec_lines": 37,
+        "spec_non_empty_lines": 29,
+        "avg_line_len": 93.28,
+        "example_count": 6,
+        "symbol_density": 0.1013,
+        "mean_pipes_per_msg": 0.0,
+        "uses_underscore_join": false,
+        "has_verb_micro_lexicon": true,
+        "rcr": 1.4628,
+        "gpt4o_token_rcr": 1.1924,
+        "full_rec": 0.95,
+        "raw_L_over_O": 0.6801,
+        "weighted_fidelity": 0.9956,
+        "spec_lift_run1": 0.3849,
+        "model_pass_at_5": 0.8
+      },
+      {
+        "model_id": "anthropic/claude-fable-5.2",
+        "run_index": 2,
+        "paradigm": "sigil_dsl",
+        "delimiter_style": "hybrid_pipe_sigil",
+        "spec_chars": 2541,
+        "spec_lines": 44,
+        "spec_non_empty_lines": 31,
+        "avg_line_len": 81.97,
+        "example_count": 3,
+        "symbol_density": 0.1056,
+        "mean_pipes_per_msg": 1.0,
+        "uses_underscore_join": false,
+        "has_verb_micro_lexicon": false,
+        "rcr": 1.5183,
+        "gpt4o_token_rcr": 1.2255,
+        "full_rec": 0.9167,
+        "raw_L_over_O": 0.6501,
+        "weighted_fidelity": 0.994,
+        "spec_lift_run1": null,
+        "model_pass_at_5": 0.8
+      },
+      {
+        "model_id": "anthropic/claude-fable-5.2",
+        "run_index": 3,
+        "paradigm": "sigil_dsl",
+        "delimiter_style": "space_sigil",
+        "spec_chars": 2859,
+        "spec_lines": 41,
+        "spec_non_empty_lines": 31,
+        "avg_line_len": 92.23,
+        "example_count": 7,
+        "symbol_density": 0.0954,
+        "mean_pipes_per_msg": 0.0,
+        "uses_underscore_join": false,
+        "has_verb_micro_lexicon": false,
+        "rcr": 1.486,
+        "gpt4o_token_rcr": 1.2376,
+        "full_rec": 0.95,
+        "raw_L_over_O": 0.6741,
+        "weighted_fidelity": 0.9991,
+        "spec_lift_run1": null,
+        "model_pass_at_5": 0.8
+      },
+      {
+        "model_id": "anthropic/claude-fable-5.2",
+        "run_index": 4,
+        "paradigm": "sigil_dsl",
+        "delimiter_style": "hybrid_pipe_sigil",
+        "spec_chars": 2662,
+        "spec_lines": 37,
+        "spec_non_empty_lines": 30,
+        "avg_line_len": 88.73,
+        "example_count": 4,
+        "symbol_density": 0.0895,
+        "mean_pipes_per_msg": 1.0,
+        "uses_underscore_join": false,
+        "has_verb_micro_lexicon": false,
+        "rcr": 1.4736,
+        "gpt4o_token_rcr": 1.2304,
+        "full_rec": 0.95,
+        "raw_L_over_O": 0.6707,
+        "weighted_fidelity": 0.993,
+        "spec_lift_run1": null,
+        "model_pass_at_5": 0.8
+      },
+      {
+        "model_id": "anthropic/claude-fable-5.2",
+        "run_index": 5,
+        "paradigm": "sigil_dsl",
+        "delimiter_style": "space_sigil",
+        "spec_chars": 2819,
+        "spec_lines": 43,
+        "spec_non_empty_lines": 28,
+        "avg_line_len": 100.68,
+        "example_count": 5,
+        "symbol_density": 0.0997,
+        "mean_pipes_per_msg": 0.0,
+        "uses_underscore_join": false,
+        "has_verb_micro_lexicon": false,
+        "rcr": 1.4919,
+        "gpt4o_token_rcr": 1.2279,
+        "full_rec": 0.9,
+        "raw_L_over_O": 0.6559,
+        "weighted_fidelity": 0.9934,
+        "spec_lift_run1": null,
+        "model_pass_at_5": 0.8
+      },
+      {
+        "model_id": "openai/gpt-6.3-astra",
+        "run_index": 1,
+        "paradigm": "telegraphic_micro_lexicon",
+        "delimiter_style": "space_sigil",
+        "spec_chars": 2543,
+        "spec_lines": 62,
+        "spec_non_empty_lines": 57,
+        "avg_line_len": 44.61,
+        "example_count": 2,
+        "symbol_density": 0.0777,
+        "mean_pipes_per_msg": 0.0,
+        "uses_underscore_join": false,
+        "has_verb_micro_lexicon": true,
+        "rcr": 1.2332,
+        "gpt4o_token_rcr": 1.0694,
+        "full_rec": 0.3,
+        "raw_L_over_O": 0.6871,
+        "weighted_fidelity": 0.9326,
+        "spec_lift_run1": 0.5105,
+        "model_pass_at_5": 0.0333
+      },
+      {
+        "model_id": "openai/gpt-6.3-astra",
+        "run_index": 2,
+        "paradigm": "telegraphic_micro_lexicon",
+        "delimiter_style": "space_sigil",
+        "spec_chars": 2633,
+        "spec_lines": 37,
+        "spec_non_empty_lines": 32,
+        "avg_line_len": 82.28,
+        "example_count": 2,
+        "symbol_density": 0.084,
+        "mean_pipes_per_msg": 0.0,
+        "uses_underscore_join": false,
+        "has_verb_micro_lexicon": true,
+        "rcr": 1.1299,
+        "gpt4o_token_rcr": 0.909,
+        "full_rec": 0.1,
+        "raw_L_over_O": 0.6876,
+        "weighted_fidelity": 0.8981,
+        "spec_lift_run1": null,
+        "model_pass_at_5": 0.0333
+      },
+      {
+        "model_id": "openai/gpt-6.3-astra",
+        "run_index": 3,
+        "paradigm": "telegraphic_micro_lexicon",
+        "delimiter_style": "space_sigil",
+        "spec_chars": 2790,
+        "spec_lines": 74,
+        "spec_non_empty_lines": 67,
+        "avg_line_len": 41.64,
+        "example_count": 2,
+        "symbol_density": 0.0722,
+        "mean_pipes_per_msg": 0.0,
+        "uses_underscore_join": false,
+        "has_verb_micro_lexicon": true,
+        "rcr": 1.185,
+        "gpt4o_token_rcr": 1.0103,
+        "full_rec": 0.1667,
+        "raw_L_over_O": 0.6695,
+        "weighted_fidelity": 0.9123,
+        "spec_lift_run1": null,
+        "model_pass_at_5": 0.0333
+      },
+      {
+        "model_id": "openai/gpt-6.3-astra",
+        "run_index": 4,
+        "paradigm": "telegraphic_micro_lexicon",
+        "delimiter_style": "space_sigil",
+        "spec_chars": 2636,
+        "spec_lines": 66,
+        "spec_non_empty_lines": 60,
+        "avg_line_len": 43.93,
+        "example_count": 2,
+        "symbol_density": 0.0736,
+        "mean_pipes_per_msg": 0.0,
+        "uses_underscore_join": false,
+        "has_verb_micro_lexicon": true,
+        "rcr": 1.1883,
+        "gpt4o_token_rcr": 1.0319,
+        "full_rec": 0.3667,
+        "raw_L_over_O": 0.7022,
+        "weighted_fidelity": 0.9287,
+        "spec_lift_run1": null,
+        "model_pass_at_5": 0.0333
+      },
+      {
+        "model_id": "openai/gpt-6.3-astra",
+        "run_index": 5,
+        "paradigm": "telegraphic_micro_lexicon",
+        "delimiter_style": "space_sigil",
+        "spec_chars": 2807,
+        "spec_lines": 66,
+        "spec_non_empty_lines": 61,
+        "avg_line_len": 46.02,
+        "example_count": 3,
+        "symbol_density": 0.0697,
+        "mean_pipes_per_msg": 0.0,
+        "uses_underscore_join": false,
+        "has_verb_micro_lexicon": true,
+        "rcr": 1.251,
+        "gpt4o_token_rcr": 1.0829,
+        "full_rec": 0.4167,
+        "raw_L_over_O": 0.6944,
+        "weighted_fidelity": 0.9506,
+        "spec_lift_run1": null,
+        "model_pass_at_5": 0.0333
+      },
+      {
+        "model_id": "openai/gpt-6.2-sol",
+        "run_index": 1,
+        "paradigm": "hybrid_pipe_sigil",
+        "delimiter_style": "hybrid_pipe_sigil",
+        "spec_chars": 2765,
+        "spec_lines": 25,
+        "spec_non_empty_lines": 19,
+        "avg_line_len": 145.53,
+        "example_count": 1,
+        "symbol_density": 0.0845,
+        "mean_pipes_per_msg": 0.37,
+        "uses_underscore_join": false,
+        "has_verb_micro_lexicon": false,
+        "rcr": 0.9968,
+        "gpt4o_token_rcr": 0.9399,
+        "full_rec": 0.8333,
+        "raw_L_over_O": 0.9675,
+        "weighted_fidelity": 0.982,
+        "spec_lift_run1": 0.0535,
+        "model_pass_at_5": 0.0667
+      },
+      {
+        "model_id": "openai/gpt-6.2-sol",
+        "run_index": 2,
+        "paradigm": "positional_pipe_record",
+        "delimiter_style": "positional_pipe",
+        "spec_chars": 2877,
+        "spec_lines": 22,
+        "spec_non_empty_lines": 17,
+        "avg_line_len": 169.24,
+        "example_count": 2,
+        "symbol_density": 0.1034,
+        "mean_pipes_per_msg": 6.66,
+        "uses_underscore_join": false,
+        "has_verb_micro_lexicon": true,
+        "rcr": 1.1083,
+        "gpt4o_token_rcr": 0.793,
+        "full_rec": 0.2333,
+        "raw_L_over_O": 0.653,
+        "weighted_fidelity": 0.8699,
+        "spec_lift_run1": null,
+        "model_pass_at_5": 0.0667
+      },
+      {
+        "model_id": "openai/gpt-6.2-sol",
+        "run_index": 3,
+        "paradigm": "hybrid_pipe_sigil",
+        "delimiter_style": "hybrid_pipe_sigil",
+        "spec_chars": 2886,
+        "spec_lines": 23,
+        "spec_non_empty_lines": 17,
+        "avg_line_len": 169.76,
+        "example_count": 2,
+        "symbol_density": 0.0963,
+        "mean_pipes_per_msg": 3.33,
+        "uses_underscore_join": false,
+        "has_verb_micro_lexicon": false,
+        "rcr": 1.1092,
+        "gpt4o_token_rcr": 0.823,
+        "full_rec": 0.3167,
+        "raw_L_over_O": 0.748,
+        "weighted_fidelity": 0.9244,
+        "spec_lift_run1": null,
+        "model_pass_at_5": 0.0667
+      },
+      {
+        "model_id": "openai/gpt-6.2-sol",
+        "run_index": 4,
+        "paradigm": "hybrid_pipe_sigil",
+        "delimiter_style": "hybrid_pipe_sigil",
+        "spec_chars": 2973,
+        "spec_lines": 39,
+        "spec_non_empty_lines": 32,
+        "avg_line_len": 92.91,
+        "example_count": 2,
+        "symbol_density": 0.0724,
+        "mean_pipes_per_msg": 2.0,
+        "uses_underscore_join": false,
+        "has_verb_micro_lexicon": false,
+        "rcr": 1.1293,
+        "gpt4o_token_rcr": 0.9004,
+        "full_rec": 0.7167,
+        "raw_L_over_O": 0.8346,
+        "weighted_fidelity": 0.9679,
+        "spec_lift_run1": null,
+        "model_pass_at_5": 0.0667
+      },
+      {
+        "model_id": "openai/gpt-6.2-sol",
+        "run_index": 5,
+        "paradigm": "hybrid_pipe_sigil",
+        "delimiter_style": "hybrid_pipe_sigil",
+        "spec_chars": 2886,
+        "spec_lines": 31,
+        "spec_non_empty_lines": 23,
+        "avg_line_len": 125.48,
+        "example_count": 2,
+        "symbol_density": 0.0926,
+        "mean_pipes_per_msg": 2.68,
+        "uses_underscore_join": false,
+        "has_verb_micro_lexicon": false,
+        "rcr": 0.9352,
+        "gpt4o_token_rcr": 0.7838,
+        "full_rec": 0.3,
+        "raw_L_over_O": 0.8525,
+        "weighted_fidelity": 0.877,
+        "spec_lift_run1": null,
+        "model_pass_at_5": 0.0667
+      }
+    ],
+    "correlations_n30": {
+      "spec_chars": {
+        "rcr": {
+          "pearson_r": -0.0837,
+          "pearson_p": 0.6603,
+          "spearman_rho": -0.0532,
+          "spearman_p": 0.78016
+        },
+        "gpt4o_token_rcr": {
+          "pearson_r": -0.3595,
+          "pearson_p": 0.05104,
+          "spearman_rho": -0.2628,
+          "spearman_p": 0.16066
+        },
+        "full_rec": {
+          "pearson_r": -0.0787,
+          "pearson_p": 0.67927,
+          "spearman_rho": -0.1355,
+          "spearman_p": 0.47538
+        },
+        "raw_L_over_O": {
+          "pearson_r": 0.0372,
+          "pearson_p": 0.84514,
+          "spearman_rho": -0.1039,
+          "spearman_p": 0.58478
+        },
+        "model_pass_at_5": {
+          "pearson_r": -0.2545,
+          "pearson_p": 0.17467,
+          "spearman_rho": -0.1004,
+          "spearman_p": 0.59773
+        }
+      },
+      "spec_lines": {
+        "rcr": {
+          "pearson_r": 0.1422,
+          "pearson_p": 0.45335,
+          "spearman_rho": 0.3008,
+          "spearman_p": 0.10629
+        },
+        "gpt4o_token_rcr": {
+          "pearson_r": 0.4329,
+          "pearson_p": 0.01687,
+          "spearman_rho": 0.4992,
+          "spearman_p": 0.00498
+        },
+        "full_rec": {
+          "pearson_r": -0.0728,
+          "pearson_p": 0.70215,
+          "spearman_rho": -0.0551,
+          "spearman_p": 0.77253
+        },
+        "raw_L_over_O": {
+          "pearson_r": -0.2135,
+          "pearson_p": 0.25723,
+          "spearman_rho": -0.1893,
+          "spearman_p": 0.31646
+        },
+        "model_pass_at_5": {
+          "pearson_r": 0.0977,
+          "pearson_p": 0.60751,
+          "spearman_rho": 0.0226,
+          "spearman_p": 0.90565
+        }
+      },
+      "avg_line_len": {
+        "rcr": {
+          "pearson_r": -0.3855,
+          "pearson_p": 0.03541,
+          "spearman_rho": -0.3905,
+          "spearman_p": 0.03289
+        },
+        "gpt4o_token_rcr": {
+          "pearson_r": -0.5803,
+          "pearson_p": 0.00078,
+          "spearman_rho": -0.4763,
+          "spearman_p": 0.0078
+        },
+        "full_rec": {
+          "pearson_r": -0.143,
+          "pearson_p": 0.45092,
+          "spearman_rho": 0.0606,
+          "spearman_p": 0.75022
+        },
+        "raw_L_over_O": {
+          "pearson_r": 0.3717,
+          "pearson_p": 0.0431,
+          "spearman_rho": 0.2881,
+          "spearman_p": 0.12262
+        },
+        "model_pass_at_5": {
+          "pearson_r": -0.2139,
+          "pearson_p": 0.2563,
+          "spearman_rho": 0.0575,
+          "spearman_p": 0.76279
+        }
+      },
+      "example_count": {
+        "rcr": {
+          "pearson_r": 0.7177,
+          "pearson_p": 1e-05,
+          "spearman_rho": 0.7073,
+          "spearman_p": 1e-05
+        },
+        "gpt4o_token_rcr": {
+          "pearson_r": 0.7531,
+          "pearson_p": 0.0,
+          "spearman_rho": 0.7382,
+          "spearman_p": 0.0
+        },
+        "full_rec": {
+          "pearson_r": 0.5973,
+          "pearson_p": 0.00049,
+          "spearman_rho": 0.5907,
+          "spearman_p": 0.00059
+        },
+        "raw_L_over_O": {
+          "pearson_r": -0.5828,
+          "pearson_p": 0.00073,
+          "spearman_rho": -0.6015,
+          "spearman_p": 0.00044
+        },
+        "model_pass_at_5": {
+          "pearson_r": 0.7209,
+          "pearson_p": 1e-05,
+          "spearman_rho": 0.7538,
+          "spearman_p": 0.0
+        }
+      },
+      "symbol_density": {
+        "rcr": {
+          "pearson_r": 0.5902,
+          "pearson_p": 0.0006,
+          "spearman_rho": 0.6748,
+          "spearman_p": 4e-05
+        },
+        "gpt4o_token_rcr": {
+          "pearson_r": -0.0184,
+          "pearson_p": 0.92303,
+          "spearman_rho": 0.1933,
+          "spearman_p": 0.30603
+        },
+        "full_rec": {
+          "pearson_r": 0.3191,
+          "pearson_p": 0.08561,
+          "spearman_rho": 0.4109,
+          "spearman_p": 0.02408
+        },
+        "raw_L_over_O": {
+          "pearson_r": -0.5546,
+          "pearson_p": 0.00147,
+          "spearman_rho": -0.7215,
+          "spearman_p": 1e-05
+        },
+        "model_pass_at_5": {
+          "pearson_r": -0.051,
+          "pearson_p": 0.78896,
+          "spearman_rho": 0.4318,
+          "spearman_p": 0.01718
+        }
+      },
+      "mean_pipes_per_msg": {
+        "rcr": {
+          "pearson_r": 0.0211,
+          "pearson_p": 0.91188,
+          "spearman_rho": 0.047,
+          "spearman_p": 0.805
+        },
+        "gpt4o_token_rcr": {
+          "pearson_r": -0.5854,
+          "pearson_p": 0.00068,
+          "spearman_rho": -0.4846,
+          "spearman_p": 0.00665
+        },
+        "full_rec": {
+          "pearson_r": -0.098,
+          "pearson_p": 0.60635,
+          "spearman_rho": 0.0259,
+          "spearman_p": 0.8919
+        },
+        "raw_L_over_O": {
+          "pearson_r": -0.1554,
+          "pearson_p": 0.41221,
+          "spearman_rho": -0.1789,
+          "spearman_p": 0.34433
+        },
+        "model_pass_at_5": {
+          "pearson_r": -0.4458,
+          "pearson_p": 0.01355,
+          "spearman_rho": -0.0673,
+          "spearman_p": 0.72392
+        }
+      }
+    },
+    "correlations_spec_lift_n6": {
+      "spec_chars": {
+        "pearson_r": 0.2009,
+        "pearson_p": 0.7027,
+        "spearman_rho": 0.3714,
+        "spearman_p": 0.46848
+      },
+      "spec_lines": {
+        "pearson_r": 0.7013,
+        "pearson_p": 0.12051,
+        "spearman_rho": 0.6,
+        "spearman_p": 0.208
+      },
+      "avg_line_len": {
+        "pearson_r": -0.7495,
+        "pearson_p": 0.0863,
+        "spearman_rho": -0.6,
+        "spearman_p": 0.208
+      },
+      "example_count": {
+        "pearson_r": 0.6781,
+        "pearson_p": 0.13874,
+        "spearman_rho": 0.6375,
+        "spearman_p": 0.17326
+      },
+      "symbol_density": {
+        "pearson_r": 0.3898,
+        "pearson_p": 0.44495,
+        "spearman_rho": 0.4857,
+        "spearman_p": 0.32872
+      },
+      "mean_pipes_per_msg": {
+        "pearson_r": 0.2631,
+        "pearson_p": 0.61448,
+        "spearman_rho": 0.2732,
+        "spearman_p": 0.60035
+      }
+    },
+    "taxonomy_summary": {
+      "sigil_dsl": {
+        "count_specs": 10,
+        "counts_per_model": {
+          "anthropic/claude-opus-5.5": 5,
+          "anthropic/claude-fable-5.2": 5
+        },
+        "mean_rcr": 1.549,
+        "sd_rcr": 0.087,
+        "mean_gpt4o_token_rcr": 1.2238,
+        "mean_full_rec": 0.8667,
+        "mean_raw_L_over_O": 0.6271,
+        "mean_example_count": 5.6,
+        "mean_symbol_density": 0.1009,
+        "mean_spec_lift_r1": 0.5664
+      },
+      "positional_pipe_record": {
+        "count_specs": 6,
+        "counts_per_model": {
+          "google/gemini-4-carbon": 5,
+          "openai/gpt-6.2-sol": 1
+        },
+        "mean_rcr": 1.4927,
+        "sd_rcr": 0.1957,
+        "mean_gpt4o_token_rcr": 0.9412,
+        "mean_full_rec": 0.6444,
+        "mean_raw_L_over_O": 0.6005,
+        "mean_example_count": 3.17,
+        "mean_symbol_density": 0.1964,
+        "mean_spec_lift_r1": 0.5911
+      },
+      "hybrid_pipe_sigil": {
+        "count_specs": 9,
+        "counts_per_model": {
+          "google/gemini-4-neon": 5,
+          "openai/gpt-6.2-sol": 4
+        },
+        "mean_rcr": 1.429,
+        "sd_rcr": 0.3711,
+        "mean_gpt4o_token_rcr": 1.0674,
+        "mean_full_rec": 0.7333,
+        "mean_raw_L_over_O": 0.6906,
+        "mean_example_count": 3.44,
+        "mean_symbol_density": 0.1274,
+        "mean_spec_lift_r1": 0.449
+      },
+      "telegraphic_micro_lexicon": {
+        "count_specs": 5,
+        "counts_per_model": {
+          "openai/gpt-6.3-astra": 5
+        },
+        "mean_rcr": 1.1975,
+        "sd_rcr": 0.0473,
+        "mean_gpt4o_token_rcr": 1.0207,
+        "mean_full_rec": 0.27,
+        "mean_raw_L_over_O": 0.6882,
+        "mean_example_count": 2.2,
+        "mean_symbol_density": 0.0754,
+        "mean_spec_lift_r1": 0.5105
+      }
+    }
+  },
+  "case_study_diagnostics": {
+    "opus_5_5_underscore_root_cause": [
+      {
+        "run": 1,
+        "rcr": 1.5629,
+        "full_rec": 0.7333,
+        "recipient_acc": 0.7632,
+        "actor_acc": 0.9833,
+        "slot_error_counts": {
+          "negated": 7,
+          "recipient": 9,
+          "actor": 1,
+          "sub_subject": 1
+        },
+        "underscore_error_counts": {
+          "recipient": 9,
+          "actor": 1
+        },
+        "recipient_leaked_into_location_count": 0
+      },
+      {
+        "run": 2,
+        "rcr": 1.7509,
+        "full_rec": 0.8333,
+        "recipient_acc": 1.0,
+        "actor_acc": 1.0,
+        "slot_error_counts": {
+          "negated": 6,
+          "relation": 3,
+          "time_rel": 1
+        },
+        "underscore_error_counts": {},
+        "recipient_leaked_into_location_count": 0
+      },
+      {
+        "run": 3,
+        "rcr": 1.6127,
+        "full_rec": 0.8167,
+        "recipient_acc": 0.8158,
+        "actor_acc": 0.9833,
+        "slot_error_counts": {
+          "negated": 3,
+          "recipient": 7,
+          "time_rel": 1,
+          "time_val": 1,
+          "actor": 1
+        },
+        "underscore_error_counts": {
+          "recipient": 7
+        },
+        "recipient_leaked_into_location_count": 0
+      },
+      {
+        "run": 4,
+        "rcr": 1.591,
+        "full_rec": 0.95,
+        "recipient_acc": 1.0,
+        "actor_acc": 1.0,
+        "slot_error_counts": {
+          "negated": 2,
+          "quantity": 1
+        },
+        "underscore_error_counts": {},
+        "recipient_leaked_into_location_count": 0
+      },
+      {
+        "run": 5,
+        "rcr": 1.54,
+        "full_rec": 0.6667,
+        "recipient_acc": 0.6053,
+        "actor_acc": 0.9167,
+        "slot_error_counts": {
+          "actor": 5,
+          "recipient": 15
+        },
+        "underscore_error_counts": {
+          "actor": 5,
+          "recipient": 15
+        },
+        "recipient_leaked_into_location_count": 0
+      }
+    ],
+    "carbon_run3_relation_cliff": {
+      "overall_relation_acc": 0.35,
+      "overall_full_rec": 0.2,
+      "by_gold_relation": {
+        "if": {
+          "total": 12,
+          "correct": 8
+        },
+        "after": {
+          "total": 12,
+          "correct": 0
+        },
+        "because": {
+          "total": 12,
+          "correct": 12
+        },
+        "although": {
+          "total": 12,
+          "correct": 1
+        },
+        "before": {
+          "total": 12,
+          "correct": 0
+        }
+      },
+      "wrong_total": 39,
+      "majority_fallback_to_because": 30
+    },
+    "sol_run1_escape_hatch": {
+      "total_items": 60,
+      "colon_literal_english_escape_count": 49,
+      "codebook_encoded_count": 11,
+      "codebook_in_core_40": 4,
+      "codebook_in_hidden_20": 7,
+      "run1_L_over_O": 0.9675,
+      "run2_invalid_none_count": 1
+    },
+    "astra_slot_accuracy_5run_mean": {
+      "action": 0.88,
+      "actor": 0.98,
+      "location": 0.8386,
+      "modality": 0.9967,
+      "negated": 0.7833,
+      "object": 0.9967,
+      "quantity": 1.0,
+      "recipient": 1.0,
+      "relation": 0.7133,
+      "sub_action": 0.9967,
+      "sub_subject": 0.9667,
+      "sub_value": 0.88,
+      "tense": 0.9767,
+      "time_rel": 0.9533,
+      "time_val": 0.8867,
+      "unit": 1.0
+    },
+    "fable_reliability_profile": {
+      "perfect_100pct_slots_count": 12,
+      "perfect_100pct_slots": [
+        "action",
+        "actor",
+        "location",
+        "modality",
+        "object",
+        "recipient",
+        "relation",
+        "sub_value",
+        "tense",
+        "time_rel",
+        "time_val",
+        "unit"
+      ],
+      "slot_accuracy_5run_mean": {
+        "action": 1.0,
+        "actor": 1.0,
+        "location": 1.0,
+        "modality": 1.0,
+        "negated": 0.9533,
+        "object": 1.0,
+        "quantity": 0.9967,
+        "recipient": 1.0,
+        "relation": 1.0,
+        "sub_action": 0.9967,
+        "sub_subject": 0.9833,
+        "sub_value": 1.0,
+        "tense": 1.0,
+        "time_rel": 1.0,
+        "time_val": 1.0,
+        "unit": 1.0
+      }
+    }
+  }
+}

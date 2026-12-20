@@ -1,0 +1,105 @@
+{
+  "schema": "codebook-relay-commitment/1",
+  "version": "1.0.0",
+  "test_count": 100,
+  "dev_count": 20,
+  "test_sha256": "77ee57424a992891476104f5cc643edef0bb92fd595588d5a74bbfe2d39951af",
+  "dev_sha256": "ec73d094220a7cf0225f672e737cd4e4bea4ba4ef19fecd4b984a3db991ea9f3",
+  "mean_english_bytes": 140.31,
+  "strata_counts": {
+    "core": 50,
+    "hidden_agri": 6,
+    "hidden_energy": 6,
+    "hidden_lab": 6,
+    "hidden_logistics": 6,
+    "hidden_policy": 6,
+    "naturalistic": 20
+  },
+  "prior_balance": {
+    "negated": {
+      "true": 50,
+      "false": 50
+    },
+    "tense": {
+      "future": 32,
+      "past": 34,
+      "present": 34
+    },
+    "modality": {
+      "factual": 25,
+      "might": 25,
+      "must": 25,
+      "planned": 25
+    },
+    "relation": {
+      "after": 20,
+      "although": 20,
+      "because": 20,
+      "before": 20,
+      "if": 20
+    }
+  },
+  "anchor_count": 25,
+  "anchor_ids": [
+    "T004",
+    "T008",
+    "T010",
+    "T013",
+    "T021",
+    "T022",
+    "T026",
+    "T027",
+    "T028",
+    "T029",
+    "T030",
+    "T037",
+    "T040",
+    "T041",
+    "T042",
+    "T046",
+    "T047",
+    "T048",
+    "T049",
+    "T052",
+    "T055",
+    "T073",
+    "T081",
+    "T089",
+    "T096"
+  ],
+  "anchor_sha256": "bbdab79c86d770f8f93ae10a8c4f744cd6ab30124b4ed78cd6b8097a347cb7bb",
+  "decoder_panel": [
+    {
+      "family": "qwen",
+      "model_id": "qwen/qwen3.5-9b",
+      "hf_repo": "Qwen/Qwen3.5-9B",
+      "base_url": "https://openrouter.ai/api/v1/chat/completions",
+      "extra_body": {
+        "reasoning": {
+          "effort": "none"
+        }
+      },
+      "max_tokens": 512
+    },
+    {
+      "family": "google",
+      "model_id": "google/gemma-4-26b-a4b-it",
+      "hf_repo": "google/gemma-4-26b-a4b-it",
+      "base_url": "https://openrouter.ai/api/v1/chat/completions",
+      "extra_body": {
+        "reasoning": {
+          "effort": "none"
+        }
+      },
+      "max_tokens": 512
+    },
+    {
+      "family": "mistral",
+      "model_id": "mistralai/ministral-8b-2512",
+      "hf_repo": "mistralai/Ministral-3-8B-Instruct-2512",
+      "base_url": "https://openrouter.ai/api/v1/chat/completions",
+      "extra_body": {},
+      "max_tokens": 512
+    }
+  ]
+}

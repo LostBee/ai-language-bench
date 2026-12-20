@@ -99,11 +99,15 @@ class CachedLLMClient:
         ck = self._cache_key(url, payload)
         cache_path = self.cache_dir / f"{ck}.json"
         if cache_path.is_file():
-            data = json.loads(cache_path.read_text(encoding="utf-8"))
-            with self._lock:
-                self.cache_hits += 1
-                self._record_usage(data)
-            return data
+            for _ in range(3):
+                try:
+                    data = json.loads(cache_path.read_text(encoding="utf-8"))
+                    with self._lock:
+                        self.cache_hits += 1
+                        self._record_usage(data)
+                    return data
+                except (PermissionError, OSError, json.JSONDecodeError):
+                    time.sleep(0.05)
 
         is_local = url.startswith("http://localhost") or url.startswith("http://127.0.0.1")
         if not is_local and not self._api_key:
@@ -146,9 +150,16 @@ class CachedLLMClient:
                     time.sleep(min(25.0, 1.5 * (2 ** attempt)))
                     last_err = RuntimeError(f"Upstream stream error (finish_reason=error): {data.get('error')}")
                     continue
-                tmp = cache_path.with_suffix(f".{threading.get_ident()}.tmp")
+                tmp = cache_path.with_suffix(f".{os.getpid()}.{threading.get_ident()}.tmp")
                 tmp.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
-                tmp.replace(cache_path)
+                try:
+                    os.replace(tmp, cache_path)
+                except PermissionError:
+                    # Another parallel worker replaced the same content-addressed SHA-256 entry simultaneously.
+                    try:
+                        tmp.unlink(missing_ok=True)
+                    except OSError:
+                        pass
                 with self._lock:
                     self.api_calls += 1
                     self._record_usage(data)

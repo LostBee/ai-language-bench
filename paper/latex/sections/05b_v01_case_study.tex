@@ -1,0 +1,63 @@
+\subsection{Retired \texttt{v0.1.0} Qualitative Taxonomy, Failure Modes, and BPE Symbol Tax}
+\label{sec:v01_case_study}
+
+To understand \emph{how} frontier models design micro-languages---and why superficially compact rulebooks often fail small open-weight readers---we conducted an exhaustive quantitative and qualitative audit of all 30 archived \texttt{v0.1.0} runs (6 frontier models $\times$ 5 independent runs, 60 test items, 3-lab decoder panel; all \texttt{v0.1.0} private test items are retired and excluded verbatim from this paper, with all syntax illustrations drawn from Call~1 rulebooks and public development examples).
+
+\paragraph{Taxonomy of Invented Languages.}
+Manual and programmatic inspection of all 30 Call~1 specifications reveals four distinct notation paradigms, tightly clustered by model family (Table~\ref{tab:v01_taxonomy}). Consistent with ease-of-teaching and iterated-learning theory~\citep{kirby2015compression,li2019ease}, \emph{learnability} by 8B--9B decoders separates high-RCR designs from brittle shorthand far more sharply than raw byte compression alone. Across all 30 specifications, the number of in-spec decode examples (\texttt{example\_count}, ranging from 1--2 for \texttt{gpt-6.2-sol} and \texttt{gpt-6.3-astra} to 5--8 for \texttt{claude-opus-5.5}, \texttt{claude-fable-5.2}, and \texttt{gemini-4-neon}) is the single strongest structural predictor of Byte-RCR ($r = +0.718, p = 10^{-5}$), GPT-4o Token-RCR ($r = +0.753, p < 10^{-5}$), full-recovery rate ($r = +0.597, p = 0.0005$), and $\text{pass}^5$ ($r = +0.721, p = 10^{-5}$). Conversely, dense wall-of-text specifications with high average line length degrade both Byte-RCR ($r = -0.386, p = 0.035$) and Token-RCR ($r = -0.580, p = 0.0008$).
+
+\begin{table}[t]
+\centering
+\small
+\caption{Taxonomy of all 30 retired \texttt{v0.1.0} Call~1 specifications across four notation paradigms. Hybrid Core-Pipe + Sigil is bimodal: \texttt{gemini-4-neon} (5 runs) averages $1.738$ Byte-RCR and $1.232$ GPT-4o Token-RCR, whereas \texttt{gpt-6.2-sol} (4 runs) averages $1.043$ Byte-RCR and $0.862$ Token-RCR.}
+\label{tab:v01_taxonomy}
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+\textbf{Notation Paradigm} & \textbf{Specs} & \textbf{Models (Runs)} & \textbf{Byte-RCR} & \textbf{GPT-4o Tok-RCR} & \textbf{Full-Rec} & \textbf{Raw $L/O$} & \textbf{Mean Ex.} \\
+\midrule
+Space-Separated Sigil DSL & 10 & Opus (5), Fable (5) & 1.549 & \textbf{1.224} & \textbf{86.7\%} & 0.627 & \textbf{5.60} \\
+Positional Pipe Record & 6 & Carbon (5), Sol (1) & 1.493 & 0.941 & 64.4\% & \textbf{0.601} & 3.17 \\
+Hybrid Core-Pipe + Sigil & 9 & Neon (5), Sol (4) & 1.429 & 1.067 & 73.3\% & 0.691 & 3.44 \\
+Telegraphic + Micro-Lexicon & 5 & Astra (5) & 1.198 & 1.021 & 27.0\% & 0.688 & 2.20 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Five Root-Cause Case Studies.}
+Tracing item-level decoder predictions against Call~1 rulebooks exposes five concrete mechanisms behind model spread and run-to-run volatility ($\text{pass}^5$~\citep{yao2025taubench}):
+\begin{enumerate}
+    \item \textbf{\texttt{claude-opus-5.5} --- The Underscore Delimiter Trap:} Opus achieved the highest single-run peak tied with Neon ($1.751$ in Run~2), yet its \texttt{recipient} accuracy swung across runs ($76.3\%, 100.0\%, 81.6\%, 100.0\%, 60.5\%$). Exact error attribution shows $0/31$ recipient misses leaked into \texttt{location}; instead, \textbf{100\% of recipient misses ($31/31$) and $6/7$ actor misses in Runs~1, 3, and~5} were caused by joining multi-word names with underscores (\texttt{Harbor\_Desk}), which small decoders copied verbatim. In Run~5, Opus used underscores in its examples while omitting the \texttt{\_ = space} decoding rule altogether---accounting for 100\% of Run~5's errors. In Runs~2 and~4, Opus preserved natural spaces inside names (\texttt{>Harbor Desk@Lyon}), achieving $100.0\%$ on both \texttt{recipient} and \texttt{actor}.
+    \item \textbf{\texttt{gemini-4-carbon} --- Run~3 Sigil Overloading Cliff:} Carbon's Run~3 achieved its tightest compression ($L/O = 0.525$) but collapsed to $20.0\%$ full recovery and $35.0\%$ \texttt{relation} accuracy (vs.\ $96.7\%$ full recovery in Run~4), depressing $\text{pass}^5$ to $8.3\%$. Carbon's encoder was $100\%$ spec-compliant ($12/12$ per relation), but its 22-line spec combined two fatal decoder traps: (a) zero delimiter between a single-character relation code and the clause subject (e.g., \texttt{Bcoastal ferry:delay}), and (b) five-way overloading of \texttt{<} and \texttt{>} across tense, recipient, time, relation, and numeric thresholds. Decoders achieved $12/12$ on \texttt{because} (\texttt{B}) but $0/12$ on \texttt{before} (\texttt{<}), $0/12$ on \texttt{after} (\texttt{>}), and $1/12$ on \texttt{although} (\texttt{A}), defaulting to \texttt{"because"} on $30/39$ errors. Switching to two-letter colon-delimited mnemonics (\texttt{bc:}, \texttt{bf:}, \texttt{af:}) in Run~4 eliminated the cliff.
+    \item \textbf{\texttt{gpt-6.3-astra} --- High \texttt{Spec Lift} ($+0.510$), Low Learnability ($27.0\%$ Full-Rec):} Astra's telegraphic micro-lexicon genuinely requires its rulebook (high \texttt{Spec Lift}), but fuses four slots into a single space-free token (e.g., \texttt{=-b150} for present, negated, \texttt{buy}, quantity 150), glues single-letter clause codes onto subjects (\texttt{;bcoastal ferry}), and provides only 2.2 examples/spec. Small decoders consistently misparsed \texttt{relation} ($71.3\%$), \texttt{negated} ($78.3\%$), and \texttt{location} ($83.9\%$), echoing rule-composition failures observed in \textsc{RuleArena}~\citep{zhou2025rulearena}.
+    \item \textbf{\texttt{gpt-6.2-sol} --- Self-Authored Escape-Hatch Abuse ($+0.053$ \texttt{Spec Lift}):} Sol did not fail to design a structured codebook in Run~1; rather, it appended an escape-hatch rule (\texttt{"A line starting with : is literal English"}) and then invoked that escape hatch on \textbf{49 of 60 items ($81.7\%$)} during Call~2 encoding ($L/O = 0.968$). Because \texttt{v0.1.0} evaluated \texttt{Spec Lift} on Run~1 only, those 49 near-English lines decoded cleanly without the spec ($\text{RCR}_{\text{no-spec}} = 0.943$), collapsing \texttt{Spec Lift} to $+0.053$. This directly motivated evaluating \texttt{Spec Lift} across all 5 runs in \texttt{v1.0.0}.
+    \item \textbf{\texttt{claude-fable-5.2} --- Explicit-Keyword Reliability Champion ($93.3\%$ Full-Rec, $80.0\%$ $\text{pass}^5$):} Fable traded aggressive byte packing ($L/O = 0.666$, right at the $65.6\%$ active-span floor) for unambiguous syntax: fixed 3-character positional TAM tags (\texttt{-Nf}, \texttt{+Fq}), natural spaces in multi-word names, explicit English time/relation keywords (\texttt{\#this week}, \texttt{/because}), and 5.0 examples/spec---achieving $100.0\%$ accuracy across all 300 item-runs on 12 of 16 slots.
+\end{enumerate}
+
+\paragraph{Normalizer Shared-Failure Audit and Pre-\texttt{v1.0.0} Freeze.}
+Following benchmark quality-assurance best practices~\citep{reuel2024betterbench}, we ran a systematic shared-failure audit on \texttt{v0.1.0} flagging any $(\text{item}, \text{slot})$ pair failing on $\ge 50\%$ of the 30 runs. This audit surfaced 20 shared failures concentrated in \texttt{sub\_value} and \texttt{time\_val}, revealing three deterministic normalizer false-negative bugs: (i)~concatenated numeric+unit strings (e.g., \texttt{"66C"}, \texttt{"410ppm"}), (ii)~numeric calendar slashes (\texttt{"4/13"}) falsely rejected by a hedging regex intended for \texttt{"yes / no"}, and (iii)~unexpanded compact durations/dates (\texttt{"10d"}, \texttt{"Apr7"}). Fixing these three deterministic rules and re-scoring all 30 archived runs offline (\$0.00 API cost) reduced shared failures ($\ge 40\%$) from 20 to 1, yielded $0/30$ false positives in a manual audit of non-verbatim normalized matches, and shifted \texttt{claude-opus-5.5} from \#4 to \#2 ($+0.131$ RCR, \texttt{sub\_value} $2.0\% \to 100.0\%$). To prevent post-hoc grader drift, the hardened normalizer is strictly frozen prior to \texttt{v1.0.0} evaluation.
+
+\paragraph{The BPE Symbol Tax: Byte-RCR vs.\ Token-RCR.}
+Because contemporary LLMs operate over BPE subword tokens rather than raw ASCII bytes~\citep{deletang2024language,piantadosi2011word}, we evaluated all 30 \texttt{v0.1.0} runs under four BPE tokenizers---GPT-4o \texttt{o200k\_base} (200k vocab), decoder-native \texttt{Qwen3.5-9B} (248k) and \texttt{Ministral-3-8B} (131k), and \texttt{GPT-2} (50k)---replacing $(O_i, L_i)$ with token counts $(T_{\text{eng},i}, T_{\text{msg},i})$ in the RCR equation (Table~\ref{tab:v01_bpe_tax}). While plain English averages $4.40$ bytes/token under \texttt{o200k\_base} ($4.03$ under \texttt{Qwen3.5-9B}), invented codebooks suffer a \textbf{1.21$\times$--1.70$\times$ BPE fragmentation tax} ($2.38$--$3.63$ bytes/token) as dense ASCII punctuation and glued flags shatter into 1--2 byte sub-tokens.
+
+\begin{table}[t]
+\centering
+\small
+\caption{ASCII Byte-RCR vs.\ BPE Token-RCR on retired \texttt{v0.1.0} runs ($\lambda = 1.5$). BPE Tax is $(T_{\text{msg}}/T_{\text{eng}})/(L_{\text{bytes}}/O_{\text{bytes}})$ under GPT-4o \texttt{o200k\_base}. Positional pipe records (\texttt{gemini-4-carbon}) collapse below plain English ($<1.00$) on all four tokenizers, while explicit-keyword DSLs (\texttt{claude-fable-5.2}) rise to \#2 on both decoder-native tokenizers and \#1 on GPT-2.}
+\label{tab:v01_bpe_tax}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+\textbf{Model} & \textbf{Byte-RCR (Rk)} & \textbf{GPT-4o \texttt{o200k}} & \textbf{Qwen3.5-9B} & \textbf{Ministral-8B} & \textbf{GPT-2 (50k)} & \textbf{BPE Tax} \\
+\midrule
+\texttt{gemini-4-neon} & \textbf{1.738} (\#1) & \textbf{1.232} (\#1) & \textbf{1.219} (\#1) & \textbf{1.189} (\#1) & 1.148 (\#3) & $1.423\times$ \\
+\texttt{claude-opus-5.5} & 1.612 (\#2) & 1.225 (\#2) & 1.207 (\#3) & 1.178 (\#3) & 1.181 (\#2) & $1.334\times$ \\
+\texttt{gemini-4-carbon} & 1.570 (\#3) & \textbf{0.971} (\#5) & \textbf{0.994} (\#5) & \textbf{0.959} (\#5) & \textbf{0.927} (\#5) & $\mathbf{1.675\times}$ \\
+\texttt{claude-fable-5.2} & 1.486 (\#4) & 1.223 (\#3) & \textbf{1.213} (\#2) & \textbf{1.185} (\#2) & \textbf{1.198} (\#1) & $1.219\times$ \\
+\texttt{gpt-6.3-astra} & 1.198 (\#5) & 1.021 (\#4) & 1.007 (\#4) & 0.972 (\#4) & 0.961 (\#4) & $1.214\times$ \\
+\texttt{gpt-6.2-sol} & 1.056 (\#6) & 0.848 (\#6) & 0.856 (\#6) & 0.839 (\#6) & 0.818 (\#6) & $1.289\times$ \\
+\midrule
+Spearman $\rho$ vs.\ Byte-RCR & --- & 0.829 & 0.714 & 0.714 & 0.486 & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Two striking reversals emerge: (1)~\texttt{gemini-4-carbon}'s 6-pipe positional format drops by $-0.599$ RCR to $0.971$ on \texttt{o200k\_base} ($T_{\text{msg}}/T_{\text{eng}} = 0.982$, $2.63$ B/tok), falling from \#3 to \#5 and \emph{below plain English} on all four tokenizers; and (2)~\texttt{claude-fable-5.2} closes $96\%$ of its byte-level gap to \texttt{gemini-4-neon} on \texttt{o200k\_base} ($1.223$ vs.\ $1.232$) and overtakes \texttt{claude-opus-5.5} for \#2 on both decoder-native tokenizers (\texttt{Qwen3.5-9B} and \texttt{Ministral-3-8B}). Structurally, \texttt{symbol\_density} positively predicts Byte-RCR ($r = +0.590, p = 0.0006$) but vanishes on Token-RCR ($r = -0.018, p = 0.923$), while \texttt{mean\_pipes\_per\_msg} turns strongly negative on Token-RCR ($r = -0.585, p = 0.0007$). Reporting both tokenizer-agnostic Byte-RCR and BPE Token-RCR is therefore essential to distinguish information-theoretic compactness from practical LLM token efficiency~\citep{gibson2019efficiency}.

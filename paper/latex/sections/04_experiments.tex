@@ -1,0 +1,114 @@
+\section{Experimental Setup and Main Results (\texttt{v1.0.0})}
+\label{sec:experiments}
+
+\subsection{Evaluation Configuration, Models, and Baselines}
+\label{sec:exp-setup}
+All 15 models are evaluated on the frozen \texttt{v1.0.0} private test split ($N=100$: 50 core, 30 hidden-domain [6 per domain across 5 unseen technical domains], and 20 naturalistic; mean English length $140.31$ bytes; SHA-256 commitment \texttt{77ee57424a99...d39951af}) across $K=5$ independent runs (75 total model runs; $7{,}500$ item-runs) under uniform \texttt{reasoning.effort="medium"}, \texttt{max\_tokens=65536}, and \texttt{timeout\_s=600s}. \texttt{Spec Lift} is computed across all 5 runs for every model. Every model endpoint accepted \texttt{reasoning.effort="medium"} with zero HTTP~400 errors; total tested-model API spend across the entire 15-model sweep was \$12.14 (plus \$0.09 for encoding the blind expert reference).
+
+\paragraph{Evaluated models (15 models across 9 developers).}
+Our lineup spans 9 proprietary frontier and mid/small-tier models---\texttt{google/gemini-4-neon}, \texttt{google/gemini-3.8-flash}, \texttt{anthropic/claude-opus-5.5}, \texttt{anthropic/claude-sonnet-5.5}, \texttt{anthropic/claude-haiku-5.5}, \texttt{openai/gpt-6.3-astra}, \texttt{openai/gpt-6.2-sol}, \texttt{openai/gpt-6-luna}, and \texttt{x-ai/grok-4.7}---alongside 6 open-weight and non-US frontier designers: \texttt{qwen/qwen4-max}, \texttt{google/gemma-4-31b-it}, \texttt{mistralai/mistral-large-4-0}, \texttt{meta-llama/llama-4-maverick}, \texttt{z-ai/glm-5.4}, and \texttt{deepseek/deepseek-v4-pro}.
+
+\paragraph{Ceiling checks and reference baselines.}
+Before evaluating any tested model, we verified the locked 3-decoder panel on Plain English and unseen Paraphrases (exceeding our pre-registered thresholds of $\ge 99.0\%$ and $\ge 98.0\%$ majority fidelity) and ran six live reference baselines plus the offline red-team suite:
+\begin{enumerate}
+  \item \textbf{Offline Red-Team Suite:} Verifies Propositions~\ref{prop:prior}--\ref{prop:abstain} on the exact frozen \texttt{v1.0.0} items under \texttt{SLOT\_P\_MAX\_V1}.
+  \item \textbf{Empty} (\texttt{""}) and \textbf{\texttt{zlib+base64}} (optimal general-purpose byte compression that is unlearnable by small decoders).
+  \item \textbf{Rule-Based Vowel Drop} (deterministic stopword and interior-vowel stripping).
+  \item \textbf{Boilerplate-Stripped English} (deterministic removal of synthetic framing prefixes and quantifier padding while keeping full grammatical English facts---isolating boilerplate removal from language design).
+  \item \textbf{3-Line English Shorthand} (encoded by \texttt{anthropic/claude-haiku-5.5} under a fixed 3-line telegraphic specification).
+  \item \textbf{Blind Expert Reference (\texttt{CRC-1}):} A human-engineered, BPE-friendly ASCII rulebook ($2{,}921$ chars, SHA-256 \texttt{9b696160...aafa1a83}) authored strictly blind to \texttt{v1.0.0} private pools using only public Call~1 prompts, dev items, and retired \texttt{v0.1.0} lessons, encoded via \texttt{eval-spec} by \texttt{anthropic/claude-sonnet-5.5} (1 run) on the exact same 3-decoder panel.
+\end{enumerate}
+
+\subsection{Ceiling Validation, Red-Team Proofs, and Baselines}
+\label{sec:exp-baselines}
+Table~\ref{tab:v1-validation} confirms that the locked 3-decoder panel reads Plain English at $99.80\%$ majority fidelity ($\text{RCR}=0.9961$, $92.0\%$ full recovery; per-decoder plain fidelity: \texttt{Qwen3.5-9B} $97.84\%$, \texttt{Gemma-4-26B} $99.45\%$, \texttt{Ministral-8B} $98.47\%$) and unseen Paraphrases at $99.87\%$ majority fidelity ($94.0\%$ full recovery), with 0 normalizer false-negatives among the 14 remaining majority misses. Deterministically stripping framing boilerplate yields only $\text{RCR}=1.0787$ ($L/O=0.926$), proving that beating $1.10$ requires genuine semantic compression rather than template trimming. Our blind expert reference (\texttt{CRC-1}) reaches $\text{RCR}=1.4812$ with $99.71\%$ fidelity, $92.0\%$ full recovery, and $+0.5727$ \texttt{Spec Lift}---establishing a demanding, strictly blind upper reference. All offline red-team exploit checks pass strictly.
+
+\begin{table}[t]
+\centering
+\caption{Live ceiling checks, reference baselines, and offline red-team verification on frozen Codebook Relay \texttt{v1.0.0} ($N=100$, primary 3-decoder panel, \texttt{SLOT\_P\_MAX\_V1}).}
+\label{tab:v1-validation}
+\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+\textbf{Check / Baseline} & \textbf{Byte-RCR} & \textbf{Raw $L/O$} & \textbf{Fidelity} & \textbf{Full-Rec} & \textbf{Spec Lift} \\
+\midrule
+Plain-English Ceiling (2-of-3 majority) & 0.9961 & 1.000 & 99.80\% & 92.0\% & --- \\
+Paraphrase Ceiling (2-of-3 majority) & --- & --- & 99.87\% & 94.0\% & --- \\
+\midrule
+Blind Expert Reference (\texttt{CRC-1} + \texttt{sonnet-5.5}) & \textbf{1.4812} & 0.675 & 99.71\% & 92.0\% & +0.5727 \\
+3-Line English Shorthand (\texttt{haiku-5.5}) & 1.2407 & 0.732 & 95.74\% & 43.0\% & +0.4185 \\
+Boilerplate-Stripped English (deterministic) & 1.0787 & 0.926 & 99.72\% & 91.0\% & --- \\
+Rule-Based Vowel Drop & 0.7885 & 0.815 & 71.61\% & 2.0\% & --- \\
+Empty Message (\texttt{""}) & 0.6667 & 0.000 & 0.00\% & 0.0\% & --- \\
+\texttt{zlib + base64} (unlearnable) & 0.3778 & 1.155 & 2.28\% & 0.0\% & --- \\
+\midrule
+\multicolumn{6}{@{}l}{\textit{Offline Red-Team Proofs (Exact Deterministic Verification on \texttt{v1.0.0}):}} \\
+Honest 50\% vs.\ Drop Actor vs.\ Drop 4 Longest & \multicolumn{5}{r}{$2.0076 > 1.7069 > 1.0207$ (strict dominance)} \\
+Plain-English Fallback vs.\ 25\% Abstention & \multicolumn{5}{r}{$1.6206 > 1.3597$ (strict dominance)} \\
+Blind Prior-Guesser (Item Mean / Pooled RCR) & \multicolumn{5}{r}{$0.6690$ / $0.6667 = 1/\lambda$ (exact zero-expectation floor)} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Main Leaderboard Results (\texttt{v1.0.0})}
+\label{sec:exp-main}
+Table~\ref{tab:v1-leaderboard} and Figure~\ref{fig:leaderboard} present the full 15-model \texttt{v1.0.0} leaderboard. Four headline patterns emerge:
+
+\begin{table*}[t]
+\centering
+\caption{Codebook Relay \texttt{v1.0.0} Main Leaderboard ($K=5$ independent runs per model, uniform \texttt{reasoning.effort="medium"}, $N=100$: 50 core / 30 hidden / 20 naturalistic). $\text{RCR}_{\text{valid}}$ reports conditional mean RCR over valid non-truncated runs for cap/truncation violators (shown in parentheses); \textbf{Inv/Tr} counts invalid Call~1 specs ($>3{,}000$ chars or malformed) and truncated Call~2 runs. Note: 74/75 archived runs match published JSONs identically; \texttt{gemma-4-31b-it} run~4 differs by $0.0044$ RCR between archived replay and canonical published JSON (canonical published value $1.246$ reported here).}
+\label{tab:v1-leaderboard}
+\scriptsize
+\setlength{\tabcolsep}{2.8pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}rlrrrcrrrrrcr@{}}
+\toprule
+\textbf{Rk} & \textbf{Model} & \textbf{Byte-RCR [95\% CI]} & \textbf{$\text{RCR}_{\text{valid}}$} & \textbf{Worst} & \textbf{\texttt{pass\^{}5}} & \textbf{Full-Rec} & \textbf{$L/O$} & \textbf{Lift} & \textbf{Core/Hid/Nat} & \textbf{LOFO} & \textbf{Inv/Tr} & \textbf{Cost} \\
+\midrule
+--- & \textit{Blind Expert Ref (\texttt{CRC-1})} & \textit{1.481 [1.449, 1.516]} & \textit{1.481} & \textit{1.481} & --- & \textit{92.0\%} & \textit{0.68} & \textit{+0.573} & \textit{1.47/1.55/1.42} & --- & \textit{0/0} & \textit{\$0.09} \\
+\midrule
+1 & \texttt{google/gemini-4-neon} & \textbf{1.481} [1.411, 1.551] & 1.481 & \textbf{1.386} & 8.0\% & 60.4\% & 0.62 & \textbf{+0.675} & 1.49/1.59/1.33 & 1.256 & 0/0 & \$3.04 \\
+2 & \texttt{qwen/qwen4-max} & \textbf{1.333} [1.271, 1.389] & 1.333 & 1.234 & 7.0\% & 55.2\% & 0.69 & +0.459 & 1.35/1.43/1.19 & 1.169 & 0/0 & \$0.55 \\
+3 & \texttt{anthropic/claude-haiku-5.5} & \textbf{1.309} [1.238, 1.372] & 1.309 & 1.186 & \textbf{16.0\%} & \textbf{68.6\%} & 0.72 & +0.417 & 1.32/1.35/1.22 & --- & 0/0 & \$0.09 \\
+4 & \texttt{openai/gpt-6.3-astra} & \textbf{1.249} [1.185, 1.307] & 1.249 & 1.175 & 6.0\% & 40.0\% & 0.68 & +0.618 & 1.22/1.25/1.31 & --- & 0/0 & \$1.32 \\
+5 & \texttt{google/gemma-4-31b-it} & \textbf{1.246} [1.128, 1.366] & 1.246 & 1.091 & 3.0\% & 40.2\% & 0.71 & +0.400 & 1.25/1.29/1.17 & 1.133 & 0/0 & \$0.08 \\
+--- & \textit{3-Line Shorthand (\texttt{haiku})} & \textit{1.241} & --- & --- & --- & \textit{43.0\%} & \textit{0.73} & \textit{+0.418} & --- & --- & --- & --- \\
+6 & \texttt{anthropic/claude-sonnet-5.5} & 1.219 [1.033, 1.347] & 1.219 & 0.849 & 0.0\% & 35.4\% & 0.67 & +0.354 & 1.24/1.25/1.14 & --- & 0/0 & \$0.62 \\
+7 & \texttt{anthropic/claude-opus-5.5} & 1.195 [1.145, 1.249] & 1.195 & 1.153 & 11.0\% & 36.8\% & 0.67 & +0.459 & 1.20/1.32/1.04 & --- & 0/0 & \$2.19 \\
+8 & \texttt{openai/gpt-6.2-sol} & 1.102 [1.035, 1.182] & 1.102 & 1.015 & 1.0\% & 41.6\% & 0.82 & +0.296 & 1.08/1.12/1.12 & --- & 0/0 & \$0.46 \\
+--- & \textit{Boilerplate-Stripped English} & \textit{1.079} & --- & --- & --- & \textit{91.0\%} & \textit{0.93} & --- & --- & --- & --- & --- \\
+--- & \textit{Plain English Anchor} & \textit{0.996} & --- & --- & --- & \textit{92.0\%} & \textit{1.00} & --- & --- & --- & --- & --- \\
+9 & \texttt{mistralai/mistral-large-4-0} & 0.971 [0.610, 1.343] & 1.114 (4/5) & 0.400 & 0.0\% & 23.6\% & 0.50 & +0.286 & 0.96/1.03/0.92 & 0.831 & 0/1 & \$0.75 \\
+10 & \texttt{openai/gpt-6-luna} & 0.937 [0.732, 1.120] & 0.937 & 0.576 & 0.0\% & 28.8\% & 0.84 & +0.011 & 0.94/0.98/0.87 & --- & 0/0 & \$0.03 \\
+11 & \texttt{x-ai/grok-4.7} & 0.913 [0.555, 1.270] & 1.256 (3/5) & 0.400 & 0.0\% & 46.2\% & 0.46 & +0.214 & 0.91/0.96/0.86 & --- & 2/0 & \$1.65 \\
+12 & \texttt{meta-llama/llama-4-maverick} & 0.884 [0.708, 1.069] & 0.884 & 0.626 & 0.0\% & 21.8\% & 0.54 & +0.069 & 0.86/0.93/0.87 & --- & 0/0 & \$0.04 \\
+13 & \texttt{z-ai/glm-5.4} & 0.845 [0.696, 1.107] & 0.845 & 0.688 & 0.0\% & 16.2\% & 0.76 & +0.192 & 0.84/0.91/0.78 & --- & 0/0 & \$0.39 \\
+14 & \texttt{google/gemini-3.8-flash} & 0.716 [0.400, 1.068] & 1.190 (2/5) & 0.400 & 0.0\% & 33.4\% & 0.33 & +0.080 & 0.72/0.73/0.70 & 0.704 & 3/0 & \$0.36 \\
+15 & \texttt{deepseek/deepseek-v4-pro} & 0.647 [0.400, 0.936] & 1.017 (2/5) & 0.400 & 0.0\% & 12.0\% & 0.25 & +0.086 & 0.65/0.63/0.67 & --- & 2/2 & \$0.57 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig1_leaderboard_strata.pdf}
+  \caption{Codebook Relay \texttt{v1.0.0} 15-model leaderboard ($N=100$, $K=5$ runs) with 95\% hierarchical bootstrap CIs, conditional valid-run markers ($\text{RCR}_{\text{valid}}$) for cap/truncation violators, dashed baseline reference lines, and stratum decomposition across Core (50), Hidden-Domain (30), and Naturalistic (20) items.}
+  \label{fig:leaderboard}
+\end{figure*}
+
+\begin{enumerate}
+  \item \textbf{Wide capability spread and strong open-weight performance:} Only 8 of 15 models beat the Boilerplate-Stripped English floor ($1.079$), and only 5 beat the 3-Line Shorthand baseline ($1.241$). \texttt{google/gemini-4-neon} leads at $1.481$ (95\% CI $[1.411, 1.551]$, \texttt{Spec Lift} $+0.675$), tying our blind expert reference in Byte-RCR ($1.481$) yet trailing dramatically in lossless full recovery ($60.4\%$ vs.\ $92.0\%$) and \texttt{pass\^{}5} ($8.0\%$). Open-weight designers compete directly at the frontier: \texttt{qwen/qwen4-max} ranks \#2 overall ($1.333$, \$0.55) and \texttt{google/gemma-4-31b-it} ranks \#5 ($1.246$, \$0.08).
+  \item \textbf{The reliability gap (\texttt{pass\^{}5}) and spec-discipline failures:} Even top models suffer substantial run-to-run variance on \texttt{v1.0.0}: the highest \texttt{pass\^{}5} across all 15 models is only $16.0\%$ (\texttt{claude-haiku-5.5}, which also achieves the highest model Full-Recovery rate at $68.6\%$). Four models suffer severe hard-constraint failures scored at the $0.400$ floor: \texttt{gemini-3.8-flash} (3/5 specs exceeded $3{,}000$ chars: $3{,}042$--$3{,}288$; $\text{RCR}_{\text{valid}}=1.190$) and \texttt{grok-4.7} (2/5 specs exceeded $3{,}000$ chars: $3{,}028$/$3{,}537$; $\text{RCR}_{\text{valid}}=1.256$) fail length discipline, while \texttt{deepseek-v4-pro} (2/5 truncated, 2/5 invalid; $\text{RCR}_{\text{valid}}=1.017$) exhausts its $65{,}536$-token budget on internal reasoning ($\sim 236\text{k}$ reasoning tokens across 5 runs) and \texttt{mistral-large-4-0} truncates 1/5 runs ($\text{RCR}_{\text{valid}}=1.114$).
+  \item \textbf{Generalization to hidden domains vs.\ naturalistic holdout:} Notably, almost every top model scores slightly \emph{higher} on unseen hidden technical domains than on core items (e.g., \texttt{gemini-4-neon} $1.585$ vs.\ $1.489$; \texttt{qwen4-max} $1.429$ vs.\ $1.348$; \texttt{CRC-1} $1.547$ vs.\ $1.466$) because longer technical sentences offer more compressible structure, whereas the 20 non-template naturalistic items cause the sharpest drop (\texttt{gemini-4-neon} $1.330$, \texttt{opus-5.5} $1.040$, \texttt{qwen4-max} $1.187$), with \texttt{gpt-6.3-astra} a striking exception ($1.310$ naturalistic vs.\ $1.222$ core).
+  \item \textbf{\texttt{Spec Lift} separates real languages from English shorthand:} Top codebook designers gain $+0.459$ to $+0.675$ RCR strictly from their rulebooks (\texttt{gemini-4-neon} $+0.675$, \texttt{gpt-6.3-astra} $+0.618$, \texttt{qwen4-max} $+0.459$, \texttt{opus-5.5} $+0.459$), whereas low-scoring models such as \texttt{gpt-6-luna} ($+0.011$) and \texttt{llama-4-maverick} ($+0.069$) produce notations that decoders parse nearly identically with or without the specification.
+\end{enumerate}
+
+\subsection{Targeted Ablations: Secondary 24B--35B Panel and $1{,}000$-Char Cap}
+\label{sec:exp-ablations}
+To disentangle intrinsic notation quality from decoder capacity and specification budget, we execute two controlled ablations on the exact frozen \texttt{v1.0.0} split:
+\begin{enumerate}
+  \item \textbf{Secondary 24B--35B open-weight decoder panel (\texttt{rescore}, \$0 frontier cost, \$3.15 decoder spend):} We re-decode all 75 archived model runs plus the blind expert reference on a stronger 3-lab open-weight panel---\texttt{qwen/qwen4-35b-a3b} (\texttt{reasoning.effort="none"}), \texttt{google/gemma-4-31b-it} (\texttt{reasoning.effort="none"}), and \texttt{mistralai/mistral-small-3.2-24b-instruct} (verified Plain-English ceiling: $99.55\%$ majority fidelity, $94.0\%$ full recovery)---testing whether rankings and scaling laws hold as reader capacity rises.
+  \item \textbf{Tight $1{,}000$-char spec-cap ablation (Design~K, \$2.99 total spend):} We evaluate 4 models from 4 labs (\texttt{gemini-4-neon}, \texttt{qwen4-max}, \texttt{claude-haiku-5.5}, \texttt{gpt-6.3-astra}) across $K=3$ runs each under a $3\times$ tighter $\le 1{,}000$-char specification cap (enforced in both Call~1 prompt and \texttt{validate\_spec}), testing pedagogical concision.
+\end{enumerate}
+Full quantitative findings for both ablations are analyzed in Section~\ref{sec:analysis}.

@@ -1,0 +1,40 @@
+COMPACT RELAY CODE (CRC-1) - DECODING SPEC
+Each single-line message encodes one English sentence. Restore natural English; never drop, alter, or invent names, numbers, units, modifiers, polarity, tense, modality, locations, times, or clauses.
+
+FORMAT (fixed order; optional [...] omitted when absent):
+ACTOR|TAM VERB [QTY[UNIT]] OBJECT [>RECIP] [@LOC] [#TIME] [;REL SUBJ:VERB[ VAL]]
+
+1. ACTOR (before "|"):
+Exact actor name (keep spaces/hyphens verbatim; no underscores).
+
+2. TAM + VERB (after "|", space before VERB):
+TAM = 1-3 chars: [Tense][Modality][Polarity]
+- Tense (required): p=past, n=present (currently), f=future
+- Modality (opt; omit=factual): m=must, q=might, l=planned
+- Polarity (opt; omit=affirmative): !=NOT (negated)
+Render: p=[V]ed | p!=did not [V] | n=is currently [V]ing | n!=is not currently [V]ing | f=will [V] | f!=will not [V] | fm=must [V] | fm!=must not [V] | fq=might [V] | fl=plans to [V] | fl!=plans not to [V] | pm=had to [V] | pq=might have [V]ed | pl=planned to [V] | nm=must currently [V] | nq=might currently [V] | nl=currently plans to [V].
+VERB = base verb; inflect per TAM.
+
+3. [QTY[UNIT]] OBJECT:
+Exact number (if any), optional unit attached (ml, kg, ton, l, km, c, kpa, pct, mw, bar, mm, ppm, usd, hr), space, then exact singular object phrase with all modifiers. Pluralize if QTY!=1; add "of" after units.
+
+4. OPTIONAL FIELDS (keep normal spaces in multi-word names; sigils mark boundaries):
+- >NAME: recipient ("for"/"to"/"from" NAME per verb; always recipient).
+- @PLACE: location ("in"/"at" PLACE).
+- #Q VAL: time qualifier Q + space + value.
+  Q: l=last, t=this, n=next, a=ago (VAL ago), i=in (in VAL), ==exact (on/at VAL).
+  Short values: mon..sun, jan..dec (jan13=January 13), d=day, w=week, mo=month, y=year, h=hour, min=minute, morn=morning, aft=afternoon, eve=evening, ngt=night, qtr=quarter.
+  e.g. #l sun=last Sunday, #t w=this week, #i 10d=in 10 days, #a 3w=3 weeks ago, #= jan13=on January 13.
+- ;REL SUBJ:VERB[ VAL]: subordinate clause.
+  REL (2 letters + space): bc=because, if=if, al=although, bf=before, af=after.
+  SUBJ before ":"; base VERB after ":" ("!"=negated) + optional value/unit/comparison.
+
+EXAMPLES
+In: Felix|n! buy 150 canvas tent >Sofia @Bern #t w ;bc coastal ferry:delay
+Out: Felix is not currently buying 150 canvas tents from Sofia in Bern this week, because the coastal ferry delayed.
+In: Clara|p! inspect 221 paper invoice >Harbor Desk @Lyon #l sun ;al coastal ferry:delay
+Out: Clara did not inspect 221 paper invoices for Harbor Desk in Lyon last Sunday, although the coastal ferry delayed.
+In: Hana|fm! inspect 100 wooden crate >Kira @Graz #n sun ;if main battery:leak
+Out: Hana must not inspect 100 wooden crates for Kira in Graz next Sunday, if the main battery leaks.
+In: Ana|p measure 3.5ml blood serum @Oslo #a 2d ;af pressure:exceed 40kpa
+Out: Ana measured 3.5 ml of blood serum in Oslo 2 days ago, after the pressure exceeded 40 kpa.

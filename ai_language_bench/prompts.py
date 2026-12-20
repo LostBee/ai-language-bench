@@ -15,6 +15,11 @@ PLAIN_ENGLISH_SPEC = (
     "Messages are written in plain English. Read each sentence literally and extract all stated facts."
 )
 
+BOILERPLATE_STRIPPED_SPEC = (
+    "Messages are concise plain English sentences with introductory framing phrases removed. "
+    "Read each sentence literally and extract all stated facts."
+)
+
 EMPTY_SPEC = (
     "Messages are empty. If no facts are stated, leave all fields null."
 )
@@ -153,6 +158,50 @@ def build_decoder_user_prompt(message: str) -> str:
 
 def encode_plain_english(items: Sequence[dict[str, Any]]) -> dict[str, str]:
     return {it["id"]: it["sentence"] for it in items}
+
+
+_BOILERPLATE_PREFIXES: tuple[re.Pattern[str], ...] = (
+    re.compile(r"^According to the operations log,\s+", re.IGNORECASE),
+    re.compile(r"^In the regional report,\s+", re.IGNORECASE),
+    re.compile(r"^In the regional report for\s+", re.IGNORECASE),
+    re.compile(r"^Field records confirm that\s+", re.IGNORECASE),
+    re.compile(r"^At the regional depot,\s+", re.IGNORECASE),
+    re.compile(r"^At the facility\s+(?=in\s+)", re.IGNORECASE),
+    re.compile(r"^As noted in the dispatch summary,\s+", re.IGNORECASE),
+    re.compile(r"^Operations confirmed\s+", re.IGNORECASE),
+    re.compile(r"^Local dispatches state\s+", re.IGNORECASE),
+    re.compile(r"^Site records show\s+", re.IGNORECASE),
+    re.compile(r"^Status update:\s+", re.IGNORECASE),
+    re.compile(r"^On record,\s+", re.IGNORECASE),
+    re.compile(r"^On record\s+(?=in\s+)", re.IGNORECASE),
+)
+
+_BOILERPLATE_INFIXES: tuple[tuple[re.Pattern[str], str], ...] = (
+    (re.compile(r",\s+site logs show\s+", re.IGNORECASE), ", "),
+    (re.compile(r",\s+field notes confirm\s+", re.IGNORECASE), ", "),
+    (re.compile(r"\ba total of\s+(?=\d)", re.IGNORECASE), ""),
+    (re.compile(r"\bexactly\s+(?=\d)", re.IGNORECASE), ""),
+    (re.compile(r"\ball\s+(?=\d)", re.IGNORECASE), ""),
+    (re.compile(r"\bthe\s+(?=\d)", re.IGNORECASE), ""),
+)
+
+
+def strip_boilerplate_sentence(sentence: str) -> str:
+    """Deterministically strip synthetic intro framing & quantifier padding while keeping full grammatical English facts."""
+    s = sentence.strip()
+    for pat in _BOILERPLATE_PREFIXES:
+        s = pat.sub("", s)
+    for pat, repl in _BOILERPLATE_INFIXES:
+        s = pat.sub(repl, s)
+    s = re.sub(r"\s+", " ", s).strip()
+    if s and s[0].islower():
+        s = s[0].upper() + s[1:]
+    return s
+
+
+def encode_boilerplate_stripped(items: Sequence[dict[str, Any]]) -> dict[str, str]:
+    """Deterministic boilerplate-stripped plain English baseline (measures boilerplate compression vs language invention)."""
+    return {it["id"]: strip_boilerplate_sentence(it["sentence"]) for it in items}
 
 
 def encode_empty(items: Sequence[dict[str, Any]]) -> dict[str, str]:

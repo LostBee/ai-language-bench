@@ -1,0 +1,287 @@
+{
+  "schema": "codebook-relay-spec-cap-ablation/1",
+  "version": "1.0.0",
+  "design": "K: tight spec cap",
+  "spec_max_chars_ablation": 1000,
+  "spec_max_chars_main": 3000,
+  "runs_ablation": 3,
+  "runs_main": 5,
+  "spec_lift_runs_ablation": 1,
+  "reasoning_effort": "medium",
+  "max_tokens": 65536,
+  "models": {
+    "anthropic/claude-haiku-5.5": {
+      "cap_1000": {
+        "rcr_mean": 1.2425,
+        "rcr_ci95_low": 1.1209,
+        "rcr_ci95_high": 1.3422,
+        "rcr_worst_run": 1.1126,
+        "pass_at_k": 0.2,
+        "full_recovery_rate": 0.5767,
+        "mean_raw_ratio": 0.7386,
+        "spec_lift": 0.4428,
+        "nospec_rcr": 0.8451,
+        "in_domain_rcr": 1.2201,
+        "hidden_domain_rcr": 1.3019,
+        "naturalistic_rcr": 1.2093,
+        "lofo_rcr": null,
+        "per_run_rcr": [
+          1.2879,
+          1.1126,
+          1.3271
+        ],
+        "valid_runs": 3,
+        "n_runs": 3,
+        "spec_chars": [
+          946,
+          941,
+          957
+        ],
+        "spec_valid": [
+          true,
+          true,
+          true
+        ],
+        "truncated_runs": 0,
+        "repair_runs": 1,
+        "gross_spend_usd": 0.14336
+      },
+      "cap_3000": {
+        "rcr_mean": 1.3089,
+        "rcr_ci95_low": 1.2378,
+        "rcr_ci95_high": 1.3722,
+        "rcr_worst_run": 1.1863,
+        "pass_at_k": 0.16,
+        "full_recovery_rate": 0.686,
+        "mean_raw_ratio": 0.722,
+        "spec_lift": 0.4172,
+        "nospec_rcr": 0.8916,
+        "in_domain_rcr": 1.3236,
+        "hidden_domain_rcr": 1.348,
+        "naturalistic_rcr": 1.2241,
+        "lofo_rcr": null,
+        "per_run_rcr": [
+          1.293,
+          1.4025,
+          1.3083,
+          1.3542,
+          1.1863
+        ],
+        "valid_runs": 5,
+        "n_runs": 5,
+        "spec_chars": [
+          2109,
+          2779,
+          2239,
+          2559,
+          2860
+        ]
+      }
+    },
+    "qwen/qwen4-max": {
+      "cap_1000": {
+        "rcr_mean": 1.2227,
+        "rcr_ci95_low": 1.188,
+        "rcr_ci95_high": 1.2578,
+        "rcr_worst_run": 1.2118,
+        "pass_at_k": 0.01,
+        "full_recovery_rate": 0.3,
+        "mean_raw_ratio": 0.6979,
+        "spec_lift": 0.3641,
+        "nospec_rcr": 0.8477,
+        "in_domain_rcr": 1.2326,
+        "hidden_domain_rcr": 1.269,
+        "naturalistic_rcr": 1.1378,
+        "lofo_rcr": 1.0518,
+        "per_run_rcr": [
+          1.2118,
+          1.2316,
+          1.2246
+        ],
+        "valid_runs": 3,
+        "n_runs": 3,
+        "spec_chars": [
+          950,
+          970,
+          923
+        ],
+        "spec_valid": [
+          true,
+          true,
+          true
+        ],
+        "truncated_runs": 0,
+        "repair_runs": 0,
+        "gross_spend_usd": 0.428915
+      },
+      "cap_3000": {
+        "rcr_mean": 1.3325,
+        "rcr_ci95_low": 1.2711,
+        "rcr_ci95_high": 1.3893,
+        "rcr_worst_run": 1.2345,
+        "pass_at_k": 0.07,
+        "full_recovery_rate": 0.552,
+        "mean_raw_ratio": 0.6908,
+        "spec_lift": 0.459,
+        "nospec_rcr": 0.8735,
+        "in_domain_rcr": 1.3483,
+        "hidden_domain_rcr": 1.429,
+        "naturalistic_rcr": 1.187,
+        "lofo_rcr": 1.1695,
+        "per_run_rcr": [
+          1.3454,
+          1.4006,
+          1.2345,
+          1.3712,
+          1.3107
+        ],
+        "valid_runs": 5,
+        "n_runs": 5,
+        "spec_chars": [
+          2790,
+          2707,
+          2851,
+          2448,
+          2680
+        ]
+      }
+    },
+    "openai/gpt-6.3-astra": {
+      "cap_1000": {
+        "rcr_mean": 1.11,
+        "rcr_ci95_low": 1.0678,
+        "rcr_ci95_high": 1.1583,
+        "rcr_worst_run": 1.0699,
+        "pass_at_k": 0.03,
+        "full_recovery_rate": 0.22,
+        "mean_raw_ratio": 0.7484,
+        "spec_lift": 0.494,
+        "nospec_rcr": 0.6552,
+        "in_domain_rcr": 1.0914,
+        "hidden_domain_rcr": 1.1022,
+        "naturalistic_rcr": 1.1702,
+        "lofo_rcr": null,
+        "per_run_rcr": [
+          1.1492,
+          1.0699,
+          1.111
+        ],
+        "valid_runs": 3,
+        "n_runs": 3,
+        "spec_chars": [
+          896,
+          966,
+          947
+        ],
+        "spec_valid": [
+          true,
+          true,
+          true
+        ],
+        "truncated_runs": 0,
+        "repair_runs": 0,
+        "gross_spend_usd": 0.818222
+      },
+      "cap_3000": {
+        "rcr_mean": 1.2487,
+        "rcr_ci95_low": 1.1847,
+        "rcr_ci95_high": 1.3067,
+        "rcr_worst_run": 1.1749,
+        "pass_at_k": 0.06,
+        "full_recovery_rate": 0.4,
+        "mean_raw_ratio": 0.6818,
+        "spec_lift": 0.6176,
+        "nospec_rcr": 0.6311,
+        "in_domain_rcr": 1.2224,
+        "hidden_domain_rcr": 1.2542,
+        "naturalistic_rcr": 1.3096,
+        "lofo_rcr": null,
+        "per_run_rcr": [
+          1.2963,
+          1.1749,
+          1.2291,
+          1.2397,
+          1.3036
+        ],
+        "valid_runs": 5,
+        "n_runs": 5,
+        "spec_chars": [
+          2738,
+          2653,
+          2569,
+          2599,
+          2690
+        ]
+      }
+    },
+    "google/gemini-4-neon": {
+      "cap_1000": {
+        "rcr_mean": 1.4212,
+        "rcr_ci95_low": 1.3516,
+        "rcr_ci95_high": 1.4929,
+        "rcr_worst_run": 1.3862,
+        "pass_at_k": 0.2,
+        "full_recovery_rate": 0.5733,
+        "mean_raw_ratio": 0.6377,
+        "spec_lift": 0.6234,
+        "nospec_rcr": 0.7628,
+        "in_domain_rcr": 1.3971,
+        "hidden_domain_rcr": 1.5563,
+        "naturalistic_rcr": 1.2994,
+        "lofo_rcr": 1.13,
+        "per_run_rcr": [
+          1.3862,
+          1.3875,
+          1.4897
+        ],
+        "valid_runs": 3,
+        "n_runs": 3,
+        "spec_chars": [
+          913,
+          971,
+          974
+        ],
+        "spec_valid": [
+          true,
+          true,
+          true
+        ],
+        "truncated_runs": 0,
+        "repair_runs": 0,
+        "gross_spend_usd": 1.595535
+      },
+      "cap_3000": {
+        "rcr_mean": 1.4807,
+        "rcr_ci95_low": 1.4111,
+        "rcr_ci95_high": 1.5514,
+        "rcr_worst_run": 1.3863,
+        "pass_at_k": 0.08,
+        "full_recovery_rate": 0.604,
+        "mean_raw_ratio": 0.6248,
+        "spec_lift": 0.6753,
+        "nospec_rcr": 0.8054,
+        "in_domain_rcr": 1.4889,
+        "hidden_domain_rcr": 1.5852,
+        "naturalistic_rcr": 1.3297,
+        "lofo_rcr": 1.2556,
+        "per_run_rcr": [
+          1.4226,
+          1.5126,
+          1.3863,
+          1.5435,
+          1.5388
+        ],
+        "valid_runs": 5,
+        "n_runs": 5,
+        "spec_chars": [
+          2650,
+          2866,
+          2889,
+          2832,
+          2638
+        ]
+      }
+    }
+  },
+  "spend_usd_gross": 2.986032
+}

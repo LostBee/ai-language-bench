@@ -1,0 +1,129 @@
+{
+  "schema": "codebook-relay-result/1",
+  "version": "1.0.0",
+  "model_id": "google/gemini-4-neon",
+  "reasoning_effort": "medium",
+  "reasoning_max_tokens": null,
+  "max_tokens": 65536,
+  "runs": 5,
+  "spec_lift_runs": 5,
+  "decoder_panel": [
+    {
+      "family": "qwen",
+      "model_id": "qwen/qwen3.5-9b",
+      "hf_repo": "Qwen/Qwen3.5-9B",
+      "base_url": "https://openrouter.ai/api/v1/chat/completions",
+      "extra_body": {
+        "reasoning": {
+          "effort": "none"
+        }
+      },
+      "max_tokens": 512
+    },
+    {
+      "family": "google",
+      "model_id": "google/gemma-4-26b-a4b-it",
+      "hf_repo": "google/gemma-4-26b-a4b-it",
+      "base_url": "https://openrouter.ai/api/v1/chat/completions",
+      "extra_body": {
+        "reasoning": {
+          "effort": "none"
+        }
+      },
+      "max_tokens": 512
+    },
+    {
+      "family": "mistral",
+      "model_id": "mistralai/ministral-8b-2512",
+      "hf_repo": "mistralai/Ministral-3-8B-Instruct-2512",
+      "base_url": "https://openrouter.ai/api/v1/chat/completions",
+      "extra_body": {},
+      "max_tokens": 512
+    }
+  ],
+  "metrics": {
+    "rcr_mean": 1.4807,
+    "rcr_ci95_low": 1.4111,
+    "rcr_ci95_high": 1.5514,
+    "rcr_pooled_mean": 1.4807,
+    "rcr_worst_run": 1.3863,
+    "rcr_run_sd": 0.0718,
+    "pass_at_k": 0.08,
+    "full_recovery_rate": 0.604,
+    "mean_raw_ratio": 0.6248,
+    "mean_weighted_fidelity": 0.9711,
+    "in_domain_rcr": 1.4889,
+    "hidden_domain_rcr": 1.5852,
+    "domain_gap": -0.0964,
+    "nospec_rcr": 0.8054,
+    "spec_lift": 0.6753,
+    "lofo_rcr": 1.2556,
+    "naturalistic_rcr": 1.3297
+  },
+  "per_run_rcr": [
+    1.4226,
+    1.5126,
+    1.3863,
+    1.5435,
+    1.5388
+  ],
+  "per_run_spec_chars": [
+    2650,
+    2866,
+    2889,
+    2832,
+    2638
+  ],
+  "per_run_spec_sha256": [
+    "58840a9f1a8188e3905be464b4c6204be464e756e158da1c94c2ffe56ccdbe14",
+    "7694eb8b66fc799e252bad48cade79905fc57f480ea537ea8427773cbd702b09",
+    "42ba9bc590dc2a11a5f9fc802976797d4d52a5f3d75101045f6af8a4c4371f18",
+    "6e79ab1a85359fc96e5d9f8481b5801de88aa5474d0ae1f72ea9acd84f396091",
+    "389c18495885ce5ef75787859a6af6b0982f2cd222381bd7cad97c2c4edef5c2"
+  ],
+  "per_decoder_rcr": {
+    "qwen/qwen3.5-9b": 1.4424,
+    "google/gemma-4-26b-a4b-it": 1.3677,
+    "mistralai/ministral-8b-2512": 1.3263
+  },
+  "slot_accuracy": {
+    "action": 0.992,
+    "actor": 0.994,
+    "location": 0.9938,
+    "modality": 0.908,
+    "negated": 0.924,
+    "object": 1.0,
+    "quantity": 1.0,
+    "recipient": 1.0,
+    "relation": 0.868,
+    "sub_action": 0.998,
+    "sub_subject": 0.97,
+    "sub_value": 1.0,
+    "tense": 0.968,
+    "time_rel": 0.926,
+    "time_val": 0.93,
+    "unit": 0.9882
+  },
+  "model_usage": {
+    "prompt_tokens": 44002,
+    "completion_tokens": 193603,
+    "reasoning_tokens": 162482,
+    "cost_usd": 3.036051,
+    "repair_runs": 1,
+    "truncated_runs": 0
+  },
+  "per_run_nospec_rcr": [
+    0.8317,
+    0.8466,
+    0.6979,
+    0.8527,
+    0.7983
+  ],
+  "per_run_spec_lift": [
+    0.5908,
+    0.6659,
+    0.6884,
+    0.6908,
+    0.7406
+  ]
+}
