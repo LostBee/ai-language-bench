@@ -1084,7 +1084,7 @@ def build_leaderboard_markdown(paths: WorkspacePaths) -> str:
     summaries.sort(key=lambda d: d["metrics"]["rcr_mean"], reverse=True)
 
     lines = [
-        f"# Codebook Relay Leaderboard (v{paths.version})",
+        f"# AI Language Bench: Codebook Relay Leaderboard (v{paths.version})",
         "",
         "| Rank | Model | RCR (95% CI) | Worst Run | `pass^k` | Full-Rec | `Spec Lift` | Raw `L/O` | In / Hidden | Cost (\\$) |",
         "|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|",

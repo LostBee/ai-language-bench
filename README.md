@@ -1,4 +1,4 @@
-# AI Language Bench (`Codebook Relay`)
+# AI Language Bench: Codebook Relay
 
 An AI benchmark measuring whether a model can **invent a compact written language in one shot**—and write a short rulebook (`<= 3,000` ASCII chars) so clear that **three smaller, unrelated open-weight LLMs** can learn it from the spec alone and recover the exact atomic facts of unseen sentences.
 

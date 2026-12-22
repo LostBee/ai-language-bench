@@ -184,7 +184,7 @@ def export_tf_bundle_data(
         "commit": sha,
         "exportedAt": exported_at,
         "notes": (
-            f"Codebook Relay (ai-language-bench) {set_version} publication bundle: "
+            f"AI Language Bench: Codebook Relay ({set_version}) publication bundle: "
             f"{len(model_summaries)} models x {model_summaries[0]['runs']} independent runs "
             f"on {commitment['test_count']} held-out items."
         ),

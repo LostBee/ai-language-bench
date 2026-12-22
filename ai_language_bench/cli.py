@@ -1,4 +1,4 @@
-"""Single-command CLI for Codebook Relay (`python -m ai_language_bench <command>`)."""
+"""Single-command CLI for AI Language Bench: Codebook Relay (`python -m ai_language_bench <command>`)."""
 
 from __future__ import annotations
 
@@ -83,7 +83,7 @@ def _resolve_spec_lift_runs(
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog="codebook-relay",
-        description="Codebook Relay (ai-language-bench): generate, validate, run, eval-spec, rescore, analyze, and report.",
+        description="AI Language Bench: Codebook Relay (ai-language-bench): generate, validate, run, eval-spec, rescore, analyze, and report.",
     )
     parser.add_argument("--root", type=Path, default=Path.cwd(), help="Workspace root directory.")
     parser.add_argument("--version", default=BENCHMARK_VERSION, help="Benchmark dataset version.")

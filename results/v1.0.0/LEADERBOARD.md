@@ -1,4 +1,4 @@
-# Codebook Relay Leaderboard (v1.0.0)
+# AI Language Bench: Codebook Relay Leaderboard (v1.0.0)
 
 | Rank | Model | RCR (95% CI) | Worst Run | `pass^k` | Full-Rec | `Spec Lift` | Raw `L/O` | In / Hidden | Cost (\$) |
 |---:|---|---:|---:|---:|---:|---:|---:|---:|---:|
