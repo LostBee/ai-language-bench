@@ -19,6 +19,7 @@ MODEL_DISPLAY_META: dict[str, tuple[str, str]] = {
     "google/gemma-4-31b-it": ("Gemma 4 31B IT (Medium)", "Google"),
     "anthropic/claude-sonnet-5.5": ("Claude Sonnet 5.5 (Medium)", "Anthropic"),
     "anthropic/claude-opus-5.5": ("Claude Opus 5.5 (Medium)", "Anthropic"),
+    "anthropic/claude-opus-5.6": ("Claude Opus 5.6 (Medium)", "Anthropic"),
     "openai/gpt-6.2-sol": ("GPT-6.2 Sol (Medium)", "OpenAI"),
     "mistralai/mistral-large-4-0": ("Mistral Large 4 (Medium)", "Mistral"),
     "openai/gpt-6-luna": ("GPT-6 Luna (Medium)", "OpenAI"),
