@@ -3,7 +3,7 @@
   "benchmark": "ai-language-bench",
   "kind": "bundle",
   "setVersion": "v1.0.0",
-  "commit": "1274cb80ea32ec0fb5d649daac05dbde38025983",
-  "exportedAt": "2026-12-20T18:09:26Z",
-  "notes": "Codebook Relay (ai-language-bench) v1.0.0 publication bundle: 15 models x 5 independent runs on 100 held-out items."
+  "commit": "d4f4c0d4c559f4da01cbb57daea25823ab80ee99",
+  "exportedAt": "2026-12-22T07:25:00Z",
+  "notes": "AI Language Bench: Codebook Relay (v1.0.0) publication bundle: 15 models x 5 independent runs on 100 held-out items."
 }

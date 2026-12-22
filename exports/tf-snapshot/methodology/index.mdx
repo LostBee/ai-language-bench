@@ -1,7 +1,7 @@
 ---
-title: "Codebook Relay: Can AI Models Invent a Compact Language Small Models Can Learn?"
+title: "AI Language Bench: Codebook Relay — Can AI Models Invent a Compact Language Small Models Can Learn?"
 dek: "A deterministic, LLM-judge-free benchmark measuring one-shot language invention, rulebook pedagogy, and cross-family learnability across 3 pinned open-weight decoders."
-summary: "Methodology for Codebook Relay (ai-language-bench) v1.0.0: 100-item 3-stratum split (core, 5 unseen technical domains, 20 naturalistic dispatches), 16-slot deterministic JSON grading, hardened RCR (lambda = 1.5), analytical anti-gaming proofs, symmetric 3-lab LOFO, BPE Token-RCR, and Panel 2 transfer."
+summary: "Methodology for AI Language Bench: Codebook Relay (v1.0.0): 100-item 3-stratum split (core, 5 unseen technical domains, 20 naturalistic dispatches), 16-slot deterministic JSON grading, hardened RCR (lambda = 1.5), analytical anti-gaming proofs, symmetric 3-lab LOFO, BPE Token-RCR, and Panel 2 transfer."
 date: 2026-12-20
 category: Reliability
 kind: essay
@@ -12,9 +12,9 @@ draft: false
 import { url as siteUrl } from '../../../lib/url';
 import meth from './data/methodology.json';
 
-Most LLM compression benchmarks confuse two different skills: memorizing a fixed cipher versus **teaching a brand-new notation to an independent reader in a few hundred words**. **Codebook Relay** (`ai-language-bench`) isolates that second skill cleanly. A model under test gets one shot to invent a compact, single-line ASCII language and write a rulebook (`≤ 3,000` characters) clear enough that **three small, unrelated open-weight LLMs** can read the rulebook cold and recover every atomic fact from 100 unseen sentences.[^1]
+Most LLM compression benchmarks confuse two different skills: memorizing a fixed cipher versus **teaching a brand-new notation to an independent reader in a few hundred words**. **AI Language Bench: Codebook Relay** (`ai-language-bench`) isolates that second skill cleanly. A model under test gets one shot to invent a compact, single-line ASCII language and write a rulebook (`≤ 3,000` characters) clear enough that **three small, unrelated open-weight LLMs** can read the rulebook cold and recover every atomic fact from 100 unseen sentences.[^1]
 
-[^1]: Explore the live `v1.0.0` and archived `v0.1.0` leaderboards on the <a href={siteUrl('/benchmarks/ai-language-bench/')}>Codebook Relay benchmark hub</a>, or inspect the complete scoring harness, normalizer, and unit tests in the public repository (`LostBee/ai-language-bench`).
+[^1]: Explore the live `v1.0.0` and archived `v0.1.0` leaderboards on the <a href={siteUrl('/benchmarks/ai-language-bench/')}>AI Language Bench: Codebook Relay hub</a>, or inspect the complete scoring harness, normalizer, and unit tests in the public repository (`LostBee/ai-language-bench`).
 
 <MethodNote label="Commitment & dataset freeze (v1.0.0)">
   Active dataset <code>{meth.version}</code> consists of <strong>{meth.commitment.dev_count} public dev items</strong> (core domains only) and <strong>{meth.commitment.test_count} held-out private test items</strong> (50 core + 30 hidden-domain across 5 unseen technical domains: agriculture, energy, lab, logistics, policy + 20 hand-authored naturalistic dispatches, with 25 cross-version anchor IDs), frozen prior to evaluation under SHA-256 commitment <code>{meth.commitment.test_sha256.slice(0, 12)}…{meth.commitment.test_sha256.slice(-8)}</code>. Mean English sentence length is <strong>{meth.commitment.mean_english_bytes} bytes</strong>.

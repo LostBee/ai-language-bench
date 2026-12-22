@@ -570,7 +570,7 @@ export default function CodebookDashboard() {
             viewBox={`0 0 ${chartW} ${rankChartH}`}
             style={{ width: '100%', height: 'auto', display: 'block', marginBottom: '1rem' }}
             role="img"
-            aria-label={`Codebook Relay ${activeData.version} RCR rankings with 95% confidence intervals and 5 individual run scores`}
+            aria-label={`AI Language Bench: Codebook Relay ${activeData.version} RCR rankings with 95% confidence intervals and 5 individual run scores`}
           >
             {/* Gridlines */}
             {rcrTicks.map((tick) => (
@@ -1239,7 +1239,7 @@ export default function CodebookDashboard() {
       {tab === 'diff' && (
         <div>
           <p style={{ fontSize: '0.9rem', color: 'var(--ink-soft)', marginTop: 0, marginBottom: '0.9rem', lineHeight: 1.5 }}>
-            <strong>Codebook Relay v1.0.0</strong> (100 items, 15 models across 9 labs) is a hardened benchmark split—not an in-place extension of the retired <strong>v0.1.0 pilot</strong> (60 items, 6 models). Direct RCR values are therefore not interchangeable across versions.
+            <strong>AI Language Bench: Codebook Relay v1.0.0</strong> (100 items, 15 models across 9 labs) is a hardened benchmark split—not an in-place extension of the retired <strong>v0.1.0 pilot</strong> (60 items, 6 models). Direct RCR values are therefore not interchangeable across versions.
           </p>
 
           <div style={{ ...monoStyle, fontSize: '0.74rem', color: 'var(--ink-soft)', marginBottom: '0.4rem', textTransform: 'uppercase' }}>

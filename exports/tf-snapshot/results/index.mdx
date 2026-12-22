@@ -1,7 +1,7 @@
 ---
-title: "Codebook Relay v1.0.0 results: Gemini 4 Neon matches a blind expert on bytes, while Anthropic reveals a pedagogical curse of knowledge"
+title: "AI Language Bench: Codebook Relay (v1.0.0) results — Gemini 4 Neon matches a blind expert on bytes, while Anthropic reveals a pedagogical curse of knowledge"
 dek: "Fifteen frontier and open-weight models across 9 labs evaluated over 75 independent runs (7,500 item-runs) on 100 hardened sentences—plus 24B-35B panel transfer, BPE Token-RCR, and full comparison with the retired v0.1.0 pilot."
-summary: "Codebook Relay v1.0.0 results across 15 models from 9 labs (5 runs x 100 items, medium effort). Gemini 4 Neon leads at 1.481x RCR (matching blind expert CRC-1 on bytes but trailing 60.4% vs 92.0% lossless); open-weight Qwen4-Max is #2 (1.333x); Claude Haiku 5.5 is #3 (1.309x, 68.6% lossless, $0.09). Re-scoring on 24B-35B decoders flips Anthropic's inverse scaling as Claude Opus 5.5 jumps +0.195 to #2."
+summary: "AI Language Bench: Codebook Relay v1.0.0 results across 15 models from 9 labs (5 runs x 100 items, medium effort). Gemini 4 Neon leads at 1.481x RCR (matching blind expert CRC-1 on bytes but trailing 60.4% vs 92.0% lossless); open-weight Qwen4-Max is #2 (1.333x); Claude Haiku 5.5 is #3 (1.309x, 68.6% lossless, $0.09). Re-scoring on 24B-35B decoders flips Anthropic's inverse scaling as Claude Opus 5.5 jumps +0.195 to #2."
 date: 2026-12-20
 category: Reliability
 kind: benchmark-report
@@ -35,9 +35,9 @@ import results from './data/results.json';
 import summary from './data/summary.json';
 import BenchmarkDashboard from './components/BenchmarkDashboard.astro';
 
-This report publishes the frozen **Codebook Relay (`ai-language-bench`) `v1.0.0`** Track A release across **15 frontier and open-weight models from 9 labs**. Every model completed **5 independent runs** (`temperature = 0.7` on Call 1 Design, `temperature = 0.0` on Call 2 Encode) under uniform **`reasoning.effort = "medium"`** and `max_tokens = 65,536` across **100 held-out sentences** (`75` runs, `7,500` item-runs, total tested-model spend **`$12.14`**), paired with a blind **Expert Reference rulebook (`CRC-1`)**, a **24B–35B secondary decoder panel** rescore, a **`1,000`-character spec-cap ablation** (Design K), and a 4-tokenizer **BPE Token-RCR** audit.[^1]
+This report publishes the frozen **AI Language Bench: Codebook Relay (`v1.0.0`)** Track A release across **15 frontier and open-weight models from 9 labs**. Every model completed **5 independent runs** (`temperature = 0.7` on Call 1 Design, `temperature = 0.0` on Call 2 Encode) under uniform **`reasoning.effort = "medium"`** and `max_tokens = 65,536` across **100 held-out sentences** (`75` runs, `7,500` item-runs, total tested-model spend **`$12.14`**), paired with a blind **Expert Reference rulebook (`CRC-1`)**, a **24B–35B secondary decoder panel** rescore, a **`1,000`-character spec-cap ablation** (Design K), and a 4-tokenizer **BPE Token-RCR** audit.[^1]
 
-[^1]: The exact same interactive dashboard—including the `v1.0.0` / `v0.1.0` version toggle and diff tab—is mounted live on the <a href={siteUrl('/benchmarks/ai-language-bench/')}>Codebook Relay benchmark hub</a>. For the scoring equations, analytical anti-gaming proofs, and pre-run SHA-256 commitment protocol, see the companion methodology essay linked from the hub.
+[^1]: The exact same interactive dashboard—including the `v1.0.0` / `v0.1.0` version toggle and diff tab—is mounted live on the <a href={siteUrl('/benchmarks/ai-language-bench/')}>AI Language Bench: Codebook Relay hub</a>. For the scoring equations, analytical anti-gaming proofs, and pre-run SHA-256 commitment protocol, see the companion methodology essay linked from the hub.
 
 <MethodNote label="Evaluation snapshot & audit status (v1.0.0)">
   Dataset <code>{summary.version}</code> ({summary.test_count} held-out items: 50 core + 30 hidden across 5 unseen technical domains + 20 hand-authored naturalistic dispatches; 25 cross-version anchors; pre-run SHA-256 commitment <code>{summary.commitment_sha256.slice(0, 12)}…{summary.commitment_sha256.slice(-8)}</code>). Decoded by 3 pinned open-weight models from 3 labs (<code>qwen/qwen3.5-9b</code>, <code>google/gemma-4-26b-a4b-it</code>, <code>mistralai/ministral-8b-2512</code>; plain-English ceiling <code>{(summary.validation.plain_majority_fidelity * 100).toFixed(2)}%</code>, paraphrase ceiling <code>{(summary.validation.paraphrase_majority_fidelity * 100).toFixed(2)}%</code>). Frozen deterministic normalizer passed with <strong>0 / 1,441</strong> shared failures <code>≥ 50%</code> across all 66 valid runs. Active test sentences, private value pools, seeds, and raw messages remain strictly withheld.
@@ -49,7 +49,7 @@ Use the **Dataset** toggle below to switch between the frozen **`v1.0.0` (15 mod
 
 <BenchmarkDashboard
   layout="wide"
-  caption="Unified Codebook Relay v1.0.0 and archived v0.1.0 interactive dashboard (15 models x 5 runs x 100 items in v1.0.0; 6 models x 5 runs x 60 items in v0.1.0, uniform medium reasoning effort)."
+  caption="Unified AI Language Bench: Codebook Relay (v1.0.0 & archived v0.1.0) interactive dashboard (15 models x 5 runs x 100 items in v1.0.0; 6 models x 5 runs x 60 items in v0.1.0, uniform medium reasoning effort)."
 />
 
 ## Key findings (`v1.0.0`)
